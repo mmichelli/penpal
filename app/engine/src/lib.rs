@@ -84,7 +84,8 @@ impl Engine {
         // The page remembers what it was told, so nothing of the text is kept here.
         self.checker.forget();
         if let Some(fixes) = self.typing.as_ref().filter(|_| model).and_then(|t| t.fixes(text).ok()) {
-            found = self.checker.with_typing(text, found, fixes.into_iter().map(as_found).collect(), &self.names);
+            let fixes = fixes.into_iter().filter(|f| !matches!(f.slip, Slip::Ask) || asks(text, f.start));
+            found = self.checker.with_typing(text, found, fixes.map(as_found).collect(), &self.names);
         }
         found.iter_mut().filter(|f| f.kind == Kind::Spelling).for_each(|f| f.why = "Spelling".into());
         found
@@ -113,6 +114,24 @@ impl Engine {
 }
 
 /// As the Erle on a phone and on a laptop says it (`crates/phone`, `crates/service`).
+/// The words a question begins with. A title or a line of a list has no full stop either, and the
+/// model takes those for questions too.
+const ASKING: &[&str] = &[
+    "who", "whom", "whose", "what", "which", "where", "when", "why", "how", "is", "are", "am", "was", "were", "do", "does",
+    "did", "can", "could", "will", "would", "shall", "should", "may", "might", "must", "have", "has", "had", "isn't",
+    "aren't", "wasn't", "weren't", "don't", "doesn't", "didn't", "can't", "couldn't", "won't", "wouldn't", "shouldn't",
+    "haven't", "hasn't",
+];
+
+/// Whether the sentence that holds this place begins as a question does.
+fn asks(text: &str, place: usize) -> bool {
+    let before: String = text.chars().take(place).collect();
+    let sentence = before.rsplit(['.', '!', '?', '\n']).next().unwrap_or("");
+    let first = sentence.split_whitespace().find(|word| word.chars().any(char::is_alphabetic)).unwrap_or("");
+    let first = first.trim_matches(|c: char| !c.is_alphabetic()).to_lowercase().replace('’', "'");
+    ASKING.contains(&first.as_str())
+}
+
 fn as_found(fix: Fix) -> Found {
     let (kind, why) = match fix.slip {
         Slip::Spelling => (Kind::Spelling, "Spelling"),
@@ -209,6 +228,15 @@ mod tests {
     fn a_missing_apostrophe_is_offered_first() {
         assert_eq!(told("OK, hows it going with you?"), [("hows".into(), "how's".into())]);
         assert_eq!(told("🫐 Wheres teh dog?"), [("Wheres", "Where's"), ("teh", "the")].map(|(a, b)| (a.into(), b.into())));
+    }
+
+    #[test]
+    fn only_a_question_gets_a_question_mark() {
+        assert!(asks("My dog\n\nWhere is the dog", 22));
+        assert!(asks("It rained. Can’t you come", 23));
+        assert!(!asks("My dog", 3));
+        assert!(!asks("We bought:\n- milk", 13));
+        assert!(!asks("Is it? A day at the beach", 20));
     }
 
     #[test]

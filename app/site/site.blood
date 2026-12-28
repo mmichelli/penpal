@@ -114,7 +114,7 @@ fn write_page(p: Page) needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoErr
     let style = "${read("site/base.css")?}${read("site/${p.style}")?}"
         .replace("{{inter}}", base64("../fonts/inter.woff2")?).replace("{{space-grotesk-700}}", base64("../fonts/space-grotesk-700.woff2")?)
     let page = read("site/page.html")?
-        .replace("{{title}}", p.title).replace("{{description}}", p.about).replace("{{style}}", style).replace("{{reach}}", p.reach)
+        .replace("{{title}}", p.title).replace("{{folder}}", if p.file.starts_with("write/") { "write/" } else { "" }).replace("{{description}}", p.about).replace("{{style}}", style).replace("{{reach}}", p.reach)
         .replace("{{name}}", p.name).replace("{{state}}", web.SafeHtml.escaped(p.state).into_str())
         .replace("{{hooks}}", "${read("site/voice.js")?}${read("site/${p.hooks}")?}").replace("{{runtime}}", read("vendor/blood-web/blood-dom.min.js")?)
         .replace("{{wasm}}", base64("out/${p.name}.wasm")?).replace("{{html}}", p.html)

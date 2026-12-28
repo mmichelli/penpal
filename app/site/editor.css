@@ -58,6 +58,8 @@ svg { display: block; }
 #next { color: var(--soft); }
 .short { display: none; }
 #fix, .strong { font-weight: 600; color: var(--sure); }
+#fix { min-height: 36px; padding: 4px 14px; border-radius: 999px; background: color-mix(in srgb, var(--sure) 12%, transparent); }
+#fix:hover { background: color-mix(in srgb, var(--sure) 20%, transparent); }
 .strong { color: var(--ask); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .row > span:first-child { width: 76px; color: var(--soft); }
@@ -75,7 +77,9 @@ svg { display: block; }
 .count { font-weight: 600; padding: 0 14px; }
 .list { display: grid; }
 .list > * { text-align: left; }
-#tools a { display: flex; align-items: center; text-decoration: underline; text-underline-offset: 4px; }
+#tools a { display: flex; align-items: center; text-decoration: none; color: var(--soft); }
+#tools a::after { content: "→"; margin-left: 8px; }
+.list > a:first-of-type { margin-top: 6px; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; }
 .own { display: flex; flex-wrap: wrap; }
 input { height: 44px; padding: 0 12px; flex: 1; min-width: 120px; width: 120px; background: var(--paper); border: 1px solid var(--edge); border-radius: 10px; }
 .many { min-width: 64px; text-align: center; color: var(--soft); font-variant-numeric: tabular-nums; }
@@ -121,7 +125,8 @@ td { padding: 6px 0; }
   #under, #text { padding: 76px 20px 55vh; }
   #state { display: flex; align-items: center; }
   .bar { gap: 0; }
-  #next, #fix { padding: 8px; }
+  #next { padding: 8px; }
+  #fix { padding: 4px 12px; }
 }
 @media (max-width: 480px) {
   .bar:has(#fix) .long { display: none; }
