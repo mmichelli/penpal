@@ -436,7 +436,7 @@ test "what was fixed is still in the list the next time the text is opened" {
 
 fn changes(s: Editor) -> str {
     let out = ""
-    for one in s.fixes { out.push("[${one.was}>${one.is}]") }
+    for one in s.fixes { if worth_showing(s.text, one) { out.push("[${one.was.trim()}>${now_at(s.text, one).trim()}]") } }
     move out
 }
 

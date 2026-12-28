@@ -401,41 +401,57 @@ fn past_panel(mut v: web.View<EditorMsg>, s: Editor) {
         return
     }
     item(mut v, BACK, "Menu", .Open(.More))
-    if !s.fixes.is_empty() {
-        heading(mut v, "Changes", "${s.fixes.len()}")
+    let many: u64 = 0
+    for one in s.fixes { if worth_showing(s.text, one) { many += 1 } }
+    if many > 0 {
+        heading(mut v, "Changes", "$many")
         v.ul { v =>
             v.class("texts fixes")
             for back in 0..s.fixes.len() {
                 let n = s.fixes.len() - 1 - back
                 let one = s.fixes[n]
+                if !worth_showing(s.text, one) { continue }
+                let is = now_at(s.text, one)
                 v.li { v =>
-                    let end = one.start + units(one.is)
+                    let end = one.start + one.long
                     v.button { v =>
                         v.type_attr("button")
                         v.title_attr("Show it in the text")
                         v.on_click(.ToFix(n))
                         v.text(before(s.text, one.start, 24))
                         if !one.was.is_empty() { v.el("s", { v => v.text(shortly(one.was)) }) }
-                        if !one.was.is_empty() && !one.is.is_empty() { v.text(" ") }
-                        if !one.is.is_empty() { v.el("b", { v => v.text(shortly(one.is)) }) }
+                        if !one.was.is_empty() && !is.is_empty() { v.text(" ") }
+                        if !is.is_empty() { v.el("b", { v => v.text(shortly(is)) }) }
                         v.text(behind(s.text, end, 24))
                     }
-                    icon(mut v, "", "Undo ${one.was} to ${one.is}", UNDO, .Unfix(n))
+                    icon(mut v, "", "Undo ${one.was} to $is", UNDO, .Unfix(n))
                 }
             }
         }
     }
     heading(mut v, "Older versions", "")
-    v.div { v =>
-        v.class("list")
-        for i in 0..s.past.len() {
-            v.button { v =>
-                v.type_attr("button")
-                v.class("item version")
-                v.on_click(.Version(i))
-                drawing(mut v, CLOCK)
-                v.text(s.past[i].when)
-                v.el("small", { v => v.text(words(s.past[i].many)) })
+    if !s.past.is_empty() {
+        // The newest on top. What was undone, and then left for something else, is a way to the side.
+        v.div { v =>
+            v.class("list way")
+            v.div { v =>
+                v.class("item now")
+                v.span { v => v.class("dot") }
+                v.text("Now")
+            }
+            for i in 0..s.past.len() {
+                let one = s.past[i]
+                v.button { v =>
+                    v.type_attr("button")
+                    v.class(if one.side.is_empty() { "item version" } else { "item version side" })
+                    v.on_click(.Version(i))
+                    v.span { v => v.class("dot") }
+                    v.span { v =>
+                        v.text(one.when)
+                        if !one.side.is_empty() { v.el("small", { v => v.text("Undone: ${one.side}") }) }
+                    }
+                    v.el("small", { v => v.text(words(one.many)) })
+                }
             }
         }
     }
@@ -525,7 +541,7 @@ fn find_bar(mut v: web.View<EditorMsg>, s: Editor) {
 }
 
 /// One thing that could stand there. With a drawing and what it means, where there is one.
-fn choice(mut v: web.View<EditorMsg>, s: Editor, n: u64, name: str, tag: str, cards: bool, first: bool, msg: EditorMsg) {
+fn choice(mut v: web.View<EditorMsg>, s: Editor, m: Mark, n: u64, name: str, tag: str, cards: bool, first: bool, msg: EditorMsg) {
     v.button { v =>
         v.type_attr("button")
         v.id("choice-$n")
@@ -538,7 +554,7 @@ fn choice(mut v: web.View<EditorMsg>, s: Editor, n: u64, name: str, tag: str, ca
                 v.raw_html(web.SafeHtml.raw_trusted(s.pictures[p].svg.clone()))
             }
         }
-        v.el("strong", { v => v.text(if name.is_empty() { "Take it out" } else { name.replace("'", "’") }) })
+        v.el("strong", { v => if name.is_empty() { v.text("Take it out") } else { lit_word(mut v, m, name) } })
         if p != NONE {
             v.span { v =>
                 v.class("meaning")
@@ -590,8 +606,8 @@ fn help_box(mut v: web.View<EditorMsg>, s: Editor, line: Line, m: Mark) {
         let n = m.offers.len()
         v.div { v =>
             v.class("choices")
-            for i in 0..n { choice(mut v, s, i, m.offers[i], "", cards, i == 0 && m.sure, .Take(i)) }
-            if cards { choice(mut v, s, n, m.was, "You wrote this", cards, false, .Leave) }
+            for i in 0..n { choice(mut v, s, m, i, m.offers[i], "", cards, i == 0 && m.sure, .Take(i)) }
+            if cards { choice(mut v, s, m, n, m.was, "You wrote this", cards, false, .Leave) }
         }
         v.div { v =>
             v.class("row")
@@ -601,8 +617,49 @@ fn help_box(mut v: web.View<EditorMsg>, s: Editor, line: Line, m: Mark) {
     }
 }
 
+/// What went wrong in the letters, when it is clear which word was meant.
+fn cause_of(m: Mark) -> Option<Cause> {
+    if m.kind != "spelling" || m.offers.is_empty() || !(m.sure || m.offers.len() == 1) { return .None }
+    cause(m.was, m.offers[0])
+}
+
+/// The right word, with the letters lit that it is about.
+fn lit_word(mut v: web.View<EditorMsg>, m: Mark, word: str) {
+    let lit = match cause_of(m) {
+        .Some(c) => if word == m.offers[0] { c.lit.clone() } else { Vec.new<u64>() }
+        .None => Vec.new<u64>()
+    }
+    let part = ""
+    let was = false
+    let n: u64 = 0
+    let i: u64 = 0
+    while i < word.len() {
+        let long = std.text.decode_char(word, i).len
+        let is = lit.contains(n)
+        if is != was {
+            put_lit(mut v, part, was)
+            part = ""
+            was = is
+        }
+        part.push(word[i..i + long].clone())
+        i += long
+        n += 1
+    }
+    put_lit(mut v, part, was)
+}
+
+fn put_lit(mut v: web.View<EditorMsg>, part: str, lit: bool) {
+    if part.is_empty() { return }
+    let shown = part.replace("'", "’")
+    if lit { v.el("i", { v => v.text(shown) }) } else { v.text(shown) }
+}
+
 /// The reason in a word or two. Some of them are whole sentences of grammar.
 fn reason(m: Mark) -> str {
+    match cause_of(m) {
+        .Some(c) => return c.why
+        .None => {}
+    }
     if m.why.contains("closed compound") { return "One word" }
     if !m.why.ends_with(".") && !m.why.ends_with("?") { return m.why.clone() }
     if m.kind == "marks" { "Punctuation" } else { "Grammar" }
@@ -678,7 +735,7 @@ fn in_words(mut v: web.View<EditorMsg>, line: Line, m: Mark) {
         v.el("s", { v => v.text(m.was) })
         if !m.offers.is_empty() && !m.offers[0].is_empty() {
             v.text(" ")
-            v.mark { v => v.text(m.offers[0]) }
+            v.mark { v => lit_word(mut v, m, m.offers[0]) }
         }
         v.text(cut(line.text, m.end, std.num.min(m.end + 60, line.long)))
     }
@@ -691,8 +748,8 @@ fn ways_out(mut v: web.View<EditorMsg>, s: Editor, m: Mark) {
     if n > 1 || cards {
         v.div { v =>
             v.class(if cards { "choices cards" } else { "choices" })
-            for i in 0..n { choice(mut v, s, i, m.offers[i], "", cards, i == 0 && m.sure, .Take(i)) }
-            if cards { choice(mut v, s, n, m.was, "You wrote this", cards, false, .Leave) }
+            for i in 0..n { choice(mut v, s, m, i, m.offers[i], "", cards, i == 0 && m.sure, .Take(i)) }
+            if cards { choice(mut v, s, m, n, m.was, "You wrote this", cards, false, .Leave) }
         }
     }
     v.div { v =>

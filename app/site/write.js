@@ -96,6 +96,8 @@ function follow(line, place) {
   if (rect.bottom > most) scrollBy(0, rect.bottom - most);
   else if (rect.top < free().top) scrollBy(0, rect.top - free().top);
 }
+// The text before the last step, the text that a row of undos began with, and one that was left for another.
+let before = '', tip = null, left = null;
 let writing = null;
 function dim() {
   if (!writing?.isConnected || !at('desk').classList.contains('focus')) return;
@@ -232,7 +234,8 @@ const orders = {
   // Another text: the box begins again with it.
   is(box, [place, ...rest]) {
     const [caret, top] = place.split(' ').map(Number);
-    box.value = rest.join('\n');
+    box.value = before = rest.join('\n');
+    tip = left = null;
     if (!touch.matches && (document.activeElement === document.body || document.activeElement === box)) box.focus({ preventScroll: true });
     box.setSelectionRange(caret, caret);
     resting = 0;
@@ -307,13 +310,16 @@ const orders = {
   },
   saved(box, [where, ...rest]) {
     const [note, sure] = where.split(' ');
-    past.saved(+note, rest.join('\n'), sure === 'sure');
+    const text = rest.join('\n');
+    if (left) past.left(+note, left, text);
+    left = null;
+    past.saved(+note, text, sure === 'sure');
   },
   drop(box, [note]) { past.drop(+note); },
   back() { past.back(); },
   async versions(box, [note]) {
     const versions = await past.list(+note, box.value) || [];
-    tell('versions', versions.map(({ at, text }) => `${at}\t${dayAndTime(at)}\t${text.split(/\s+/).filter(Boolean).length}`).join('\n'));
+    tell('versions', versions.map(({ at, text, side = '' }) => `${at}\t${dayAndTime(at)}\t${text.split(/\s+/).filter(Boolean).length}\t${side}`).join('\n'));
   },
   async version(box, [where]) {
     const [note, at] = where.split(' ').map(Number), version = await past.one(note, at);
@@ -395,7 +401,15 @@ window.__bw_hooks = {
     mounted(box, blood) {
       tell = (what, text) => blood.push(what, text);
       if (box.value) tellText(box);
-      box.addEventListener('input', () => { if (!putting) tellText(box); });
+      box.addEventListener('input', event => {
+        if (event.inputType === 'historyUndo') tip ??= before;
+        else if (tip !== null && (event.inputType !== 'historyRedo' || box.value === tip)) {
+          if (event.inputType !== 'historyRedo') left ??= tip;
+          tip = null;
+        }
+        before = box.value;
+        if (!putting) tellText(box);
+      });
       box.addEventListener('click', event => {
         resting = event.clientY;
         if (box.selectionStart === box.selectionEnd) tellPlace(box, 'tap');

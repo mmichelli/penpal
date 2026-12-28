@@ -121,6 +121,20 @@ input[type=search]::-webkit-search-cancel-button { display: none; }
 .fixes s, #version s { color: var(--soft); }
 .fixes b { font-weight: 600; }
 .item.version { grid-template-columns: 20px 1fr auto; }
+/* The way the text went: a line with a dot for each version. A side way leaves it, and ends there. */
+.way .item { position: relative; }
+.way .now { padding: 10px 14px; min-height: 44px; }
+.way .dot { position: relative; z-index: 1; width: 10px; height: 10px; margin: auto; border-radius: 50%; background: var(--soft); }
+.way .now .dot { background: var(--ask); }
+.way .item::before { content: ""; position: absolute; left: 23px; top: 0; bottom: 0; width: 2px; background: var(--edge); }
+.way .now::before { top: 50%; }
+.way .item:last-child::before { bottom: 50%; }
+.way .side:last-child::before { bottom: calc(50% + 12px); }
+.way .side { padding-left: calc(14px + 26px); }
+.way .side .dot { background: var(--card); box-shadow: inset 0 0 0 2px var(--soft); }
+.way .side::after { content: ""; position: absolute; left: 23px; bottom: 50%; width: 22px; height: 14px; margin-bottom: -1px; border: 2px solid var(--edge); border-width: 0 0 2px 2px; border-bottom-left-radius: 12px; }
+.way .side span small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.way .side span { min-width: 0; }
 #version { max-height: min(46dvh, 420px); overflow: auto; margin: 4px 0; padding: 8px 14px; border-block: 1px solid var(--line); font-size: 16px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 #version s + mark { margin-left: 4px; }
 /* What would come back, and crossed out what would go. */
@@ -181,6 +195,8 @@ td { padding: 6px 0; }
 #review button .words { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #review button .words.long { white-space: normal; }
 .words s { color: var(--soft); }
+/* The letters that the reason is about. */
+.words i, .choice i { font-style: normal; color: var(--ask); text-decoration: underline 2px; text-underline-offset: 4px; }
 .words mark { color: inherit; font-weight: 600; background: color-mix(in srgb, var(--ask) 22%, transparent); border-radius: 4px; padding: 1px 4px; }
 #review .choices { margin-top: 10px; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
 #review .choices.cards { grid-template-columns: 1fr; }

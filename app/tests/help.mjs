@@ -13,6 +13,8 @@ await b.run('at("text").setSelectionRange(0, 0)');
 await b.key('F8');
 await sleep(400);
 const first = await word();
+const lit = await b.run(`[document.querySelector('#why').firstChild.textContent, ...[...document.querySelectorAll('#choice-0 i')].map(e => e.textContent)].join('|')`);
+check('the reason, and its letters lit in the right word', lit === 'Two letters swapped|ie', lit);
 if (pictures) await b.shot(`${pictures}/help-low.png`);
 await b.run('at("on").click()');
 await sleep(400);

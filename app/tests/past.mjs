@@ -47,6 +47,26 @@ check('and back with it', (await kept()).length >= 2 && await b.text() === 'Oh n
 await b.run(`past.wipe()`);
 check('deleting everything deletes these', (await kept()).length === 0);
 
+await b.fresh(412, 860, true, true, 2);
+await b.run('past.wipe()');
+await write('We began here.');
+await b.run('past.wipe()');
+await more(' Then came a long and lovely sentence.');
+await b.run(`document.execCommand('undo')`); await sleep(300);
+const undone = await b.text();
+await b.run(`document.execCommand('redo')`); await sleep(1100);
+check('undo and redo make no version', (await kept()).length === 0 && (await b.text()).endsWith('sentence.'), undone);
+await b.run(`document.execCommand('undo')`); await sleep(300);
+await more(' Or not.');
+check('undo and then something else: what was undone is still there', (await kept()).some(text => text.endsWith('lovely sentence.')) && (await b.text()).endsWith('Or not.'), JSON.stringify(await kept()));
+await later(20);
+await more(' And on it goes.');
+const way = await list();
+check('it is a way to the side', way.some(text => text.includes('Undone: Then came a long')), way.join(' | '));
+if (pictures) await b.shot(`${pictures}/past-way.png`);
+await shut();
+await b.run('past.wipe()');
+
 const parts = await b.run(`[compare('My cat sat.\\nGone line.\\nEnd', 'My dog sat.\\nEnd'), compare('The day', 'Oh no'), compare('Same', 'Same')].map(all => all.join('|'))`);
 check('what differs is shown word by word', JSON.stringify(parts) === JSON.stringify([' My |-dog|+cat|  sat.|+\nGone line.| \nEnd', '-Oh no|+The day', ' Same']), JSON.stringify(parts));
 const long = await b.run(`(() => { const a = [...Array(6000)].map((_, i) => 'w' + i % 700).join(' '); const t = performance.now(); compare(a, a.replaceAll('w5', 'x')); return performance.now() - t; })()`);

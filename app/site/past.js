@@ -62,6 +62,11 @@ function phrases(parts) {
   flush();
   return out;
 }
+// The words that only the first one has, as a name for it.
+function onlyThere(text, now) {
+  const most = compare(text, now).filter(part => part[0] === '+').reduce((a, b) => b.length > a.length ? b : a, '');
+  return most.slice(1).trim().replace(/\s+/g, ' ').slice(0, 60);
+}
 // Everything of the last day, then one for each day, and after a month one for each week.
 function tooMany(versions) {
   const had = new Set();
@@ -127,6 +132,8 @@ const past = (() => {
       written.add(note);
       now.put({ note, text, at, since: was?.since ?? at });
     }),
+    // Somebody undid a good deal, and then wrote something else: that way is gone from the undo of the box, but not from here.
+    left: (note, text, now) => { if (lost(text, now) >= 20) then((_, old) => add(old, { note, at: Date.now(), text, side: onlyThere(text, now) })); },
     list: (note, text) => then(async (now, old) => (await newestFirst(old, note)).filter(version => version.text !== text)),
     one: (note, at) => then((now, old) => answered(old.get([note, at]))),
     // With its text gone, its versions are gone too. They can come back only for as long as this page is open.
