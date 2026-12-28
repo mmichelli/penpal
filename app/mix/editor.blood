@@ -102,6 +102,8 @@ pub struct Editor {
     renaming: u64 = 0
     /// Asked to delete everything, and not yet sure.
     wiping: bool = false
+    /// The text is also drawn as it goes on paper, for as long as it is printed.
+    paper: bool = false
     search: str = ""
     bodies: Vec<str> = []
 }
@@ -764,6 +766,13 @@ fn key(mut s: Editor, ev: web.Event, mut cmds: web.Cmds<EditorMsg>) -> bool {
         find_open(mut s, k.key == "h", mut cmds)
         return true
     }
+    if ctrl && !alt && !shift && k.key == "p" {
+        cmds.prevent_default()
+        s.panel = .None
+        s.paper = true
+        cmds.port("text", "print")
+        return true
+    }
     if s.find.open && k.key == "F3" {
         cmds.prevent_default()
         seek(mut s, if shift { 2 } else { 1 }, mut cmds)
@@ -913,6 +922,7 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
         .Load => cmds.port("text", "pick")
         .Print => {
             s.panel = .None
+            s.paper = true
             cmds.port("text", "print")
         }
         .Full => {
@@ -1100,6 +1110,10 @@ pub fn editor_hear(mut s: Editor, move event: web.HostEvent, mut cmds: web.Cmds<
             }
             "says" => {
                 s.says = p.data.clone()
+                true
+            }
+            "printed" => {
+                s.paper = false
                 true
             }
             "voice" => {

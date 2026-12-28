@@ -216,7 +216,11 @@ const orders = {
     box.value = '';
     location.reload();
   },
-  print() { print(); },
+  // Some phones go on at once, and have the page for paper only a moment later.
+  print() {
+    addEventListener('afterprint', () => tell('printed', ''), { once: true });
+    print();
+  },
   full() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); },
   say(box, [where, text]) {
     const [id, start] = where.split(' '), line = at(`line-${id}`), mine = ++voice;

@@ -13,6 +13,7 @@ Drawings, short meanings and example sentences for 453 English words that look o
 ## Use it
 
 - **Write with it:** [the editor](https://mmichelli.github.io/easy-to-mix-up/write/) marks words that may be wrong or mixed up, and shows the drawings to choose from. It is in `write/`, made from `app/`.
+- **Host it yourself:** [how a school can put it on its own server](https://mmichelli.github.io/easy-to-mix-up/host.html).
 - **Read it:** open `index.html` in a browser. Find a word, hear it read aloud, or print the page.
 - **Use the drawings:** each is an SVG in `drawings/`, named after its word (`its-short.svg` is "it's"). They take the colour of the text around them when placed inline.
 - **Use the words:** they are all in `words.json`.
@@ -56,7 +57,7 @@ The meanings and examples were made for this list.
 
 The page collects nothing: no cookies, no counting of visitors, and nothing is fetched from other companies. What you type in the search box stays in your browser, and words are read aloud only by a voice on your own device. The website is on GitHub Pages, and [GitHub logs visitors’ IP addresses](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection). To avoid that, save `index.html` and open it from your own computer or server: it is the whole page in one file.
 
-The editor works the same way. Your texts are kept only in your own browser, on your own device, and the checker runs there too. It is fetched once, from the same site (29 MB). Clearing the browser's data deletes your texts, so save the ones you want to keep as files.
+The editor works the same way. Your texts are kept only in your own browser, on your own device, and the checker runs there too. It is fetched once, from the same site (29 MB). Clearing the browser's data deletes your texts, so save the ones you want to keep as files. On a shared computer, *Delete everything on this device* is under *Your texts*.
 
 ## Licence
 

@@ -8,6 +8,8 @@ use erle_core::names::Table;
 use erle_tidy::typing::{Fix, Slip, Typing};
 use std::cell::RefCell;
 
+mod apostrophe;
+
 /// Between the parts of one finding, between its offers, and between findings.
 const PART: char = '\u{1f}';
 const OFFER: char = '\u{1d}';
@@ -31,7 +33,53 @@ impl Engine {
     }
 
     /// One part of a text. Without `model` only the dictionary and the rules answer, which is quick.
+    ///
+    /// A word that lacks its apostrophe can make the word beside it look wrong: "hows it going" was read as "how is
+    /// going". So the text is also read with the apostrophe put back, and where that clears up what is beside it, the
+    /// apostrophe was all that was missing. Else it is only one of the things that are offered.
     pub fn check(&mut self, text: &str, model: bool) -> Vec<Found> {
+        let mut found = self.look(text, model);
+        let bare = apostrophe::missing(text, &self.names);
+        if bare.is_empty() {
+            return found;
+        }
+        let mut whole = String::with_capacity(text.len() + bare.len());
+        let mut done = 0;
+        for word in &bare {
+            whole.push_str(&text[done..word.at]);
+            whole.push('\'');
+            done = word.at;
+        }
+        whole.push_str(&text[done..]);
+        let again = self.look(&whole, model);
+
+        // What is found is counted in letters.
+        let letters = |byte: usize| text[..byte].chars().count();
+        for (n, word) in bare.iter().enumerate() {
+            let (start, end, to) = (letters(word.start), letters(word.end), word.whole(text));
+            let on = |f: &Found| f.start < end && f.end > start;
+            if found.iter().any(|f| on(f) && f.sure && f.offers.iter().any(|o| o.contains('\''))) {
+                continue;
+            }
+            // Sure to be wrong, right beside it. The apostrophes that were put back moved everything after them.
+            let beside = |f: &Found, start: usize, end: usize| f.sure && (f.end + 1 == start || f.start == end + 1);
+            let clears = found.iter().any(|f| beside(f, start, end)) && !again.iter().any(|f| beside(f, start + n, end + n + 1));
+            if clears {
+                found.retain(|f| !on(f) && !beside(f, start, end));
+                found.push(Found { start, end, kind: Kind::Marks, why: "Apostrophe".into(), offers: vec![to], sure: true });
+            } else if let Some(f) = found.iter_mut().find(|f| f.start == start && f.end == end) {
+                // What is sure stays first.
+                f.offers.retain(|o| *o != to);
+                f.offers.insert(usize::from(f.sure).min(f.offers.len()), to);
+            } else if !found.iter().any(on) {
+                found.push(Found { start, end, kind: Kind::Marks, why: "Apostrophe".into(), offers: vec![to], sure: false });
+            }
+        }
+        found.sort_by_key(|f| f.start);
+        found
+    }
+
+    fn look(&mut self, text: &str, model: bool) -> Vec<Found> {
         let mut found = self.checker.check(text, &self.names);
         // The page remembers what it was told, so nothing of the text is kept here.
         self.checker.forget();
@@ -109,7 +157,8 @@ pub unsafe extern "C" fn done(at: *mut u8, long: usize) {
 ///
 /// # Safety
 /// Each place came from `room`, with that length.
-#[no_mangle]
+// Outside a browser, "open" is a name of the system's own.
+#[cfg_attr(target_arch = "wasm32", no_mangle)]
 pub unsafe extern "C" fn open(layers: *mut u8, a: usize, table: *mut u8, b: usize, words: *mut u8, c: usize) -> *mut u8 {
     let (layers, table, words) = (taken(layers, a), taken(table, b), taken(words, c));
     given(ENGINE.with_borrow_mut(|e| e.open(&layers, table, &words)).err().unwrap_or_default())
@@ -138,4 +187,30 @@ pub unsafe extern "C" fn check(at: *mut u8, long: usize, model: bool) -> *mut u8
 unsafe extern "Rust" fn __getrandom_v03_custom(to: *mut u8, long: usize) -> Result<(), getrandom::Error> {
     to.write_bytes(7, long);
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Without the model: what is offered for each word that lacks its apostrophe, and where it is.
+    fn told(text: &str) -> Vec<(String, String)> {
+        let found = Engine::default().check(text, false);
+        found.into_iter().map(|f| (text.chars().skip(f.start).take(f.end - f.start).collect(), f.offers.first().cloned().unwrap_or_default())).collect()
+    }
+
+    #[test]
+    fn a_missing_apostrophe_is_offered_first() {
+        assert_eq!(told("OK, hows it going with you?"), [("hows".into(), "how's".into())]);
+        assert_eq!(told("🫐 Wheres teh dog?"), [("Wheres", "Where's"), ("teh", "the")].map(|(a, b)| (a.into(), b.into())));
+    }
+
+    #[test]
+    fn some_are_not_missing() {
+        let mut names = Table::default();
+        assert!(apostrophe::missing("See thats.no today. I met Bob Whats there. WHATS", &names).is_empty());
+        assert_eq!(apostrophe::missing("A hows is good.", &names).len(), 1);
+        names = Table::parse("names\nhows = hows\n");
+        assert!(apostrophe::missing("A hows is good.", &names).is_empty());
+    }
 }

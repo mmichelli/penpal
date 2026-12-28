@@ -284,7 +284,7 @@ fn keys_panel(mut v: web.View<EditorMsg>) {
         for one in [
             "F8|The next word to look at", "Shift F8|The one before", "Ctrl .|Open it, or take what is suggested"
             "Ctrl Shift .|Leave it as it is", "Arrows, Enter|Choose in the help", "Esc|Back to the text"
-            "Ctrl F|Find", "Ctrl H|Find and replace", "F3, Shift F3|Next and previous", "Ctrl Z, Ctrl Shift Z|Undo and redo"
+            "Ctrl F|Find", "Ctrl P|Print or save as PDF", "Ctrl H|Find and replace", "F3, Shift F3|Next and previous", "Ctrl Z, Ctrl Shift Z|Undo and redo"
         ] {
             let part = one.split("|")
             v.tr { v =>
@@ -462,7 +462,15 @@ pub fn editor_draw(s: Editor, mut v: web.View<EditorMsg>) {
                         v.id("next")
                         v.title_attr("F8")
                         v.on_click(.Next)
-                        v.text(left_words(s))
+                        v.aria_label(left_words(s))
+                        v.span { v =>
+                            v.class("long")
+                            v.text(left_words(s))
+                        }
+                        v.span { v =>
+                            v.class("short")
+                            v.text("Next")
+                        }
                     }
                 }
                 if s.sure > 0 {
@@ -529,6 +537,13 @@ pub fn editor_draw(s: Editor, mut v: web.View<EditorMsg>) {
                     help_box(mut v, s, s.lines[i], s.lines[i].found[k])
                 }
                 .None => ()
+            }
+        }
+        if s.paper {
+            v.div { v =>
+                v.id("paper")
+                v.key("paper")
+                draw_paper(mut v, s.text)
             }
         }
         if !s.says.is_empty() {

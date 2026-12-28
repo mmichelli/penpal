@@ -227,3 +227,30 @@ test "a late answer from the rules is not taken for the whole checker" {
     assert w.page.lines[0].read == ALL
     assert shown(w.page) == ["teh"]
 }
+
+fn told_parts(text: str) -> str {
+    let out = ""
+    for p in parts(text) { out.push(if p.sort.is_empty() { p.text.clone() } else { "<${p.sort}>${p.text}</>" }) }
+    move out
+}
+
+test "on paper, signs become what they mean" {
+    assert printed("## My dog").sort == .Heading
+    assert printed("## My dog").level == 2
+    assert printed("#dog").sort == .Plain
+    assert printed("- milk").text == "milk"
+    assert printed("  12. eggs").level == 12
+    assert printed("2026 was good.").sort == .Plain
+    assert told_parts("A **big** and *small* 🫐 `x*y*` dog") == "A <strong>big</> and <em>small</> 🫐 <code>x*y*</> dog"
+    assert told_parts("**all**") == "<strong>all</>"
+    let both = flat("**all *of* it**")
+    assert both.len() == 3
+    assert both[1].sort == "strong em"
+    assert told_parts("[Words](https://a.no/b) here") == "<a>Words</> here"
+}
+
+test "on paper, other text stays as it was written" {
+    for text in ["2 * 3 * 4 = 24", "a_name_here", "5* hotel, 3* food", "**", "*", "****", "[x](javascript:alert)", "[ ] milk", "It`s mine", "a ** b", "Æ*Å", "_"] {
+        assert told_parts(text) == text
+    }
+}

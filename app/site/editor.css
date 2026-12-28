@@ -56,6 +56,7 @@ svg { display: block; }
 .grow { flex: 1; }
 #next, #fix { white-space: nowrap; }
 #next { color: var(--soft); }
+.short { display: none; }
 #fix, .strong { font-weight: 600; color: var(--sure); }
 .strong { color: var(--ask); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
@@ -122,12 +123,17 @@ td { padding: 6px 0; }
   .bar { gap: 0; }
   #next, #fix { padding: 8px; }
 }
+@media (max-width: 480px) {
+  .bar:has(#fix) .long { display: none; }
+  .bar:has(#fix) .short { display: inline; }
+}
 @media (max-height: 520px) { #under, #text { padding-top: 64px; } }
 @media (prefers-reduced-motion: no-preference) {
   .bar, #state { transition: opacity .5s 1.2s; }
   .bar:hover, .bar:focus-within { transition-delay: 0s; }
   .busy .bar:not(:focus-within), .busy #state:not(.loud) { opacity: .1; transition: opacity .8s .3s; }
 }
+#paper { display: none; }
 @media print {
   :root { color-scheme: light; }
   body { background: #fff; }
@@ -138,4 +144,25 @@ td { padding: 6px 0; }
   ::highlight(sure), ::highlight(ask) { text-decoration: none; }
   ::highlight(hit), ::highlight(now) { background: none; }
   .line { break-inside: avoid-page; orphans: 3; widows: 3; }
+  #desk:has(#paper) #sheet { display: none; }
+  #paper { display: block; color: #000; font-size: 12pt; line-height: 1.6; }
+  #paper > * { margin: 0 0 .8em; }
+  #paper p, #paper blockquote { white-space: pre-wrap; overflow-wrap: break-word; orphans: 3; widows: 3; }
+  #paper :is(h1, h2, h3, h4, h5, h6) { margin: 1.2em 0 .4em; line-height: 1.25; break-after: avoid; }
+  #paper > :first-child { margin-top: 0; }
+  #paper h1 { font-size: 22pt; }
+  #paper h2 { font-size: 17pt; }
+  #paper h3 { font-size: 14pt; }
+  #paper :is(h4, h5, h6) { font-size: 12pt; }
+  #paper :is(ul, ol) { padding-left: 1.6em; }
+  #paper li { break-inside: avoid; }
+  #paper .deep-1 { margin-left: 1.6em; }
+  #paper .deep-2 { margin-left: 3.2em; }
+  #paper .deep-3 { margin-left: 4.8em; }
+  #paper blockquote { padding-left: 1em; border-left: 3px solid #999; }
+  #paper :is(pre, code) { font: .9em ui-monospace, monospace; white-space: pre-wrap; }
+  #paper hr { border: 0; border-top: 1px solid #999; }
+  #paper a { color: inherit; }
+  #paper .strong { font-weight: 700; color: inherit; }
+  #paper .em { font-style: italic; }
 }
