@@ -26,7 +26,7 @@
       "word": "there",
       "meaning": "in that place",
       "example": "Put it over there.",
-      "tip": "t*here*",
+      "tip": "*here* or t*here*",
       "drawing": "drawings/there.svg"
     },
     {
@@ -55,7 +55,7 @@
       "meaning": "nice, not bad",
       "example": "This ice cream is good.",
       "drawing": "drawings/good.svg",
-      "tip": "g*oo*d f*oo*d"
+      "tip": "g*oo*d, w*oo*d"
     }
   ],
   [
@@ -78,7 +78,8 @@
       "word": "form",
       "meaning": "a paper with boxes to fill in",
       "example": "Please fill in the form.",
-      "drawing": "drawings/form.svg"
+      "drawing": "drawings/form.svg",
+      "tip": "*for*m, *for*"
     },
     {
       "word": "from",
@@ -107,7 +108,8 @@
       "word": "your",
       "meaning": "belongs to you",
       "example": "Is this your bag?",
-      "drawing": "drawings/your.svg"
+      "drawing": "drawings/your.svg",
+      "tip": "y*our*, *our*"
     },
     {
       "word": "you're",
@@ -122,13 +124,15 @@
       "word": "weather",
       "meaning": "sun, rain, wind or snow",
       "example": "The weather is bad today.",
-      "drawing": "drawings/weather.svg"
+      "drawing": "drawings/weather.svg",
+      "tip": "w*ea*ther, h*ea*t"
     },
     {
       "word": "whether",
       "meaning": "if",
       "example": "I can't decide whether to have cake or fruit.",
-      "drawing": "drawings/whether.svg"
+      "drawing": "drawings/whether.svg",
+      "tip": "*wh*ether, *wh*y"
     }
   ],
   [
@@ -156,7 +160,7 @@
       "word": "where",
       "meaning": "in what place",
       "example": "Where is my phone?",
-      "tip": "w*here*",
+      "tip": "w*here*? *here*!",
       "drawing": "drawings/where.svg"
     },
     {
@@ -215,13 +219,15 @@
       "word": "know",
       "meaning": "be sure of it",
       "example": "I know the way.",
-      "drawing": "drawings/know.svg"
+      "drawing": "drawings/know.svg",
+      "tip": "*k*now, *k*new"
     },
     {
       "word": "now",
       "meaning": "at this moment",
       "example": "Eat it now, before it melts.",
-      "drawing": "drawings/now.svg"
+      "drawing": "drawings/now.svg",
+      "tip": "n*ow*, h*ow*"
     }
   ],
   [
@@ -229,13 +235,15 @@
       "word": "than",
       "meaning": "when you compare",
       "example": "She is taller than me.",
-      "drawing": "drawings/than.svg"
+      "drawing": "drawings/than.svg",
+      "tip": "th*a*n: comp*a*re"
     },
     {
       "word": "then",
       "meaning": "after that, or at that time",
       "example": "It rained, then the sun came out.",
-      "drawing": "drawings/then.svg"
+      "drawing": "drawings/then.svg",
+      "tip": "th*en*, wh*en*"
     }
   ],
   [
@@ -243,13 +251,15 @@
       "word": "which",
       "meaning": "what one",
       "example": "Which one do you want?",
-      "drawing": "drawings/which.svg"
+      "drawing": "drawings/which.svg",
+      "tip": "*wh*ich, *wh*at, *wh*o"
     },
     {
       "word": "witch",
       "meaning": "a woman who does magic",
       "example": "The witch flew on a broom.",
-      "drawing": "drawings/witch.svg"
+      "drawing": "drawings/witch.svg",
+      "tip": "the wi*t*ch has a ha*t*"
     }
   ],
   [
@@ -257,7 +267,7 @@
       "word": "heard",
       "meaning": "took in with your ears",
       "example": "I heard the bell ring.",
-      "tip": "h*ear*d",
+      "tip": "you h*ear*d it with your *ear*",
       "drawing": "drawings/heard.svg"
     },
     {
@@ -301,7 +311,8 @@
       "word": "then",
       "meaning": "after that, or at that time",
       "example": "It rained, then the sun came out.",
-      "drawing": "drawings/then.svg"
+      "drawing": "drawings/then.svg",
+      "tip": "th*en*, wh*en*"
     },
     {
       "word": "them",
@@ -329,13 +340,15 @@
       "word": "woman",
       "meaning": "one",
       "example": "That woman is a doctor.",
-      "drawing": "drawings/woman.svg"
+      "drawing": "drawings/woman.svg",
+      "tip": "wom*a*n, m*a*n"
     },
     {
       "word": "women",
       "meaning": "two or more",
       "example": "The two women are friends.",
-      "drawing": "drawings/women.svg"
+      "drawing": "drawings/women.svg",
+      "tip": "wom*e*n, m*e*n"
     }
   ],
   [
@@ -391,7 +404,8 @@
       "word": "every",
       "meaning": "all of them, each one",
       "example": "I brush my teeth every night.",
-      "drawing": "drawings/every.svg"
+      "drawing": "drawings/every.svg",
+      "tip": "*ever*y, for*ever*"
     },
     {
       "word": "very",
@@ -411,7 +425,8 @@
       "word": "bed",
       "meaning": "you sleep in it",
       "example": "I am going to bed.",
-      "drawing": "drawings/bed.svg"
+      "drawing": "drawings/bed.svg",
+      "tip": "*b*e*d* looks like a bed"
     },
     {
       "word": "dad",
@@ -445,7 +460,8 @@
       "word": "heart",
       "meaning": "it beats in your chest",
       "example": "My heart beats fast.",
-      "drawing": "drawings/heart.svg"
+      "drawing": "drawings/heart.svg",
+      "tip": "he*art*, *art*"
     },
     {
       "word": "hurt",
@@ -459,13 +475,15 @@
       "word": "bought",
       "meaning": "paid for it in a shop",
       "example": "I bought new shoes in the sale.",
-      "drawing": "drawings/bought.svg"
+      "drawing": "drawings/bought.svg",
+      "tip": "*b*ought, *b*uy"
     },
     {
       "word": "brought",
       "meaning": "came with it",
       "example": "The postman brought us a parcel.",
-      "drawing": "drawings/brought.svg"
+      "drawing": "drawings/brought.svg",
+      "tip": "*br*ought, *br*ing"
     }
   ],
   [
@@ -473,7 +491,8 @@
       "word": "walk",
       "meaning": "go on foot",
       "example": "We walk to school.",
-      "drawing": "drawings/walk.svg"
+      "drawing": "drawings/walk.svg",
+      "tip": "w*alk*, t*alk*"
     },
     {
       "word": "work",
@@ -493,19 +512,22 @@
       "word": "tired",
       "meaning": "needing sleep",
       "example": "I am tired, so I am going to bed.",
-      "drawing": "drawings/tired.svg"
+      "drawing": "drawings/tired.svg",
+      "tip": "t*ire*d, f*ire*"
     },
     {
       "word": "tried",
       "meaning": "did your best, gave it a go",
       "example": "I tried to hit the target.",
-      "drawing": "drawings/tried.svg"
+      "drawing": "drawings/tried.svg",
+      "tip": "t*rie*d, c*rie*d"
     },
     {
       "word": "tied",
       "meaning": "made a knot",
       "example": "He tied his shoes.",
-      "drawing": "drawings/tied.svg"
+      "drawing": "drawings/tied.svg",
+      "tip": "*tie*d, *tie*"
     }
   ],
   [
@@ -573,7 +595,8 @@
       "word": "stairs",
       "meaning": "steps to walk up",
       "example": "Take the stairs.",
-      "drawing": "drawings/stairs.svg"
+      "drawing": "drawings/stairs.svg",
+      "tip": "st*air*s go up in the *air*"
     },
     {
       "word": "stars",
@@ -607,7 +630,8 @@
       "word": "three",
       "meaning": "the number 3",
       "example": "I ate three apples.",
-      "drawing": "drawings/three.svg"
+      "drawing": "drawings/three.svg",
+      "tip": "*th*ree, *th*ird"
     }
   ],
   [
@@ -649,14 +673,15 @@
       "word": "hear",
       "meaning": "with your ears",
       "example": "I can’t hear you.",
-      "tip": "h*ear*",
+      "tip": "you h*ear* with your *ear*",
       "drawing": "drawings/hear.svg"
     },
     {
       "word": "here",
       "meaning": "in this place",
       "example": "Come here, please.",
-      "drawing": "drawings/here.svg"
+      "drawing": "drawings/here.svg",
+      "tip": "*here*, t*here*, w*here*"
     },
     {
       "word": "her",
@@ -690,13 +715,15 @@
       "word": "quiet",
       "meaning": "with little noise",
       "example": "Please be quiet.",
-      "drawing": "drawings/quiet.svg"
+      "drawing": "drawings/quiet.svg",
+      "tip": "qui*et*, di*et*"
     },
     {
       "word": "quite",
       "meaning": "fairly, rather",
       "example": "It is quite cold.",
-      "drawing": "drawings/quite.svg"
+      "drawing": "drawings/quite.svg",
+      "tip": "qu*ite*, wh*ite*"
     },
     {
       "word": "quit",
@@ -730,7 +757,8 @@
       "word": "four",
       "meaning": "the number 4",
       "example": "A dog has four legs.",
-      "drawing": "drawings/four.svg"
+      "drawing": "drawings/four.svg",
+      "tip": "*four*, *four*teen"
     }
   ],
   [
@@ -759,7 +787,8 @@
       "word": "passed",
       "meaning": "went by, or did well",
       "example": "She passed the test.",
-      "drawing": "drawings/passed.svg"
+      "drawing": "drawings/passed.svg",
+      "tip": "*pass*ed, *pass*"
     }
   ],
   [
@@ -767,13 +796,14 @@
       "word": "allowed",
       "meaning": "you may do it",
       "example": "Dogs are not allowed here.",
-      "drawing": "drawings/allowed.svg"
+      "drawing": "drawings/allowed.svg",
+      "tip": "*allow*ed, *allow*"
     },
     {
       "word": "aloud",
       "meaning": "so that others can hear",
       "example": "Read it aloud.",
-      "tip": "a*loud*",
+      "tip": "a*loud*, *loud*",
       "drawing": "drawings/aloud.svg"
     }
   ],
@@ -782,7 +812,8 @@
       "word": "our",
       "meaning": "belongs to us",
       "example": "This is our house.",
-      "drawing": "drawings/our.svg"
+      "drawing": "drawings/our.svg",
+      "tip": "*our*, y*our*"
     },
     {
       "word": "hour",
@@ -808,7 +839,8 @@
       "word": "threw",
       "meaning": "made it fly from your hand",
       "example": "He threw the ball.",
-      "drawing": "drawings/threw.svg"
+      "drawing": "drawings/threw.svg",
+      "tip": "thr*ew*, bl*ew*, fl*ew*"
     }
   ],
   [
@@ -822,7 +854,8 @@
       "word": "thought",
       "meaning": "had an idea in your head",
       "example": "I thought about it all day.",
-      "drawing": "drawings/thought.svg"
+      "drawing": "drawings/thought.svg",
+      "tip": "th*ought*, b*ought*"
     }
   ],
   [
@@ -872,13 +905,15 @@
       "word": "filled",
       "meaning": "made full",
       "example": "She filled the glass.",
-      "drawing": "drawings/filled.svg"
+      "drawing": "drawings/filled.svg",
+      "tip": "*fill*ed, *fill*"
     },
     {
       "word": "filed",
       "meaning": "put away in a folder",
       "example": "He filed the papers.",
-      "drawing": "drawings/filed.svg"
+      "drawing": "drawings/filed.svg",
+      "tip": "*file*d, *file*"
     }
   ],
   [
@@ -921,7 +956,8 @@
       "word": "break",
       "meaning": "it goes to pieces",
       "example": "Don’t break the cup.",
-      "drawing": "drawings/break.svg"
+      "drawing": "drawings/break.svg",
+      "tip": "*break*, *break*fast"
     }
   ],
   [
@@ -929,13 +965,15 @@
       "word": "flour",
       "meaning": "white powder for baking",
       "example": "The cake needs more flour.",
-      "drawing": "drawings/flour.svg"
+      "drawing": "drawings/flour.svg",
+      "tip": "fl*our*, s*our*"
     },
     {
       "word": "flower",
       "meaning": "it grows in a garden",
       "example": "She gave me a flower.",
-      "drawing": "drawings/flower.svg"
+      "drawing": "drawings/flower.svg",
+      "tip": "fl*ower*, sh*ower*"
     }
   ],
   [
@@ -943,13 +981,15 @@
       "word": "meet",
       "meaning": "see each other",
       "example": "Let’s meet at noon.",
-      "drawing": "drawings/meet.svg"
+      "drawing": "drawings/meet.svg",
+      "tip": "m*ee*t: two *e*’s meet"
     },
     {
       "word": "meat",
       "meaning": "food from an animal",
       "example": "I don’t eat meat.",
-      "drawing": "drawings/meat.svg"
+      "drawing": "drawings/meat.svg",
+      "tip": "m*eat*: you *eat* it"
     }
   ],
   [
@@ -1065,13 +1105,15 @@
       "word": "plane",
       "meaning": "it flies",
       "example": "The plane lands at ten.",
-      "drawing": "drawings/plane.svg"
+      "drawing": "drawings/plane.svg",
+      "tip": "*plane*, aero*plane*"
     },
     {
       "word": "plain",
       "meaning": "simple, nothing on it",
       "example": "He wore a plain shirt.",
-      "drawing": "drawings/plain.svg"
+      "drawing": "drawings/plain.svg",
+      "tip": "pl*ain*, m*ain*"
     }
   ],
   [
@@ -1147,7 +1189,8 @@
       "word": "would",
       "meaning": "if you could, or to be polite",
       "example": "Would you like an ice cream?",
-      "drawing": "drawings/would.svg"
+      "drawing": "drawings/would.svg",
+      "tip": "w*ould*, c*ould*, sh*ould*"
     }
   ],
   [
@@ -1255,7 +1298,8 @@
       "word": "any",
       "meaning": "even one, or it does not matter which",
       "example": "Is there any toilet paper left?",
-      "drawing": "drawings/any.svg"
+      "drawing": "drawings/any.svg",
+      "tip": "*any*, m*any*"
     }
   ],
   [
@@ -1275,7 +1319,8 @@
       "word": "wait",
       "meaning": "stay until it is time",
       "example": "Wait for me.",
-      "drawing": "drawings/wait.svg"
+      "drawing": "drawings/wait.svg",
+      "tip": "w*ai*t, tr*ai*n"
     }
   ],
   [
@@ -1303,7 +1348,8 @@
       "word": "far",
       "meaning": "a long way",
       "example": "The stars are far away.",
-      "drawing": "drawings/far.svg"
+      "drawing": "drawings/far.svg",
+      "tip": "f*ar*, c*ar*"
     },
     {
       "word": "for",
@@ -1323,13 +1369,15 @@
       "word": "farm",
       "meaning": "where animals and food are raised",
       "example": "There is a tractor on the farm.",
-      "drawing": "drawings/farm.svg"
+      "drawing": "drawings/farm.svg",
+      "tip": "f*arm*, *arm*"
     },
     {
       "word": "form",
       "meaning": "a paper with boxes to fill in",
       "example": "Please fill in the form.",
-      "drawing": "drawings/form.svg"
+      "drawing": "drawings/form.svg",
+      "tip": "*for*m, *for*"
     }
   ],
   [
@@ -1343,7 +1391,8 @@
       "word": "bite",
       "meaning": "cut into it with your teeth",
       "example": "This biscuit is too hard to bite.",
-      "drawing": "drawings/bite.svg"
+      "drawing": "drawings/bite.svg",
+      "tip": "b*ite*, k*ite*"
     }
   ],
   [
@@ -1365,7 +1414,8 @@
       "word": "while",
       "meaning": "at the same time as",
       "example": "I listen to music while I cook.",
-      "drawing": "drawings/while.svg"
+      "drawing": "drawings/while.svg",
+      "tip": "wh*ile*, sm*ile*"
     },
     {
       "word": "will",
@@ -1377,7 +1427,8 @@
       "word": "wall",
       "meaning": "the side of a room",
       "example": "Paint the wall.",
-      "drawing": "drawings/wall.svg"
+      "drawing": "drawings/wall.svg",
+      "tip": "w*all*, b*all*"
     }
   ],
   [
@@ -1405,7 +1456,8 @@
       "word": "house",
       "meaning": "a building to live in",
       "example": "They live in a small house.",
-      "drawing": "drawings/house.svg"
+      "drawing": "drawings/house.svg",
+      "tip": "h*ouse*, m*ouse*"
     },
     {
       "word": "horse",
@@ -1425,7 +1477,8 @@
       "word": "wonder",
       "meaning": "ask yourself",
       "example": "I wonder what time it is.",
-      "drawing": "drawings/wonder.svg"
+      "drawing": "drawings/wonder.svg",
+      "tip": "*wonder*, *wonder*ful"
     }
   ],
   [
@@ -1454,7 +1507,8 @@
       "word": "see",
       "meaning": "with your eyes",
       "example": "I can’t see without glasses.",
-      "drawing": "drawings/see.svg"
+      "drawing": "drawings/see.svg",
+      "tip": "s*ee* with two *e*yes"
     }
   ],
   [
@@ -1468,7 +1522,8 @@
       "word": "sun",
       "meaning": "it shines in the sky",
       "example": "The sun is warm today.",
-      "drawing": "drawings/sun.svg"
+      "drawing": "drawings/sun.svg",
+      "tip": "*sun*, *Sun*day"
     }
   ],
   [
@@ -1476,7 +1531,8 @@
       "word": "bored",
       "meaning": "nothing fun to do",
       "example": "I’m bored. Let’s go out.",
-      "drawing": "drawings/bored.svg"
+      "drawing": "drawings/bored.svg",
+      "tip": "bor*ed*, tir*ed*"
     },
     {
       "word": "board",
@@ -1490,13 +1546,15 @@
       "word": "plane",
       "meaning": "it flies",
       "example": "The plane lands at ten.",
-      "drawing": "drawings/plane.svg"
+      "drawing": "drawings/plane.svg",
+      "tip": "*plane*, aero*plane*"
     },
     {
       "word": "plain",
       "meaning": "simple, nothing on it",
       "example": "He wore a plain shirt.",
-      "drawing": "drawings/plain.svg"
+      "drawing": "drawings/plain.svg",
+      "tip": "pl*ain*, m*ain*"
     }
   ],
   [
@@ -1504,13 +1562,15 @@
       "word": "mail",
       "meaning": "letters and post",
       "example": "The mail came late.",
-      "drawing": "drawings/mail.svg"
+      "drawing": "drawings/mail.svg",
+      "tip": "*mail*, e*mail*"
     },
     {
       "word": "male",
       "meaning": "a man or a boy",
       "example": "Is the cat male or female?",
-      "drawing": "drawings/male.svg"
+      "drawing": "drawings/male.svg",
+      "tip": "*male*, fe*male*"
     }
   ],
   [
@@ -1518,13 +1578,15 @@
       "word": "write",
       "meaning": "put words on paper",
       "example": "Write your name.",
-      "drawing": "drawings/write.svg"
+      "drawing": "drawings/write.svg",
+      "tip": "*wr*ite, *wr*ong"
     },
     {
       "word": "right",
       "meaning": "correct, not wrong",
       "example": "You got it right.",
-      "drawing": "drawings/right.svg"
+      "drawing": "drawings/right.svg",
+      "tip": "r*ight*, l*ight*"
     }
   ],
   [
@@ -1532,13 +1594,15 @@
       "word": "wait",
       "meaning": "stay until it is time",
       "example": "Wait for me.",
-      "drawing": "drawings/wait.svg"
+      "drawing": "drawings/wait.svg",
+      "tip": "w*ai*t, tr*ai*n"
     },
     {
       "word": "weight",
       "meaning": "how heavy it is",
       "example": "What is the weight of the bag?",
-      "drawing": "drawings/weight.svg"
+      "drawing": "drawings/weight.svg",
+      "tip": "w*eight*, *eight*"
     }
   ],
   [
@@ -1546,7 +1610,8 @@
       "word": "coat",
       "meaning": "warm, to wear outside",
       "example": "Put on your coat.",
-      "drawing": "drawings/coat.svg"
+      "drawing": "drawings/coat.svg",
+      "tip": "c*oat*, b*oat*"
     },
     {
       "word": "cot",
@@ -1566,7 +1631,8 @@
       "word": "angle",
       "meaning": "the corner between two lines",
       "example": "Measure the angle.",
-      "drawing": "drawings/angle.svg"
+      "drawing": "drawings/angle.svg",
+      "tip": "ang*le*, circ*le*"
     }
   ],
   [
@@ -1574,13 +1640,15 @@
       "word": "lose",
       "meaning": "not find it again",
       "example": "Don’t lose your phone.",
-      "drawing": "drawings/lose.svg"
+      "drawing": "drawings/lose.svg",
+      "tip": "l*o*se has lost an *o*"
     },
     {
       "word": "loose",
       "meaning": "not tight, it may fall off",
       "example": "The screw is loose.",
-      "drawing": "drawings/loose.svg"
+      "drawing": "drawings/loose.svg",
+      "tip": "l*oose*, g*oose*"
     }
   ],
   [
@@ -1588,13 +1656,15 @@
       "word": "knight",
       "meaning": "a soldier in armour, long ago",
       "example": "The knight had a sword.",
-      "drawing": "drawings/knight.svg"
+      "drawing": "drawings/knight.svg",
+      "tip": "*k*night, *k*ing"
     },
     {
       "word": "night",
       "meaning": "when it is dark",
       "example": "I slept well last night.",
-      "drawing": "drawings/night.svg"
+      "drawing": "drawings/night.svg",
+      "tip": "n*ight*, l*ight*"
     }
   ],
   [
@@ -1650,7 +1720,8 @@
       "word": "sail",
       "meaning": "move by the wind",
       "example": "We sail to the island.",
-      "drawing": "drawings/sail.svg"
+      "drawing": "drawings/sail.svg",
+      "tip": "*sail*, *sail*or"
     }
   ],
   [
@@ -1658,7 +1729,8 @@
       "word": "pear",
       "meaning": "a green fruit",
       "example": "I ate a green pear.",
-      "drawing": "drawings/pear.svg"
+      "drawing": "drawings/pear.svg",
+      "tip": "p*ea*r: you *ea*t it"
     },
     {
       "word": "pair",
@@ -1678,7 +1750,8 @@
       "word": "eight",
       "meaning": "the number 8",
       "example": "She is eight years old.",
-      "drawing": "drawings/eight.svg"
+      "drawing": "drawings/eight.svg",
+      "tip": "*eight*, *eight*y"
     }
   ],
   [
@@ -1686,13 +1759,15 @@
       "word": "message",
       "meaning": "words you send",
       "example": "Send me a message.",
-      "drawing": "drawings/message.svg"
+      "drawing": "drawings/message.svg",
+      "tip": "m*e*ssage, t*e*xt"
     },
     {
       "word": "massage",
       "meaning": "rubbing sore muscles",
       "example": "I'd love a foot massage.",
-      "drawing": "drawings/massage.svg"
+      "drawing": "drawings/massage.svg",
+      "tip": "m*a*ssage, b*a*ck"
     }
   ],
   [
@@ -1700,13 +1775,15 @@
       "word": "heel",
       "meaning": "the back of your foot or shoe",
       "example": "My heel hurts.",
-      "drawing": "drawings/heel.svg"
+      "drawing": "drawings/heel.svg",
+      "tip": "h*ee*l, f*ee*t"
     },
     {
       "word": "heal",
       "meaning": "get well again",
       "example": "The cut will heal soon.",
-      "drawing": "drawings/heal.svg"
+      "drawing": "drawings/heal.svg",
+      "tip": "*heal*, *heal*th"
     }
   ],
   [
@@ -1714,7 +1791,8 @@
       "word": "lunch",
       "meaning": "the meal in the middle of the day",
       "example": "What’s for lunch?",
-      "drawing": "drawings/lunch.svg"
+      "drawing": "drawings/lunch.svg",
+      "tip": "l*unch*, m*unch*"
     },
     {
       "word": "launch",
@@ -1728,7 +1806,8 @@
       "word": "steal",
       "meaning": "take what is not yours",
       "example": "Don’t steal.",
-      "drawing": "drawings/steal.svg"
+      "drawing": "drawings/steal.svg",
+      "tip": "st*eal* a m*eal*"
     },
     {
       "word": "steel",
@@ -1756,13 +1835,15 @@
       "word": "stairs",
       "meaning": "steps to walk up",
       "example": "Take the stairs.",
-      "drawing": "drawings/stairs.svg"
+      "drawing": "drawings/stairs.svg",
+      "tip": "st*air*s go up in the *air*"
     },
     {
       "word": "stares",
       "meaning": "looks for a long time",
       "example": "He stares at the screen.",
-      "drawing": "drawings/stares.svg"
+      "drawing": "drawings/stares.svg",
+      "tip": "*star*es at the *star*s"
     }
   ],
   [
@@ -1784,7 +1865,8 @@
       "word": "blew",
       "meaning": "moved air, like the wind did",
       "example": "The wind blew all night.",
-      "drawing": "drawings/blew.svg"
+      "drawing": "drawings/blew.svg",
+      "tip": "bl*ew*, fl*ew*"
     },
     {
       "word": "blue",
@@ -1812,13 +1894,15 @@
       "word": "nose",
       "meaning": "you smell with it",
       "example": "My nose is cold.",
-      "drawing": "drawings/nose.svg"
+      "drawing": "drawings/nose.svg",
+      "tip": "n*ose*, r*ose*"
     },
     {
       "word": "knows",
       "meaning": "is sure of it",
       "example": "She knows the answer.",
-      "drawing": "drawings/knows.svg"
+      "drawing": "drawings/knows.svg",
+      "tip": "*k*nows, *k*new"
     }
   ],
   [
@@ -1840,13 +1924,15 @@
       "word": "road",
       "meaning": "cars drive on it",
       "example": "Look before you cross the road.",
-      "drawing": "drawings/road.svg"
+      "drawing": "drawings/road.svg",
+      "tip": "r*oa*d, b*oa*t"
     },
     {
       "word": "rode",
       "meaning": "went by bike or horse",
       "example": "I rode my bike to work.",
-      "drawing": "drawings/rode.svg"
+      "drawing": "drawings/rode.svg",
+      "tip": "r*ode*, c*ode*"
     }
   ],
   [
@@ -1860,7 +1946,8 @@
       "word": "sell",
       "meaning": "trade it for money",
       "example": "They sell fresh bread.",
-      "drawing": "drawings/sell.svg"
+      "drawing": "drawings/sell.svg",
+      "tip": "*s*ell, *s*ale"
     }
   ],
   [
@@ -1888,7 +1975,8 @@
       "word": "waste",
       "meaning": "rubbish thrown away",
       "example": "Don’t waste food.",
-      "drawing": "drawings/waste.svg"
+      "drawing": "drawings/waste.svg",
+      "tip": "w*aste*, p*aste*"
     }
   ],
   [
@@ -1896,7 +1984,8 @@
       "word": "medal",
       "meaning": "a prize you wear",
       "example": "She won a gold medal.",
-      "drawing": "drawings/medal.svg"
+      "drawing": "drawings/medal.svg",
+      "tip": "med*al*, met*al*"
     },
     {
       "word": "meddle",
@@ -1917,7 +2006,8 @@
       "word": "principle",
       "meaning": "a rule you live by",
       "example": "Helping others is a principle I live by.",
-      "drawing": "drawings/principle.svg"
+      "drawing": "drawings/principle.svg",
+      "tip": "princip*le*, ru*le*"
     }
   ],
   [
@@ -1925,7 +2015,8 @@
       "word": "stationary",
       "meaning": "standing still, not moving",
       "example": "The train was stationary.",
-      "drawing": "drawings/stationary.svg"
+      "drawing": "drawings/stationary.svg",
+      "tip": "station*a*ry, st*a*nd"
     },
     {
       "word": "stationery",
@@ -1940,13 +2031,15 @@
       "word": "advice",
       "meaning": "a helpful tip",
       "example": "Can you give me some advice?",
-      "drawing": "drawings/advice.svg"
+      "drawing": "drawings/advice.svg",
+      "tip": "adv*ice*, n*ice*"
     },
     {
       "word": "advise",
       "meaning": "tell someone what to do",
       "example": "I advise you to rest.",
-      "drawing": "drawings/advise.svg"
+      "drawing": "drawings/advise.svg",
+      "tip": "adv*ise*, w*ise*"
     }
   ],
   [
@@ -1968,13 +2061,15 @@
       "word": "affect",
       "meaning": "make a change to it",
       "example": "Will the rain affect the game?",
-      "drawing": "drawings/affect.svg"
+      "drawing": "drawings/affect.svg",
+      "tip": "*a*ffect: an *a*ction"
     },
     {
       "word": "effect",
       "meaning": "what happens because of it",
       "example": "The pill had no effect.",
-      "drawing": "drawings/effect.svg"
+      "drawing": "drawings/effect.svg",
+      "tip": "*e*ffect: the *e*nd"
     }
   ],
   [
@@ -1996,7 +2091,8 @@
       "word": "clothes",
       "meaning": "things you wear",
       "example": "Wash your clothes.",
-      "drawing": "drawings/clothes.svg"
+      "drawing": "drawings/clothes.svg",
+      "tip": "cloth*es*, sho*es*"
     },
     {
       "word": "cloths",
@@ -2038,13 +2134,15 @@
       "word": "month",
       "meaning": "about thirty days",
       "example": "We move next month.",
-      "drawing": "drawings/month.svg"
+      "drawing": "drawings/month.svg",
+      "tip": "*mon*th, *Mon*day"
     },
     {
       "word": "mouth",
       "meaning": "you eat and speak with it",
       "example": "Open your mouth.",
-      "drawing": "drawings/mouth.svg"
+      "drawing": "drawings/mouth.svg",
+      "tip": "m*ou*th, sh*ou*t"
     }
   ],
   [
@@ -2058,7 +2156,8 @@
       "word": "knew",
       "meaning": "was sure of it",
       "example": "She knew the song by heart.",
-      "drawing": "drawings/knew.svg"
+      "drawing": "drawings/knew.svg",
+      "tip": "*k*new, *k*now"
     }
   ],
   [
@@ -2066,13 +2165,15 @@
       "word": "choose",
       "meaning": "pick one, now",
       "example": "You can choose one.",
-      "drawing": "drawings/choose.svg"
+      "drawing": "drawings/choose.svg",
+      "tip": "ch*oo*se, m*oo*n"
     },
     {
       "word": "chose",
       "meaning": "picked one, before",
       "example": "Last night we chose pizza.",
-      "drawing": "drawings/chose.svg"
+      "drawing": "drawings/chose.svg",
+      "tip": "ch*ose*, n*ose*"
     }
   ],
   [
@@ -2114,7 +2215,8 @@
       "word": "full",
       "meaning": "no more room in it",
       "example": "The glass is full.",
-      "drawing": "drawings/full.svg"
+      "drawing": "drawings/full.svg",
+      "tip": "f*ull*, p*ull*"
     }
   ],
   [
@@ -2128,7 +2230,8 @@
       "word": "sweat",
       "meaning": "water on your skin when hot",
       "example": "I sweat when it's hot.",
-      "drawing": "drawings/sweat.svg"
+      "drawing": "drawings/sweat.svg",
+      "tip": "sw*ea*t, h*ea*t"
     }
   ],
   [
@@ -2136,7 +2239,8 @@
       "word": "chicken",
       "meaning": "a bird that lays eggs",
       "example": "We had chicken for dinner.",
-      "drawing": "drawings/chicken.svg"
+      "drawing": "drawings/chicken.svg",
+      "tip": "*chick*en, *chick*"
     },
     {
       "word": "kitchen",
@@ -2150,13 +2254,15 @@
       "word": "dinner",
       "meaning": "the big meal of the day",
       "example": "What’s for dinner?",
-      "drawing": "drawings/dinner.svg"
+      "drawing": "drawings/dinner.svg",
+      "tip": "d*inner*, w*inner*"
     },
     {
       "word": "diner",
       "meaning": "a small place to eat",
       "example": "We stopped at a diner by the road.",
-      "drawing": "drawings/diner.svg"
+      "drawing": "drawings/diner.svg",
+      "tip": "*dine*r, *dine*"
     }
   ],
   [
@@ -2164,7 +2270,8 @@
       "word": "trail",
       "meaning": "a path to walk on",
       "example": "The trail goes up the hill.",
-      "drawing": "drawings/trail.svg"
+      "drawing": "drawings/trail.svg",
+      "tip": "tr*ail*, s*ail*"
     },
     {
       "word": "trial",
@@ -2178,7 +2285,8 @@
       "word": "great",
       "meaning": "very good, or very big",
       "example": "That’s a great idea!",
-      "drawing": "drawings/great.svg"
+      "drawing": "drawings/great.svg",
+      "tip": "gr*ea*t, br*ea*k"
     },
     {
       "word": "grate",
@@ -2192,7 +2300,8 @@
       "word": "would",
       "meaning": "if you could, or to be polite",
       "example": "Would you like an ice cream?",
-      "drawing": "drawings/would.svg"
+      "drawing": "drawings/would.svg",
+      "tip": "w*ould*, c*ould*, sh*ould*"
     },
     {
       "word": "wood",
@@ -2212,7 +2321,8 @@
       "word": "sum",
       "meaning": "what you get when you add",
       "example": "The sum of two and two is four.",
-      "drawing": "drawings/sum.svg"
+      "drawing": "drawings/sum.svg",
+      "tip": "s*um*, n*um*ber"
     }
   ],
   [
@@ -2240,7 +2350,8 @@
       "word": "bean",
       "meaning": "a small thing you eat",
       "example": "A coffee bean is brown.",
-      "drawing": "drawings/bean.svg"
+      "drawing": "drawings/bean.svg",
+      "tip": "b*ea*n: you *ea*t it"
     }
   ],
   [
@@ -2262,19 +2373,22 @@
       "word": "poor",
       "meaning": "with little money",
       "example": "They were poor and had no money.",
-      "drawing": "drawings/poor.svg"
+      "drawing": "drawings/poor.svg",
+      "tip": "p*oor*, d*oor*"
     },
     {
       "word": "pour",
       "meaning": "make it flow from a jug",
       "example": "Pour the milk.",
-      "drawing": "drawings/pour.svg"
+      "drawing": "drawings/pour.svg",
+      "tip": "p*our*, f*our*"
     },
     {
       "word": "paw",
       "meaning": "a cat's or dog's foot",
       "example": "The cat licked its paw.",
-      "drawing": "drawings/paw.svg"
+      "drawing": "drawings/paw.svg",
+      "tip": "p*aw*, cl*aw*"
     }
   ],
   [
@@ -2288,7 +2402,8 @@
       "word": "knot",
       "meaning": "where a rope is tied",
       "example": "There is a knot in my lace.",
-      "drawing": "drawings/knot.svg"
+      "drawing": "drawings/knot.svg",
+      "tip": "*k*not, *k*nit"
     }
   ],
   [
@@ -2302,7 +2417,8 @@
       "word": "scene",
       "meaning": "a part of a film or play",
       "example": "I cried at the last scene.",
-      "drawing": "drawings/scene.svg"
+      "drawing": "drawings/scene.svg",
+      "tip": "*sc*ene, *sc*reen"
     }
   ],
   [
@@ -2324,7 +2440,8 @@
       "word": "missed",
       "meaning": "did not catch or get",
       "example": "I missed the bus.",
-      "drawing": "drawings/missed.svg"
+      "drawing": "drawings/missed.svg",
+      "tip": "*miss*ed, *miss*"
     },
     {
       "word": "mist",
@@ -2358,7 +2475,8 @@
       "word": "bury",
       "meaning": "put under the ground",
       "example": "Dogs bury bones.",
-      "drawing": "drawings/bury.svg"
+      "drawing": "drawings/bury.svg",
+      "tip": "b*u*ry, *u*nder"
     }
   ],
   [
@@ -2380,7 +2498,8 @@
       "word": "ball",
       "meaning": "round, to throw or kick",
       "example": "Kick the ball.",
-      "drawing": "drawings/ball.svg"
+      "drawing": "drawings/ball.svg",
+      "tip": "b*all*, w*all*"
     },
     {
       "word": "bawl",
@@ -2394,13 +2513,15 @@
       "word": "grown",
       "meaning": "got bigger",
       "example": "You have grown a lot!",
-      "drawing": "drawings/grown.svg"
+      "drawing": "drawings/grown.svg",
+      "tip": "*grow*n, *grow*"
     },
     {
       "word": "groan",
       "meaning": "a low sound of pain",
       "example": "I heard him groan.",
-      "drawing": "drawings/groan.svg"
+      "drawing": "drawings/groan.svg",
+      "tip": "gr*oan*, m*oan*"
     }
   ],
   [
@@ -2408,7 +2529,8 @@
       "word": "sent",
       "meaning": "made it go to somebody",
       "example": "I sent you a letter.",
-      "drawing": "drawings/sent.svg"
+      "drawing": "drawings/sent.svg",
+      "tip": "*sen*t, *sen*d"
     },
     {
       "word": "scent",
@@ -2420,7 +2542,8 @@
       "word": "cent",
       "meaning": "a very small coin",
       "example": "This coin is worth one cent.",
-      "drawing": "drawings/cent.svg"
+      "drawing": "drawings/cent.svg",
+      "tip": "*cent*, per*cent*"
     }
   ],
   [
@@ -2440,7 +2563,8 @@
       "word": "sow",
       "meaning": "put seeds in the ground",
       "example": "We sow the seeds in spring.",
-      "drawing": "drawings/sow.svg"
+      "drawing": "drawings/sow.svg",
+      "tip": "s*ow*, gr*ow*"
     }
   ],
   [
@@ -2448,7 +2572,8 @@
       "word": "steak",
       "meaning": "a thick piece of beef",
       "example": "I’d like my steak well done.",
-      "drawing": "drawings/steak.svg"
+      "drawing": "drawings/steak.svg",
+      "tip": "st*ea*k: you *ea*t it"
     },
     {
       "word": "stake",
@@ -2468,7 +2593,8 @@
       "word": "tied",
       "meaning": "made a knot",
       "example": "He tied his shoes.",
-      "drawing": "drawings/tied.svg"
+      "drawing": "drawings/tied.svg",
+      "tip": "*tie*d, *tie*"
     }
   ],
   [
@@ -2510,7 +2636,8 @@
       "word": "weigh",
       "meaning": "find out how heavy it is",
       "example": "Weigh the flour first.",
-      "drawing": "drawings/weigh.svg"
+      "drawing": "drawings/weigh.svg",
+      "tip": "w*eigh*, *eigh*t"
     }
   ],
   [
@@ -2518,13 +2645,15 @@
       "word": "site",
       "meaning": "a place, or a page online",
       "example": "This is a building site.",
-      "drawing": "drawings/site.svg"
+      "drawing": "drawings/site.svg",
+      "tip": "*site*, web*site*"
     },
     {
       "word": "sight",
       "meaning": "what you can see",
       "example": "He lost his sight.",
-      "drawing": "drawings/sight.svg"
+      "drawing": "drawings/sight.svg",
+      "tip": "s*ight*, l*ight*"
     }
   ],
   [
@@ -2532,7 +2661,8 @@
       "word": "roll",
       "meaning": "turn over and over, or bread",
       "example": "Roll the ball to me.",
-      "drawing": "drawings/roll.svg"
+      "drawing": "drawings/roll.svg",
+      "tip": "ro*ll*, ba*ll*"
     },
     {
       "word": "role",
@@ -2560,13 +2690,15 @@
       "word": "wander",
       "meaning": "walk with no plan",
       "example": "We like to wander in the woods.",
-      "drawing": "drawings/wander.svg"
+      "drawing": "drawings/wander.svg",
+      "tip": "w*a*nder, w*a*lk"
     },
     {
       "word": "wonder",
       "meaning": "ask yourself",
       "example": "I wonder what time it is.",
-      "drawing": "drawings/wonder.svg"
+      "drawing": "drawings/wonder.svg",
+      "tip": "*wonder*, *wonder*ful"
     }
   ],
   [
@@ -2594,7 +2726,8 @@
       "word": "guessed",
       "meaning": "gave an answer without being sure",
       "example": "I guessed the right number.",
-      "drawing": "drawings/guessed.svg"
+      "drawing": "drawings/guessed.svg",
+      "tip": "*guess*ed, *guess*"
     }
   ],
   [
@@ -2616,7 +2749,8 @@
       "word": "led",
       "meaning": "went first, and others followed",
       "example": "She led us home.",
-      "drawing": "drawings/led.svg"
+      "drawing": "drawings/led.svg",
+      "tip": "l*ed*, f*ed*"
     },
     {
       "word": "lead",
@@ -2644,13 +2778,15 @@
       "word": "device",
       "meaning": "a tool or machine",
       "example": "This device charges your phone.",
-      "drawing": "drawings/device.svg"
+      "drawing": "drawings/device.svg",
+      "tip": "dev*ice*, adv*ice*"
     },
     {
       "word": "devise",
       "meaning": "think out a plan",
       "example": "We must devise a plan to find the treasure.",
-      "drawing": "drawings/devise.svg"
+      "drawing": "drawings/devise.svg",
+      "tip": "dev*ise*, adv*ise*"
     }
   ],
   [
@@ -2700,13 +2836,15 @@
       "word": "compliment",
       "meaning": "something nice you say",
       "example": "Thanks for the compliment!",
-      "drawing": "drawings/compliment.svg"
+      "drawing": "drawings/compliment.svg",
+      "tip": "compl*i*ment: *I* like it"
     },
     {
       "word": "complement",
       "meaning": "goes well together with",
       "example": "The wine will complement the food.",
-      "drawing": "drawings/complement.svg"
+      "drawing": "drawings/complement.svg",
+      "tip": "*comple*ment, *comple*te"
     }
   ],
   [
@@ -2720,7 +2858,8 @@
       "word": "isle",
       "meaning": "a small island",
       "example": "They live on a tiny isle.",
-      "drawing": "drawings/isle.svg"
+      "drawing": "drawings/isle.svg",
+      "tip": "*isl*e, *isl*and"
     }
   ],
   [
@@ -2748,7 +2887,8 @@
       "word": "draught",
       "meaning": "cold air through a room",
       "example": "I feel a draught from the door.",
-      "drawing": "drawings/draught.svg"
+      "drawing": "drawings/draught.svg",
+      "tip": "dr*augh*t, l*augh*"
     }
   ],
   [
@@ -2762,7 +2902,8 @@
       "word": "wary",
       "meaning": "careful, in case of danger",
       "example": "Be wary of sharks.",
-      "drawing": "drawings/wary.svg"
+      "drawing": "drawings/wary.svg",
+      "tip": "*war*y, be*war*e"
     }
   ],
   [
@@ -2770,13 +2911,15 @@
       "word": "hoping",
       "meaning": "wishing it will happen",
       "example": "I’m hoping for snow.",
-      "drawing": "drawings/hoping.svg"
+      "drawing": "drawings/hoping.svg",
+      "tip": "ho*p*e, ho*p*ing"
     },
     {
       "word": "hopping",
       "meaning": "jumping on one foot",
       "example": "He was hopping on one leg.",
-      "drawing": "drawings/hopping.svg"
+      "drawing": "drawings/hopping.svg",
+      "tip": "ho*pp*ed, ho*pp*ing"
     }
   ],
   [
@@ -2987,7 +3130,8 @@
       "word": "bake",
       "meaning": "cook in the oven",
       "example": "I bake bread on Sundays.",
-      "drawing": "drawings/bake.svg"
+      "drawing": "drawings/bake.svg",
+      "tip": "b*ake*, c*ake*"
     }
   ],
   [
@@ -3065,7 +3209,8 @@
       "word": "calm",
       "meaning": "quiet, not upset",
       "example": "He took a deep breath and felt calm.",
-      "drawing": "drawings/calm.svg"
+      "drawing": "drawings/calm.svg",
+      "tip": "c*alm*, p*alm*"
     },
     {
       "word": "clam",
@@ -3079,7 +3224,8 @@
       "word": "scared",
       "meaning": "afraid",
       "example": "I am scared of spiders.",
-      "drawing": "drawings/scared.svg"
+      "drawing": "drawings/scared.svg",
+      "tip": "*scare*d, *scare*"
     },
     {
       "word": "sacred",
@@ -3149,7 +3295,8 @@
       "word": "used",
       "meaning": "did it before, but not now",
       "example": "We used to have a phone like this.",
-      "drawing": "drawings/used.svg"
+      "drawing": "drawings/used.svg",
+      "tip": "I use*d* to"
     }
   ],
   [
@@ -3163,7 +3310,8 @@
       "word": "supposed",
       "meaning": "should",
       "example": "You are supposed to take one pill a day.",
-      "drawing": "drawings/supposed.svg"
+      "drawing": "drawings/supposed.svg",
+      "tip": "I am suppose*d* to"
     }
   ],
   [
@@ -3242,13 +3390,15 @@
       "word": "look",
       "meaning": "use your eyes",
       "example": "Look, a rainbow!",
-      "drawing": "drawings/look.svg"
+      "drawing": "drawings/look.svg",
+      "tip": "l*oo*k: two eyes"
     },
     {
       "word": "lock",
       "meaning": "it keeps a door shut",
       "example": "Open the lock with the key.",
-      "drawing": "drawings/lock.svg"
+      "drawing": "drawings/lock.svg",
+      "tip": "l*ock*, cl*ock*"
     }
   ],
   [
@@ -3256,7 +3406,8 @@
       "word": "house",
       "meaning": "a building to live in",
       "example": "They live in a small house.",
-      "drawing": "drawings/house.svg"
+      "drawing": "drawings/house.svg",
+      "tip": "h*ouse*, m*ouse*"
     },
     {
       "word": "hose",
@@ -3298,14 +3449,14 @@
       "word": "excited",
       "meaning": "very happy about what comes",
       "example": "She is excited about the present.",
-      "drawing": "drawings/excited.svg",
-      "tip": "ex*c*ited"
+      "drawing": "drawings/excited.svg"
     },
     {
       "word": "exited",
       "meaning": "went out",
       "example": "We exited through the fire door.",
-      "drawing": "drawings/exited.svg"
+      "drawing": "drawings/exited.svg",
+      "tip": "*exit*ed, *exit*"
     }
   ],
   [
@@ -3313,8 +3464,7 @@
       "word": "hours",
       "meaning": "60 minutes each",
       "example": "A day has 24 hours.",
-      "drawing": "drawings/hours.svg",
-      "tip": "*h*ours on the clock"
+      "drawing": "drawings/hours.svg"
     },
     {
       "word": "ours",
@@ -3342,13 +3492,15 @@
       "word": "floor",
       "meaning": "what you walk on indoors",
       "example": "Sweep the floor with the broom.",
-      "drawing": "drawings/floor.svg"
+      "drawing": "drawings/floor.svg",
+      "tip": "fl*oor*, d*oor*"
     },
     {
       "word": "flour",
       "meaning": "white powder for baking",
       "example": "The cake needs more flour.",
-      "drawing": "drawings/flour.svg"
+      "drawing": "drawings/flour.svg",
+      "tip": "fl*our*, s*our*"
     }
   ],
   [
@@ -3363,7 +3515,8 @@
       "word": "noting",
       "meaning": "writing down",
       "example": "She is noting it on her notepad.",
-      "drawing": "drawings/noting.svg"
+      "drawing": "drawings/noting.svg",
+      "tip": "*not*e, *not*ing"
     }
   ],
   [
@@ -3406,7 +3559,7 @@
       "word": "hear",
       "meaning": "with your ears",
       "example": "I can’t hear you.",
-      "tip": "h*ear*",
+      "tip": "you h*ear* with your *ear*",
       "drawing": "drawings/hear.svg"
     }
   ],
@@ -3421,7 +3574,8 @@
       "word": "wary",
       "meaning": "careful, in case of danger",
       "example": "Be wary of sharks.",
-      "drawing": "drawings/wary.svg"
+      "drawing": "drawings/wary.svg",
+      "tip": "*war*y, be*war*e"
     }
   ],
   [
@@ -3429,7 +3583,8 @@
       "word": "clothes",
       "meaning": "things you wear",
       "example": "Wash your clothes.",
-      "drawing": "drawings/clothes.svg"
+      "drawing": "drawings/clothes.svg",
+      "tip": "cloth*es*, sho*es*"
     },
     {
       "word": "close",
@@ -3443,7 +3598,8 @@
       "word": "sure",
       "meaning": "certain, no doubt",
       "example": "Make sure the iron is off.",
-      "drawing": "drawings/sure.svg"
+      "drawing": "drawings/sure.svg",
+      "tip": "s*ure*, p*ure*"
     },
     {
       "word": "shore",
@@ -3483,7 +3639,8 @@
       "word": "sow",
       "meaning": "put seeds in the ground",
       "example": "We sow the seeds in spring.",
-      "drawing": "drawings/sow.svg"
+      "drawing": "drawings/sow.svg",
+      "tip": "s*ow*, gr*ow*"
     }
   ]
 ]
