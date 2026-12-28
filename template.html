@@ -57,8 +57,8 @@ input:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outli
 .three { grid-column: 1 / -1; }
 .word { position: relative; padding: 16px; }
 .word + .word { border-left: 1px solid var(--line); }
-.drawing { height: 84px; margin-bottom: 8px; }
-.drawing svg { width: 84px; height: 84px; }
+.drawing, .drawing svg { height: 124px; width: 124px; }
+.drawing { margin-bottom: 8px; }
 h2 { font: 600 23px/30px Inter, system-ui, sans-serif; margin: 0; overflow-wrap: anywhere; }
 .word p { margin: 0; }
 .word .meaning { color: var(--soft); line-height: 23px; }
@@ -69,9 +69,10 @@ button { position: absolute; top: 8px; right: 8px; width: 48px; height: 48px; di
 button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 760px) {
   #groups { grid-template-columns: minmax(0, 1fr); }
+  .drawing, .drawing svg { height: 96px; width: 96px; }
   .three { grid-auto-flow: row; }
   .three .word + .word { border-left: 0; border-top: 1px solid var(--line); }
-  .three .word { display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 16px; padding-right: 56px; }
+  .three .word { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 16px; padding-right: 56px; }
   .three .drawing { grid-row: 1 / 6; margin: 0; }
   .three .word > :not(.drawing, button) { grid-column: 2; }
 }

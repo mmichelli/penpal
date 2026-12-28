@@ -13,7 +13,7 @@ Drawings, short meanings and example sentences for 279 English words that look o
 ## Use it
 
 - **Read it:** open `index.html` in a browser. Find a word, hear it read aloud, or print the page.
-- **Use the drawings:** each is an SVG in `drawings/`, named after its word. They take the colour of the text around them when placed inline.
+- **Use the drawings:** each is an SVG in `drawings/`, named after its word (`its-short.svg` is "it's"). They take the colour of the text around them when placed inline.
 - **Use the words:** they are all in `words.json`.
 
 ```json
@@ -25,19 +25,19 @@ Drawings, short meanings and example sentences for 279 English words that look o
 }
 ```
 
-Some words also have a `tip` for remembering them. Others have no `drawing`, because no picture would be clear.
+Some words also have a `tip` for remembering them. Words like "of" can't be drawn, so their drawing shows the example instead: a cup of tea.
 
 ## Add a word
 
 1. Add it to `words.json`, beside the words it is mixed up with.
-2. If a picture would help, draw it as `drawings/<word>.svg`.
+2. Draw it as `drawings/<word>.svg`. If the word can't be drawn, draw its example.
 3. Run `python3 build.py`. It checks the list and builds `index.html`. It needs nothing installed.
 
 **Meanings:** a few plain, common words, without the word itself.
 
 **Examples:** one short sentence where only that word fits.
 
-**Drawings:** 52 by 52, lines 2 wide with round ends, one clear thing, no letters. If a good icon exists in Tabler, start from that. The words in a group should look clearly different from each other.
+**Drawings:** 52 by 52, lines 2 wide with round ends, one clear thing. If a good icon exists in Tabler, start from that. The words in a group should look clearly different from each other.
 
 If a drawing is unclear to you, please say so. That is the most useful thing you can tell us.
 
@@ -50,8 +50,8 @@ The meanings and examples were made for this list.
 
 ## Licence
 
-The words, meanings, examples, page and most of the drawings are [CC0](LICENSE): no rights reserved. Use them for anything, without asking.
+The words, meanings, examples, page and the other drawings are [CC0](LICENSE): no rights reserved. Use them for anything, without asking.
 
-77 of the 205 drawings are, or contain, icons from [Tabler Icons](https://tabler.io/icons) by Paweł Kuna. They are just as free to use, change and sell, under the [MIT licence](LICENSE-TABLER), as long as you keep its text with them:
+134 of the 279 drawings are, or contain, icons from [Tabler Icons](https://tabler.io/icons) by Paweł Kuna. They are just as free to use, change and sell, under the [MIT licence](LICENSE-TABLER), as long as you keep its text with them:
 
-advise, allowed, aloud, altar, alter, ate, ball, bawl, blew, bury, cereal, choose, cloths, collage, complement, cot, country, dairy, desert, diner, draft, draught, fall, father, for, grate, guessed, guest, heal, hi, high, hole, hoping, hour, isle, knows, led, lightning, lunch, maid, meat, meet, missed, mourning, new, night, off, patience, patients, principal, profit, reign, reserve, reverse, rode, root, sale, scent, sell, serial, sight, steal, sum, tale, think, threw, too, tow, trail, wander, want, weather, week, weigh, whole, won, wonder.
+accept, advise, affect, allowed, aloud, altar, alter, are, ate, ball, bawl, be, been, blew, bury, by, cent, cereal, choose, chose, cloths, collage, complement, cot, country, custom, dairy, desert, devise, diner, draft, draught, fall, father, fell, for, further, grate, groan, guessed, guest, heal, heard, hes-short, hi, high, his, hole, hoping, hour, how, isle, its, its-short, knew, know, knows, led, lightening, lightning, lunch, made, maid, main, massage, meat, meddle, meet, missed, mist, mourning, new, night, not, now, of, off, patience, patients, personal, poor, principal, principle, profit, quit, quite, read, reign, reserve, reverse, rode, root, sale, saw, scent, sell, serial, sight, so, some, sow, stake, steal, sum, tale, then, theyre-short, thing, think, though, threw, too, tow, trail, vein, wander, want, wary, weather, week, weigh, went, were, were-short, whether, whole, whos-short, whose, won, wonder, wont-short, would, your, youre-short.
