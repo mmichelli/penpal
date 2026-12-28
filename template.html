@@ -99,16 +99,33 @@ button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke
 .write svg { flex: none; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .write strong { display: block; font-weight: 600; line-height: 1.25; }
 .write small { display: block; font-size: 14px; line-height: 1.3; opacity: .8; }
-footer { margin-top: 40px; color: var(--soft); }
-footer a { color: inherit; text-underline-offset: 4px; }
+header { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.more { position: relative; flex: none; }
+.more summary { list-style: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; cursor: pointer; }
+.more summary::-webkit-details-marker { display: none; }
+.more summary:hover, .more[open] summary { background: var(--card); }
+.more summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.more svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.more div { position: absolute; right: 0; top: 48px; z-index: 2; width: max-content; max-width: 80vw; padding: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px #0003; }
+.more a { display: block; padding: 10px 14px; border-radius: 8px; color: inherit; text-decoration: none; }
+.more a:hover { background: var(--ground); }
 @media (max-width: 560px) { .finding, .write { flex-basis: 100%; max-width: none; } }
-@media print { .write, footer { display: none; } }
+@media print { .write, .more { display: none; } }
 body:not(.can-read-aloud) .word button { display: none; }
 </style>
 </head>
 <body>
 <main>
+<header>
 <h1>Words that are easy to mix up</h1>
+<details class="more">
+<summary aria-label="More"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></summary>
+<div>
+<a href="host.html">Host it yourself</a>
+<a href="https://github.com/mmichelli/easy-to-mix-up">The words and drawings on GitHub</a>
+</div>
+</details>
+</header>
 <div class="top">
 <div class="finding">
 <label for="find">Find a word</label>
@@ -123,11 +140,14 @@ body:not(.can-read-aloud) .word button { display: none; }
 {{groups}}
 </div>
 <p id="none" role="status" hidden>That word isn’t here yet.</p>
-<footer><a href="host.html">Host it yourself</a></footer>
 </main>
 <script>
 {
   const find = document.getElementById('find');
+  // The small menu closes when something else is touched.
+  const more = document.querySelector('.more');
+  addEventListener('click', event => { if (!more.contains(event.target)) more.open = false; });
+  addEventListener('keydown', event => { if (event.key === 'Escape') more.open = false; });
   const none = document.getElementById('none');
   const groups = [...document.querySelectorAll('.group')];
   const plain = text => text.toLowerCase().replace(/['’\s]/g, '');

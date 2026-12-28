@@ -99,16 +99,33 @@ button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke
 .write svg { flex: none; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .write strong { display: block; font-weight: 600; line-height: 1.25; }
 .write small { display: block; font-size: 14px; line-height: 1.3; opacity: .8; }
-footer { margin-top: 40px; color: var(--soft); }
-footer a { color: inherit; text-underline-offset: 4px; }
+header { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.more { position: relative; flex: none; }
+.more summary { list-style: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; cursor: pointer; }
+.more summary::-webkit-details-marker { display: none; }
+.more summary:hover, .more[open] summary { background: var(--card); }
+.more summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.more svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.more div { position: absolute; right: 0; top: 48px; z-index: 2; width: max-content; max-width: 80vw; padding: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px #0003; }
+.more a { display: block; padding: 10px 14px; border-radius: 8px; color: inherit; text-decoration: none; }
+.more a:hover { background: var(--ground); }
 @media (max-width: 560px) { .finding, .write { flex-basis: 100%; max-width: none; } }
-@media print { .write, footer { display: none; } }
+@media print { .write, .more { display: none; } }
 body:not(.can-read-aloud) .word button { display: none; }
 </style>
 </head>
 <body>
 <main>
+<header>
 <h1>Words that are easy to mix up</h1>
+<details class="more">
+<summary aria-label="More"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></summary>
+<div>
+<a href="host.html">Host it yourself</a>
+<a href="https://github.com/mmichelli/easy-to-mix-up">The words and drawings on GitHub</a>
+</div>
+</details>
+</header>
 <div class="top">
 <div class="finding">
 <label for="find">Find a word</label>
@@ -353,11 +370,14 @@ body:not(.can-read-aloud) .word button { display: none; }
 <section class="group three" data-words="saw so sow"><div class="word"><div class="drawing"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(2 2) scale(2)" stroke-width="1.0"><path d="M5 4v2l5 5"/><path d="M2.5 9.5l1.5 1.5h6"/><path d="M4 19v-2l6 -6"/><path d="M19 4v2l-5 5"/><path d="M21.5 9.5l-1.5 1.5h-6"/><path d="M20 19v-2l-6 -6"/><path d="M8 15a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M10 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/></g></svg></div><h2>saw</h2><p class="meaning">did see</p><p class="example">I <b>saw</b> a spider in the bath.</p><button data-say="saw. I saw a spider in the bath." aria-label="Read saw aloud"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h4l5 4v-13l-5 4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button></div><div class="word"><div class="drawing"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(2 2) scale(2)" stroke-width="1"><path d="M4 12h6l-6 8h6" /><path d="M14 4h6l-6 8h6" /></g></svg></div><h2>so</h2><p class="meaning">for that reason, or very</p><p class="example">I was tired, <b>so</b> I slept.</p><button data-say="so. I was tired, so I slept." aria-label="Read so aloud"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h4l5 4v-13l-5 4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button></div><div class="word"><div class="drawing"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(5 1) scale(1.75)" stroke-width="1.14"><path d="M12 10a6 6 0 0 0 -6 -6h-3v2a6 6 0 0 0 6 6h3" /><path d="M12 14a6 6 0 0 1 6 -6h3v1a6 6 0 0 1 -6 6h-3" /><path d="M12 20l0 -10" /></g><path d="M4 40c4-3 7-3 11 0s7 3 11 0 7-3 11 0 7 3 11 0M12 48v.1M26 48v.1M40 48v.1"/></svg></div><h2>sow</h2><p class="meaning">put seeds in the ground</p><p class="example">We <b>sow</b> the seeds in spring.</p><button data-say="sow. We sow the seeds in spring." aria-label="Read sow aloud"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h4l5 4v-13l-5 4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button></div></section>
 </div>
 <p id="none" role="status" hidden>That word isn’t here yet.</p>
-<footer><a href="host.html">Host it yourself</a></footer>
 </main>
 <script>
 {
   const find = document.getElementById('find');
+  // The small menu closes when something else is touched.
+  const more = document.querySelector('.more');
+  addEventListener('click', event => { if (!more.contains(event.target)) more.open = false; });
+  addEventListener('keydown', event => { if (event.key === 'Escape') more.open = false; });
   const none = document.getElementById('none');
   const groups = [...document.querySelectorAll('.group')];
   const plain = text => text.toLowerCase().replace(/['’\s]/g, '');

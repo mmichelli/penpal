@@ -262,6 +262,9 @@ fn more_panel(mut v: web.View<EditorMsg>, s: Editor) {
         v.a("../index.html") { v =>
             v.text("All the words with drawings")
         }
+        v.a("../host.html") { v =>
+            v.text("Host it yourself")
+        }
     }
     if !s.own.is_empty() {
         v.h3 { v => v.text("Your own words") }
