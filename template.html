@@ -90,10 +90,13 @@ button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke
   .word { padding: 10px; }
   .drawing, .drawing svg { height: 56px; width: 56px; }
 }
-.top { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 16px; margin-bottom: 28px; }
-.finding { flex: 1 1 280px; max-width: 420px; }
-.finding input { margin-bottom: 0; max-width: none; }
-.write { flex: 0 1 auto; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 18px 6px 14px; border-radius: 12px; background: var(--ink); color: var(--ground); text-decoration: none; }
+.top { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 0 -16px 16px; padding: 12px 16px; background: var(--ground); }
+.finding { position: relative; flex: 1 1 280px; max-width: 520px; }
+.finding label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.finding svg { position: absolute; left: 16px; top: 14px; width: 24px; height: 24px; fill: none; stroke: var(--soft); stroke-width: 1.8; stroke-linecap: round; pointer-events: none; }
+.finding input { margin-bottom: 0; max-width: none; padding-left: 50px; }
+.finding input::placeholder { color: var(--soft); opacity: 1; }
+.write { flex: 0 1 auto; margin-left: auto; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 18px 6px 14px; border-radius: 12px; background: var(--ink); color: var(--ground); text-decoration: none; }
 .write:hover { opacity: .9; }
 .write:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .write svg { flex: none; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -109,8 +112,14 @@ header { display: flex; align-items: start; justify-content: space-between; gap:
 .more div { position: absolute; right: 0; top: 48px; z-index: 2; width: max-content; max-width: 80vw; padding: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px #0003; }
 .more a { display: block; padding: 10px 14px; border-radius: 8px; color: inherit; text-decoration: none; }
 .more a:hover { background: var(--ground); }
-@media (max-width: 560px) { .finding, .write { flex-basis: 100%; max-width: none; } }
-@media print { .write, .more { display: none; } }
+@media (max-width: 560px) {
+  /* Only the search stays at the top on a small screen. */
+  .top { display: contents; }
+  .finding { position: sticky; top: 0; z-index: 1; max-width: none; margin: 0 -16px; padding: 8px 16px; background: var(--ground); }
+  .finding svg { left: 32px; top: 22px; }
+  .write { margin: 4px 0 20px; }
+}
+@media print { .write, .more, .top { display: none; } }
 body:not(.can-read-aloud) .word button { display: none; }
 </style>
 </head>
@@ -129,7 +138,8 @@ body:not(.can-read-aloud) .word button { display: none; }
 <div class="top">
 <div class="finding">
 <label for="find">Find a word</label>
-<input id="find" type="search" autocomplete="off" autocapitalize="off" spellcheck="false">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4.5a6 6 0 1 0 0 12a6 6 0 1 0 0-12M15 15l5 5"/></svg>
+<input id="find" type="search" placeholder="Find a word" autocomplete="off" autocapitalize="off" spellcheck="false">
 </div>
 <a class="write" href="write/">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>
@@ -147,7 +157,11 @@ body:not(.can-read-aloud) .word button { display: none; }
   // The small menu closes when something else is touched.
   const more = document.querySelector('.more');
   addEventListener('click', event => { if (!more.contains(event.target)) more.open = false; });
-  addEventListener('keydown', event => { if (event.key === 'Escape') more.open = false; });
+  addEventListener('keydown', event => {
+    if (event.key === 'Escape') more.open = false;
+    // "/" goes to the search, as on many pages.
+    if (event.key === '/' && document.activeElement !== find) { event.preventDefault(); find.focus(); }
+  });
   const none = document.getElementById('none');
   const groups = [...document.querySelectorAll('.group')];
   const plain = text => text.toLowerCase().replace(/['’\s]/g, '');
