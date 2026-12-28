@@ -2,7 +2,7 @@
 
 To, two or too? There, their or they're?
 
-Drawings, short meanings and example sentences for 279 English words that look or sound alike. Made with dyslexic readers and writers in mind, and free for anyone to use.
+Drawings, short meanings and example sentences for 374 English words that look or sound alike. Made with people with dyslexia in mind, and free for anyone to use.
 
 | <img src="drawings/dairy.svg" width="84" alt=""> | <img src="drawings/diary.svg" width="84" alt=""> |
 |---|---|
@@ -29,7 +29,7 @@ Some words also have a `tip` for remembering them. Words like "of" can't be draw
 
 ## Add a word
 
-1. Add it to `words.json`, beside the words it is mixed up with.
+1. Add it to `words.json`, beside the words it is mixed up with. A word can be in several groups, written the same way in each.
 2. Draw it as `drawings/<word>.svg`. If the word can't be drawn, draw its example.
 3. Run `python3 build.py`. It checks the list and builds `index.html`. It needs nothing installed.
 
@@ -43,7 +43,9 @@ If a drawing is unclear to you, please say so. That is the most useful thing you
 
 ## Where the words come from
 
-- **What people really mix up:** Jennifer Pedler and Roger Mitton counted 833 real-word mistakes in texts written mostly by dyslexic people, in [A Large List of Confusion Sets for Spellchecking Assessed Against a Corpus of Real-word Errors](https://aclanthology.org/L10-1077/) (2010). The pairs they saw most are near the top of the list.
+- **What people really mix up:** Jennifer Pedler and Roger Mitton counted 833 real-word mistakes in texts written mostly by people with dyslexia, in [A Large List of Confusion Sets for Spellchecking Assessed Against a Corpus of Real-word Errors](https://aclanthology.org/L10-1077/) (2010). The pairs they saw most are near the top of the list.
+Only 14% of the pairs they found sound the same. Most are close words, such as form and from.
+- **Close words:** real swaps in the [Birkbeck spelling error corpus](https://titan.dcs.bbk.ac.uk/~ROGER/corpora.html), such as left and felt, or last and lost. Some common ones were added by hand.
 - **What schools teach:** the homophones in [English Appendix 1: Spelling](https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study), from England's national curriculum.
 
 The meanings and examples were made for this list.
@@ -52,6 +54,6 @@ The meanings and examples were made for this list.
 
 The words, meanings, examples, page and the other drawings are [CC0](LICENSE): no rights reserved. Use them for anything, without asking.
 
-134 of the 279 drawings are, or contain, icons from [Tabler Icons](https://tabler.io/icons) by Paweł Kuna. They are just as free to use, change and sell, under the [MIT licence](LICENSE-TABLER), as long as you keep its text with them:
+205 of the 374 drawings are, or contain, icons from [Tabler Icons](https://tabler.io/icons) by Paweł Kuna. They are just as free to use, change and sell, under the [MIT licence](LICENSE-TABLER), as long as you keep its text with them:
 
-accept, advise, affect, allowed, aloud, altar, alter, are, ate, ball, bawl, be, been, blew, bury, by, cent, cereal, choose, chose, cloths, collage, complement, cot, country, custom, dairy, desert, devise, diner, draft, draught, fall, father, fell, for, further, grate, groan, guessed, guest, heal, heard, hes-short, hi, high, his, hole, hoping, hour, how, isle, its, its-short, knew, know, knows, led, lightening, lightning, lunch, made, maid, main, massage, meat, meddle, meet, missed, mist, mourning, new, night, not, now, of, off, patience, patients, personal, poor, principal, principle, profit, quit, quite, read, reign, reserve, reverse, rode, root, sale, saw, scent, sell, serial, sight, so, some, sow, stake, steal, sum, tale, then, theyre-short, thing, think, though, threw, too, tow, trail, vein, wander, want, wary, weather, week, weigh, went, were, were-short, whether, whole, whos-short, whose, won, wonder, wont-short, would, your, youre-short.
+accept, advise, affect, allowed, aloud, altar, alter, and, any, are, ate, bad, ball, bawl, be, bed, been, beg, best, bit, blew, bought, brought, bury, but, by, came, can, cane, cent, cereal, certain, chance, change, choose, chose, cloths, collage, come, complement, cot, country, custom, dad, dairy, desert, devise, dig, diner, draft, draught, fall, far, farm, father, fell, felt, fill, for, fur, further, grate, groan, guessed, guest, heal, heard, heart, hes-short, hi, high, his, hole, hoping, horse, hot, hour, house, how, hurt, isle, its, its-short, knew, know, knows, last, led, left, life, lift, lightening, lightning, lunch, made, maid, main, many, massage, may, meat, meddle, meet, missed, mist, mourning, new, next, night, not, now, of, off, on, own, pan, patience, patients, personal, picture, plan, poor, principal, principle, profit, put, quit, quite, ran, read, reign, reserve, reverse, rode, root, run, safe, sale, same, sat, save, saw, scent, sell, serial, ship, shop, sight, sleep, slip, so, some, sow, stake, stars, steal, sum, tale, them, then, theyre-short, thing, think, though, three, threw, too, tow, trail, tree, tried, under, vein, very, walk, wall, wander, want, wary, weather, week, weigh, went, were, were-short, wet, when, whether, while, whole, whos-short, whose, will, woke, woman, women, won, wonder, wont-short, word, work, world, would, your, youre-short.

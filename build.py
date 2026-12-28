@@ -22,13 +22,12 @@ def whole_word(word: str) -> re.Pattern:
 
 
 def check(groups: list) -> None:
-    seen = set()
+    seen = {}
     for group in groups:
         for entry in group:
             word = entry["word"]
-            if word in seen:
-                raise SystemExit(f"{word}: listed twice")
-            seen.add(word)
+            if seen.setdefault(word, entry) != entry:
+                raise SystemExit(f"{word}: not the same in all its groups")
             if not whole_word(word).search(curly(entry["example"])):
                 raise SystemExit(f"{word}: not in its own example")
             if "drawing" in entry and not (ROOT / entry["drawing"]).is_file():
@@ -77,7 +76,7 @@ def main() -> None:
     template = (ROOT / "template.html").read_text()
     page = template.replace("{{groups}}", "\n".join(map(group_html, groups)))
     (ROOT / "index.html").write_text(page)
-    print(f"{len(groups)} groups, {sum(map(len, groups))} words")
+    print(f"{len(groups)} groups, {len({entry["word"] for group in groups for entry in group})} words")
 
 
 if __name__ == "__main__":
