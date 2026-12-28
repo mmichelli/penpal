@@ -70,9 +70,13 @@ svg { display: block; }
 .left { right: auto; left: 10px; }
 /* What opens over the text is set on one grid: every row is 44px high, and words, fields and notes
    all begin on the same line, 14px in. A note is small and grey. A field is a line, not a box. */
-.panel p, .panel h3, .panel th, .row > span:first-child, .count, .many { padding-inline: 14px; box-sizing: border-box; }
+.panel p, .panel h3, .panel th, .row > span:first-child, .many { padding-inline: 14px; box-sizing: border-box; }
 .panel p { margin: 0; }
-.panel h3 { font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--soft); margin: 14px 0 2px; }
+/* Four levels: the heading of a group, what can be done, ways out of here, and facts. */
+.panel h3 { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; font-weight: 650; color: var(--soft); margin: 0; padding-block: 10px 4px; }
+.panel h3 span { font-weight: 400; font-variant-numeric: tabular-nums; }
+.panel * + h3 { margin-top: 6px; border-top: 1px solid var(--line); }
+.panel .out { color: var(--soft); }
 .quiet, .small button, small { color: var(--soft); font-size: 13px; line-height: 1.45; }
 .panel .quiet { margin: 8px 0; }
 .foot { border-top: 1px solid var(--line); padding-top: 10px; }
@@ -80,18 +84,19 @@ svg { display: block; }
 .panel .row > button:not(.icon) { min-height: 36px; margin: 4px 0; padding-block: 4px; }
 #speak[title^=Stop] svg { fill: currentColor; }
 .small [aria-pressed=true] { color: var(--ink); }
-.count { font-weight: 600; min-height: 36px; display: flex; align-items: center; }
-.add::before { content: "+"; display: inline-block; width: 20px; font-weight: 400; }
-.add { width: 100%; text-align: left; }
+/* Two columns in every list: a drawing of 20px, and words that all begin on the same line. */
+.item, .texts .open { display: grid; grid-template-columns: 20px 1fr; column-gap: 12px; align-items: center; width: 100%; text-align: left; }
+.item svg, .open svg, .field svg { width: 20px; height: 20px; fill: none; stroke: var(--soft); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.strong.item svg { stroke: currentColor; }
 .field { display: flex; align-items: center; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
 .field:focus-within { border-color: var(--ask); }
-.field svg { flex: none; width: 20px; height: 20px; margin-left: 14px; fill: none; stroke: var(--soft); stroke-width: 1.8; stroke-linecap: round; }
-.field input { border: 0; padding-left: 10px; }
-.list { display: grid; }
-.list > * { text-align: left; }
-#tools a { display: flex; align-items: center; text-decoration: none; color: var(--soft); }
-#tools a::after { content: "→"; margin-left: 8px; }
-.list > a:first-of-type { margin-top: 6px; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; }
+.field svg { flex: none; margin-left: 14px; }
+.field input { border: 0; padding-left: 12px; }
+#rename { padding-left: 46px; }
+.texts li:last-child #rename { border-color: transparent; }
+.list + .list { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+a.item { grid-template-columns: 20px 1fr auto; text-decoration: none; color: inherit; }
+a.item::after { content: "→"; color: var(--soft); }
 .own { display: flex; flex-wrap: wrap; }
 input { height: 44px; padding: 0 14px; flex: 1; min-width: 96px; width: 96px; background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
 input::placeholder { color: var(--soft); opacity: 1; }
@@ -103,12 +108,13 @@ input[type=search]::-webkit-search-cancel-button { display: none; }
 .find .row > .many { width: auto; }
 .texts { list-style: none; margin: 0 0 6px; padding: 0; }
 .texts li { display: flex; align-items: center; }
-.texts .open { flex: 1; text-align: left; overflow: hidden; }
-.texts .open > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.texts .open { flex: 1; overflow: hidden; }
+.texts .open > :not(svg) { grid-column: 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .texts li > .icon { color: var(--soft); }
 .texts li > .icon svg { width: 20px; height: 20px; }
 .texts [aria-current=true] { cursor: text; }
-table { border-spacing: 0; }
+table { border-spacing: 0; width: 100%; table-layout: fixed; }
+.panel th { width: 148px; }
 th { text-align: left; font-weight: 600; padding: 6px 16px 6px 0; vertical-align: top; }
 td { padding: 6px 0; }
 

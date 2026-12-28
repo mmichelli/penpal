@@ -69,6 +69,25 @@ fn drawing(mut v: web.View<EditorMsg>, path: str) {
     })
 }
 
+/// A line in a list of things to do: a drawing, and then what it does.
+fn item(mut v: web.View<EditorMsg>, path: str, name: str, msg: EditorMsg) {
+    v.button { v =>
+        v.type_attr("button")
+        v.class("item")
+        v.on_click(msg)
+        drawing(mut v, path)
+        v.text(name)
+    }
+}
+
+fn way_out(mut v: web.View<EditorMsg>, path: str, name: str, to: str) {
+    v.a(to) { v =>
+        v.class("item")
+        drawing(mut v, path)
+        v.text(name)
+    }
+}
+
 fn icon(mut v: web.View<EditorMsg>, id: str, name: str, path: str, msg: EditorMsg) {
     v.button { v =>
         v.type_attr("button")
@@ -110,6 +129,15 @@ const MORE: str = "M5 12h.01M12 12h.01M19 12h.01"
 const UP: str = "M6 15l6-6l6 6"
 const DOWN: str = "M6 9l6 6l6-6"
 const CROSS: str = "M6 6l12 12M18 6L6 18"
+const PLUS: str = "M12 5v14M5 12h14"
+const COPY: str = "M9 8.5h10.5V20H9zM5 15.5V4h10.5"
+const SAVE: str = "M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"
+const PRINT: str = "M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z"
+const FOLDER: str = "M3.5 18.5v-13h6l2 2.5h9v10.5z"
+const FULL: str = "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"
+const KEYS: str = "M3 6.5h18v11H3zM7 10h.01M10.3 10h.01M13.6 10h.01M17 10h.01M8 14h8"
+const PICTURE: str = "M4 5h16v14H4zM4 16.5l5-5l4 4l3-3l4 4M15.5 9h.01"
+const HOST: str = "M4 4.5h16v6.5H4zM4 13h16v6.5H4zM7.5 7.75h.01M7.5 16.25h.01"
 const BIN: str = "M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7M10 10.5v6M14 10.5v6"
 
 fn choices_of(mut v: web.View<EditorMsg>, name: str, names: Vec<str>, now: u64, msg: (u64) -> EditorMsg) {
@@ -170,8 +198,9 @@ fn texts_panel(mut v: web.View<EditorMsg>, s: Editor) {
     }
     v.button { v =>
         v.type_attr("button")
-        v.class("strong add")
+        v.class("strong item")
         v.on_click(.NewText)
+        drawing(mut v, PLUS)
         v.text("New text")
     }
     let any = false
@@ -207,6 +236,7 @@ fn texts_panel(mut v: web.View<EditorMsg>, s: Editor) {
                         } else {
                             v.on_click(.GoTo(n.id))
                         }
+                        drawing(mut v, TEXTS)
                         v.span { v => v.text(name_of(n)) }
                         if !line.is_empty() { v.el("small", { v => v.text(line) }) }
                     }
@@ -248,36 +278,39 @@ fn near(text: str, h: Hit) -> str {
     if h.start > 24 { "…$line…" } else { "$line…" }
 }
 
-fn more_panel(mut v: web.View<EditorMsg>, s: Editor) {
-    v.p { v =>
-        v.class("count")
-        if s.until > s.caret {
-            v.text("${words(count_words(cut(s.text, s.caret, s.until)))} chosen, ${words(count_words(s.text))} in all")
-        } else {
-            v.text(words(count_words(s.text)))
-        }
+/// The heading of a group, and a fact about it at the other end of the line.
+fn heading(mut v: web.View<EditorMsg>, name: str, fact: str) {
+    v.h3 { v =>
+        v.text(name)
+        if !fact.is_empty() { v.span { v => v.text(fact) } }
     }
+}
+
+// What is done most stands first. Ways out of here are softer, and facts are smallest.
+fn more_panel(mut v: web.View<EditorMsg>, s: Editor) {
+    let all = words(count_words(s.text))
+    let chosen = s.until > s.caret
+    heading(mut v, "This text", if chosen { "${count_words(cut(s.text, s.caret, s.until))} of $all" } else { all })
     v.div { v =>
         v.class("list")
-        button(mut v, "Copy the text", .Copy)
-        button(mut v, "Save as a file", .Save)
-        button(mut v, "Open a file", .Load)
-        button(mut v, "Print or save as PDF", .Print)
-        button(mut v, "Full screen", .Full)
-        button(mut v, "Keys", .Open(.Keys))
-        v.a("../index.html") { v =>
-            v.text("All the words with drawings")
-        }
-        v.a("../host.html") { v =>
-            v.text("Host it yourself")
-        }
+        item(mut v, COPY, "Copy the text", .Copy)
+        item(mut v, SAVE, "Save as a file", .Save)
+        item(mut v, PRINT, "Print or save as PDF", .Print)
+        item(mut v, FOLDER, "Open a file", .Load)
     }
-    v.p { v =>
-        v.class("quiet foot")
-        v.text(checker_words(s))
+    heading(mut v, "The page", "")
+    v.div { v =>
+        v.class("list")
+        item(mut v, FULL, "Full screen", .Full)
+        item(mut v, KEYS, "Keys", .Open(.Keys))
+    }
+    v.div { v =>
+        v.class("list out")
+        way_out(mut v, PICTURE, "All the words with drawings", "../index.html")
+        way_out(mut v, HOST, "Host it yourself", "../host.html")
     }
     if !s.own.is_empty() {
-        v.h3 { v => v.text("Your own words") }
+        heading(mut v, "Your own words", "")
         v.div { v =>
             v.class("own")
             for i in 0..s.own.len() {
@@ -290,27 +323,34 @@ fn more_panel(mut v: web.View<EditorMsg>, s: Editor) {
             }
         }
     }
+    v.p { v =>
+        v.class("quiet foot")
+        v.text(checker_words(s))
+    }
 }
 
+/// Each group of keys is a heading and then its lines.
 fn keys_panel(mut v: web.View<EditorMsg>) {
-    v.table { v =>
-        for one in [
-            "F8|The next word to look at", "Shift F8|The one before", "Ctrl .|Open it, or take what is suggested"
-            "Ctrl Shift .|Leave it as it is", "Arrows, Enter|Choose in the help", "Esc|Back to the text"
-            "Ctrl F|Find", "Ctrl H|Find and replace", "F3, Shift F3|Next and previous", "Alt W, Alt C|Whole word, same capitals"
-            "Ctrl Alt Enter|Replace all", "Ctrl P|Your texts", "Ctrl S, Ctrl O|Save as a file, open a file", "Ctrl ,|How it looks"
-            "Ctrl Shift P, F1|More", "Alt ↑, Alt ↓|Move the line", "Shift Alt ↑, Shift Alt ↓|Copy the line", "Ctrl Shift K|Delete the line"
-            "Ctrl Enter|A new line below", "Ctrl L|Choose the line", "Ctrl Z, Ctrl Shift Z|Undo and redo"
-        ] {
-            let part = one.split("|")
-            v.tr { v =>
-                v.th { v => v.text(part[0]) }
-                v.td { v => v.text(part[1]) }
+    for group in [
+        "Mistakes\nF8|The next word to look at\nShift F8|The one before\nCtrl .|Open it, or take what is suggested\nCtrl Shift .|Leave it as it is\nEsc|Back to the text"
+        "Writing\nCtrl Z|Undo\nCtrl Shift Z|Redo\nAlt ↑ ↓|Move the line\nShift Alt ↑ ↓|Copy the line\nCtrl Enter|A new line below\nCtrl L|Choose the line\nCtrl Shift K|Delete the line"
+        "Finding\nCtrl F|Find\nCtrl H|Find and replace\nF3|The next\nShift F3|The one before\nAlt W|Whole word\nAlt C|Same capitals\nCtrl Alt Enter|Replace all"
+        "Going places\nCtrl P|Your texts\nCtrl S|Save as a file\nCtrl O|Open a file\nCtrl ,|How it looks\nF1|More"
+    ] {
+        let lines = group.split("\n")
+        heading(mut v, lines[0], "")
+        v.table { v =>
+            for n in 1..lines.len() {
+                let part = lines[n].split("|")
+                v.tr { v =>
+                    v.th { v => v.text(part[0]) }
+                    v.td { v => v.text(part[1]) }
+                }
             }
         }
     }
     v.p { v =>
-        v.class("quiet")
+        v.class("quiet foot")
         v.text("On a Mac, press ⌘ in place of Ctrl.")
     }
 }

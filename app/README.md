@@ -31,8 +31,9 @@ second test that breaks something on purpose, and that must be noticed.
 | 6 | "Fix all" takes only what is sure. A word that was left, or is somebody's own, is not marked again. | `promise 6: …` | random writing, against the same done word by word |
 | 7 | A text that is left alone gets its marks, also when the full checker is gone. | `promise 7: …` | every state, for ever |
 
-What belongs to the browser is not in these tests, and has to be tried in one: its own undo and redo (Ctrl+Z), what it
-really keeps when a tab closes or the device is full, two tabs at once, and where things are on the screen.
+What belongs to the browser is tried in a real Chrome (`tests/`): its own undo and redo, a tab that closes in the middle
+of writing, two tabs at once, that no text leaves the device, and that a letter never waits for the checker.
+`tests/speed.mjs` measures the checker itself, and fails if it gets much slower. `./test.sh` runs everything.
 
 ## Whose work this is
 
