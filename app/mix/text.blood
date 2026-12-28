@@ -2,7 +2,17 @@
 /// start of the line, as a browser counts them.
 namespace mix
 
-pub struct Mark { start: u64, end: u64, sure: bool, kind: str, why: str, was: str, offers: Vec<str> }
+pub struct Mark {
+    start: u64
+    end: u64
+    sure: bool
+    kind: str
+    why: str
+    was: str
+    offers: Vec<str>
+    /// Only the rules have looked at it, and their word for it is often not the best.
+    weak: bool = false
+}
 
 /// How well a line has been read.
 pub const NOT_READ: u8 = 0

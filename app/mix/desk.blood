@@ -212,7 +212,27 @@ fn texts_panel(mut v: web.View<EditorMsg>, s: Editor) {
     if !any { v.p { v => v.text("None") } }
     v.p { v =>
         v.class("quiet")
-        v.text("Your texts are only on this device, in this browser. If you clear the browser’s data, they are gone.")
+        v.text("Your texts are only on this device, in this browser. Others who use this browser can read them. If you clear the browser’s data, they are gone.")
+    }
+    v.div { v =>
+        v.class("row")
+        if s.wiping {
+            v.p { v =>
+                v.id("sure")
+                v.role("alert")
+                v.text("Delete ${if s.notes.len() == 1 { "your text" } else { "all ${s.notes.len()} texts" }}, your own words and how it looks? This cannot be undone.")
+            }
+            v.button { v =>
+                v.type_attr("button")
+                v.id("wipe")
+                v.class("danger")
+                v.on_click(.Wipe)
+                v.text("Delete everything")
+            }
+            button(mut v, "Keep it", .AskWipe)
+        } else {
+            button(mut v, "Delete everything on this device…", .AskWipe)
+        }
     }
 }
 
@@ -371,6 +391,11 @@ fn help_box(mut v: web.View<EditorMsg>, s: Editor, line: Line, m: Mark) {
         v.h2 { v =>
             v.id("why")
             v.text(if cards { "Which one?" } else { m.why })
+            // Whoever listens does not see which word is lit.
+            v.span { v =>
+                v.class("off")
+                v.text(" You wrote: ${m.was}")
+            }
         }
         // Some reasons are whole sentences of grammar. The drawings and meanings say it better.
         if cards && m.why != "Easy to mix up" && !m.why.ends_with(".") { v.p { v => v.text(m.why) } }
@@ -406,6 +431,8 @@ fn state_words(s: Editor) -> str {
     if s.no_room { return "This device has no room left. Your text is only on this page: copy it or save it as a file." }
     match s.help {
         .Part => "Part of the checker did not come. Spelling and the rules are still looked at."
+        .Slow => "The rest of the checker is still on its way. The suggestions get better when it is here."
+        .Small => "This device has little memory, so only spelling and the rules are looked at."
         .Saving => "This device saves data, so the full checker (30 MB, once) has not been fetched."
         .Failed => "The full checker did not come. Only words that are easy to mix up are found."
         .AsFile => "Opened as a file, this page finds only words that are easy to mix up."
@@ -523,7 +550,7 @@ pub fn editor_draw(s: Editor, mut v: web.View<EditorMsg>) {
                 if s.no_room {
                     button(mut v, "Copy", .Copy)
                     button(mut v, "Save as a file", .Save)
-                } else if s.help == .Saving { button(mut v, "Fetch it", .Again) } else if s.help != .AsFile { button(mut v, "Try again", .Again) }
+                } else if s.help == .Saving || s.help == .Small { button(mut v, "Fetch it", .Again) } else if s.help != .AsFile && s.help != .Slow { button(mut v, "Try again", .Again) }
             }
         }
         // Said to somebody who listens to the page, and only when nobody is typing.

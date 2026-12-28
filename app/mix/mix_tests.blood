@@ -141,3 +141,89 @@ test "the voice reads one sentence at a time" {
     hear(mut w, "said", "")
     assert !w.page.speaking
 }
+
+test "a weak word for a misspelt one waits for the better one" {
+    let w = world()
+    hear(mut w, "help", "rules")
+    write_all(mut w, "I saw teh zz here.")
+    rest(mut w)
+    assert shown(w.page) == ["zz"]
+    hear(mut w, "help", "all")
+    rest(mut w)
+    assert shown(w.page) == ["teh", "zz"]
+}
+
+test "when the rest takes long, or never comes, the weak word is better than none" {
+    for how in ["slow", "part"] {
+        let w = world()
+        hear(mut w, "help", "rules")
+        write_all(mut w, "I saw teh here.")
+        rest(mut w)
+        hear(mut w, "help", how)
+        assert shown(w.page) == ["teh"]
+    }
+    // The clock was late: all of it is here already.
+    let w = with_checker()
+    hear(mut w, "help", "slow")
+    assert w.page.help == .On
+}
+
+test "a small device gets the rules at once" {
+    let w = world()
+    hear(mut w, "help", "small")
+    write_all(mut w, "I saw teh here.")
+    rest(mut w)
+    assert shown(w.page) == ["teh"]
+}
+
+test "delete everything leaves nothing, also while the page goes away" {
+    let w = with_checker()
+    write_all(mut w, "My secret.")
+    pause(mut w)
+    write_all(mut w, "My secret, and more.")
+    does(mut w, .Open(.Texts))
+    does(mut w, .AskWipe)
+    assert w.page.wiping
+    assert !look(w, "write.text.1").is_empty()
+    does(mut w, .Wipe)
+    pause(mut w)
+    hide(mut w)
+    assert w.kept.len() == 0
+    // It was deleted in another tab.
+    let other = with_checker()
+    write_all(mut other, "My secret.")
+    pause(mut other)
+    other.kept = []
+    hear(mut other, "elsewhere", "write.notes\n")
+    hear(mut other, "elsewhere", "write.text.1\n")
+    hide(mut other)
+    assert other.kept.len() == 0
+}
+
+test "a good word stays while its line is read again" {
+    let w = with_checker()
+    write_all(mut w, "Then teh dog and teh cat.")
+    rest(mut w)
+    does(mut w, .Next)
+    does(mut w, .Take(0))
+    assert w.box == "Then the dog and teh cat."
+    assert shown(w.page) == ["teh"]
+    answer(mut w)
+    assert shown(w.page) == ["teh"]
+}
+
+test "a late answer from the rules is not taken for the whole checker" {
+    let w = world()
+    hear(mut w, "help", "rules")
+    write_all(mut w, "I saw teh here.")
+    pause(mut w)
+    // The rest gets ready while the rules still have to answer.
+    hear(mut w, "help", "all")
+    assert w.waits.len() == 2
+    answer(mut w)
+    answer(mut w)
+    assert w.page.lines[0].read != ALL
+    rest(mut w)
+    assert w.page.lines[0].read == ALL
+    assert shown(w.page) == ["teh"]
+}

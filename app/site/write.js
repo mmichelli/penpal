@@ -205,6 +205,17 @@ const orders = {
     };
     input.click();
   },
+  // Everything of ours that was kept, and then the page begins as if it was new.
+  wipe() {
+    // The list goes first: another tab with this page sees that and stops keeping anything.
+    localStorage.removeItem('write.notes');
+    for (const key of Object.keys(localStorage)) if (key.startsWith('write.')) localStorage.removeItem(key);
+    orders.gone(at('text'));
+  },
+  gone(box) {
+    box.value = '';
+    location.reload();
+  },
   print() { print(); },
   full() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); },
   say(box, [where, text]) {
@@ -231,15 +242,21 @@ const orders = {
   },
 };
 
-let checker = null, late = 0;
-function startChecker() {
+let checker = null, late = 0, slow = 0;
+// With `all` the whole checker, also where there is little memory.
+function startChecker(all) {
   checker?.terminate();
   clearTimeout(late);
+  clearTimeout(slow);
   if (location.protocol === 'file:') return tell('help', 'file');
-  checker = new Worker('worker.js');
+  checker = new Worker(!all && navigator.deviceMemory <= 2 ? 'worker.js#small' : 'worker.js');
   checker.onerror = () => tell('help', 'failed');
   checker.onmessage = event => {
     clearTimeout(late);
+    if (event.data.what === 'help') {
+      clearTimeout(slow);
+      if (event.data.text === 'rules') slow = setTimeout(() => tell('help', 'slow'), 8000);
+    }
     tell(event.data.what, event.data.text);
   };
 }
@@ -290,7 +307,7 @@ window.__bw_hooks = {
   engine: {
     mounted() { navigator.connection?.saveData && location.protocol !== 'file:' ? tell('help', 'saving') : startChecker(); },
     onPort(element, data) {
-      if (data === 'again') return startChecker();
+      if (data === 'again') return startChecker(true);
       checker?.postMessage(data);
       clearTimeout(late);
       if (!data.startsWith('names')) late = setTimeout(() => { checker.terminate(); tell('help', 'failed'); }, 30000);

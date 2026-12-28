@@ -227,12 +227,16 @@ impl verify.Model<Talk, TalkAct> for TalkModel {
                 if s.waits == .Old && m.trusts { return .Some(Talk { marks: 3 - s.text, read: ALL, ..heard }) }
                 if m.sleeps && s.waits == .Old { return .Some(heard) }
                 if s.waits == .Old || s.busy { return .Some(ask(heard)) }
-                .Some(ask(Talk { read: if s.read < RULES { RULES } else { ALL }, marks: s.text, ..heard }))
+                // The rules come first, and what they say about spelling waits for the rest.
+                let all = s.read >= RULES
+                .Some(ask(Talk { read: if all { ALL } else { RULES }, marks: if all { s.text } else { 0 }, ..heard }))
             }
             .Gone => {
                 if !s.worker { return .None }
                 let gone = Talk { worker: false, waits: .No, ..s }
-                if s.busy || s.read != NOT_READ || s.text == 0 { return .Some(gone) }
+                if s.busy || s.text == 0 { return .Some(gone) }
+                // Nothing better comes any more, so what the rules said is shown.
+                if s.read != NOT_READ { return .Some(Talk { marks: s.text, ..gone }) }
                 .Some(Talk { read: SHORT_LIST, marks: s.text, ..gone })
             }
             .Wait => .None

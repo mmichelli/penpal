@@ -61,6 +61,8 @@ svg { display: block; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .row > span:first-child { width: 76px; color: var(--soft); }
 .row + .row { margin-top: 8px; }
+#sure { flex-basis: 100%; margin: 0; }
+.danger { border: 2px solid var(--sure); font-weight: 600; }
 .panel, .find, .help, #toast, #state { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 32px light-dark(#4a3b2022, #0007); }
 .panel, .find { position: absolute; top: 58px; right: 10px; padding: 14px; width: min(420px, 100vw - 20px); max-height: calc(100dvh - 72px); overflow: auto; }
 .left { right: auto; left: 10px; }

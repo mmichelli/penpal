@@ -7,12 +7,12 @@ async function file(name) {
   // A page without https has no such place to keep it, and then the browser's own memory has to do.
   const kept = globalThis.caches && await caches.open('checker').catch(() => null);
   let answer = await kept?.match(name);
-  if (!answer) {
-    answer = await fetch(name);
-    if (!answer.ok) throw Error(name);
-    await kept?.put(name, answer.clone()).catch(() => {});
-  }
+  const had = Boolean(answer);
+  answer ??= await fetch(name);
+  if (!answer.ok) throw Error(name);
   const bytes = new Uint8Array(await answer.arrayBuffer());
+  // Nobody waits for it to be kept.
+  if (!had) kept?.put(name, new Response(bytes)).catch(() => {});
   // Some servers unpack it on the way.
   if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return bytes;
   return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
@@ -41,6 +41,7 @@ async function start() {
   const none = {};
   for (const { module: from, name } of WebAssembly.Module.imports(module)) (none[from] ??= {})[name] = () => { throw Error(name); };
   engine = (await WebAssembly.instantiate(module, none)).exports;
+  if (globalThis.location?.hash === '#small') return say('help', 'small');
   say('help', 'rules');
   try {
     const [layers, table, words] = await Promise.all(FILES.slice(1).map(file));

@@ -124,7 +124,9 @@ fn after(part: Vec<str>, n: u64) -> str {
 
 fn order(mut w: World, data: str) {
     let part = data.split("\n")
-    if part[0] == "is" {
+    if part[0] == "wipe" {
+        w.kept = []
+    } else if part[0] == "is" {
         w.box = after(part, 2)
         w.caret = number(part[1].split(" ")[0], 0)
         w.steps = []
@@ -195,7 +197,7 @@ fn answer(mut w: World) {
     for a in move all {
         if first.is_empty() {
             let rev = if w.forge { "${w.page.asked_rev}" } else { a.rev.clone() }
-            first.push("${a.id} $rev\n${found_in(a.text)}")
+            first.push("${a.id} $rev ${if a.all { "all" } else { "rules" }}\n${found_in(a.text)}")
         } else {
             w.waits.push(move a)
         }

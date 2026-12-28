@@ -19,10 +19,14 @@ pub enum Back { None, Put { start: u64, long: u64, old: str }, Text { note: Note
 @derive(Copy, Eq) pub struct Look { size: u64 = 1, space: u64 = 1, wide: u64 = 1, light: u64 = 0, focus: u64 = 0 }
 
 /// The full checker: on its way, its rules are here, all of it, only its rules could be had, nothing could be had,
-/// the page is a file, or the device saves data and so it was not asked for.
-@derive(Copy, Eq) pub enum Help { Coming, Rules, On, Part, Failed, AsFile, Saving }
+/// the page is a file, the device saves data and so it was not asked for, the rest of it takes long, or the device is
+/// too small for the rest.
+@derive(Copy, Eq) pub enum Help { Coming, Rules, On, Part, Failed, AsFile, Saving, Slow, Small }
 
-fn has_rules(s: Editor) -> bool { s.help == .Rules || s.help == .On || s.help == .Part }
+fn has_rules(s: Editor) -> bool { s.help == .Rules || s.help == .On || s.help == .Part || s.help == .Slow || s.help == .Small }
+
+/// The whole checker is here or on its way, so better words than those of the rules alone come soon: they say "gong" for "gonig".
+fn better_soon(s: Editor) -> bool { s.help == .Rules || s.help == .On }
 
 pub struct Finding {
     open: bool = false
@@ -96,6 +100,8 @@ pub struct Editor {
     say_at: u64 = 0
     say_to: u64 = 0
     renaming: u64 = 0
+    /// Asked to delete everything, and not yet sure.
+    wiping: bool = false
     search: str = ""
     bodies: Vec<str> = []
 }
@@ -106,7 +112,7 @@ pub const NONE: u64 = 0xffffffff
     Take(u64), Leave, Own, Close, Undo, FixAll, Next
     Open(Panel), Size(u64), Space(u64), Wide(u64), Light(u64), Focus
     Copy, Save, Load, Print, Full, Forget(u64), Again, Speak
-    NewText, GoTo(u64), Drop(u64), Rename(u64), Renamed, Search
+    NewText, GoTo(u64), Drop(u64), Rename(u64), Renamed, Search, AskWipe, Wipe
     Find, Seek, With, Whole, Caps, SeekNext, SeekBack, Replace, ReplaceAll, Replacing
     Key, FindKey, WithKey
 }
@@ -199,6 +205,7 @@ fn choose(s: Editor, line: Line, start: u64) -> Vec<u64> {
     for k in 0..line.found.len() {
         let m = line.found[k]
         if s.typing && start + m.end == s.caret { continue }
+        if m.weak && better_soon(s) { continue }
         if m.kind != "yours" && is_own(s, m.was) { continue }
         if !m.offers.is_empty() && small(m.offers[0]) == small(m.was) && opens_item(line.text, byte_at(line.text, m.start)) { continue }
         if !s.kept.is_empty() && s.kept.contains(about(line, m)) { continue }
@@ -291,21 +298,22 @@ fn read_on(mut s: Editor, mut cmds: web.Cmds<EditorMsg>) {
             s.asked = s.lines[i].id
             s.asked_rev = s.lines[i].wrote
             s.asked_all = want == ALL
-            cmds.port("engine", "${if want == ALL { "all" } else { "rules" }}\n${s.asked} ${s.asked_rev}\n${s.lines[i].text}")
+            let how = if want == ALL { "all" } else { "rules" }
+            cmds.port("engine", "$how\n${s.asked} ${s.asked_rev} $how\n${s.lines[i].text}")
             return
         }
     }
 }
 
-/// What the checker says: which line it was about and how that read, and then what it found there.
+/// What the checker says: which line it was about, how that read and who looked at it, and then what was found there.
 fn told(mut s: Editor, data: str) {
     let split = data.find("\n") catch { _ => return }
     let head = data[0..split].clone().split(" ")
-    if head.len() < 2 { return }
+    if head.len() < 3 { return }
     let id = number(head[0], NONE)
     let rev = number(head[1], NONE)
-    // An answer to an older question.
-    if id != s.asked || rev != s.asked_rev { return }
+    // An answer to an older question, or only from the rules when all of it was asked since.
+    if id != s.asked || rev != s.asked_rev || (head[2] == "all") != s.asked_all { return }
     s.asked = NONE
     for i in 0..s.lines.len() {
         if s.lines[i].id != id { continue }
@@ -320,7 +328,13 @@ fn told(mut s: Editor, data: str) {
             if start >= end || end > s.lines[i].long { continue }
             let offers = Vec.new<str>()
             for offer in part[5].split("\u{1d}") { if offers.len() < 3 && !offers.contains(offer) { offers.push(offer.clone()) } }
-            found.push(Mark { start, end, sure: part[3] == "sure", kind: part[2].clone(), why: part[4].clone(), was: cut(s.lines[i].text, start, end), offers: move offers })
+            let one = Mark {
+                start, end, sure: part[3] == "sure", kind: part[2].clone(), why: part[4].clone()
+                was: cut(s.lines[i].text, start, end), offers: move offers, weak: !s.asked_all && part[2] == "spelling"
+            }
+            // Read before by the whole checker: what that said stays until it has read the line again.
+            if one.weak { for old in s.lines[i].found { if !old.weak && old.start == start && old.end == end && old.was == one.was { one = old.clone() } } }
+            found.push(move one)
         }
         s.lines[i].found = move found
         s.lines[i].shown = []
@@ -367,7 +381,7 @@ fn save(mut s: Editor, mut cmds: web.Cmds<EditorMsg>) {
     save_place(s, mut cmds)
 }
 
-fn save_place(s: Editor, mut cmds: web.Cmds<EditorMsg>) { cmds.storage_set("write.place.${s.note}", "${s.caret} ${s.top}") }
+fn save_place(s: Editor, mut cmds: web.Cmds<EditorMsg>) { if s.began { cmds.storage_set("write.place.${s.note}", "${s.caret} ${s.top}") } }
 
 fn save_notes(s: Editor, mut cmds: web.Cmds<EditorMsg>) {
     let out = ""
@@ -870,6 +884,7 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
             s.panel = if s.panel == panel { .None } else { panel }
             s.open_line = NONE
             s.renaming = 0
+            s.wiping = false
             s.search = ""
             if s.panel == .Texts {
                 save(mut s, mut cmds)
@@ -978,6 +993,12 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
                 turn_to(mut s, next, mut cmds)
             }
         }
+        .AskWipe => s.wiping = !s.wiping
+        .Wipe => {
+            // From here on nothing is kept any more, also not while the page goes away.
+            s.began = false
+            cmds.port("text", "wipe")
+        }
         .Rename(id) => {
             s.renaming = id
             for n in s.notes { if n.id == id { cmds.port("text", "field\n#rename\n${name_of(n)}") } }
@@ -1061,6 +1082,8 @@ pub fn editor_hear(mut s: Editor, move event: web.HostEvent, mut cmds: web.Cmds<
                     "part" => .Part
                     "file" => .AsFile
                     "saving" => .Saving
+                    "slow" => if s.help == .Rules { .Slow } else { s.help }
+                    "small" => .Small
                     _ => .Coming
                 }
                 s.asked = NONE
@@ -1202,6 +1225,12 @@ fn elsewhere(mut s: Editor, data: str, mut cmds: web.Cmds<EditorMsg>) -> bool {
     let split = data.find("\n") catch { _ => return false }
     let what = data[0..split].clone()
     let body = data[split + 1..data.len()].clone()
+    if what == "write.notes" && body.is_empty() {
+        // Everything was deleted there, and so it goes here too.
+        s.began = false
+        cmds.port("text", "gone")
+        return false
+    }
     if what == "write.notes" {
         read_notes(mut s, body)
         let here = false
