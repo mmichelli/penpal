@@ -10,19 +10,35 @@ let tell = () => {};
 // Light behind the words: what may be wrong, what is looked for, and what is read aloud.
 // An older browser has none. Then a tap on the word still helps.
 const lights = {};
-if ('highlights' in CSS) for (const name of ['hit', 'now', 'sentence', 'spoken', 'sure', 'ask']) CSS.highlights.set(name, lights[name] = new Highlight());
+if ('highlights' in CSS) for (const name of ['hit', 'now', 'sentence', 'spoken', 'spelling', 'grammar', 'marks', 'open']) CSS.highlights.set(name, lights[name] = new Highlight());
 const lit = new WeakMap();
 const part = (line, start, end) => ({ startContainer: line.firstChild, startOffset: +start, endContainer: line.firstChild, endOffset: +end });
 function unlight(line) { for (const [name, range] of lit.get(line) || []) lights[name].delete(range); }
 function light(line) {
   unlight(line);
-  if (!lights.sure) return;
+  if (!lights.spelling) return;
   const marks = line.dataset.marks.split('\n').filter(Boolean).map(mark => mark.split(' '));
   const before = lit.get(line)?.length;
   const ranges = marks.map(([start, end, name]) => [name, new StaticRange(part(line, start, end))]);
   for (const [name, range] of ranges) lights[name].add(range);
   lit.set(line, ranges);
+  if (opened?.line === line) openWord(line, opened.start, opened.end);
   if (ranges.length && !before && smooth.matches) line.animate({ opacity: [0, 1] }, 400);
+}
+// The word that the help is about has a thicker wave, in place of its own.
+let opened = null;
+function openWord(line, start, end) {
+  closeWord();
+  opened = { line, start, end };
+  lightOnly('open', line, start, end);
+  opened.own = (lit.get(line) || []).find(([, range]) => range.startOffset === +start && range.endOffset === +end);
+  if (opened.own) lights[opened.own[0]].delete(opened.own[1]);
+}
+function closeWord() {
+  // Drawn again since, the line has other marks.
+  if (opened?.own && lit.get(opened.line)?.includes(opened.own)) lights[opened.own[0]].add(opened.own[1]);
+  opened = null;
+  lightOnly('open');
 }
 function lightOnly(name, line, start, end) {
   lights[name]?.clear();
@@ -75,7 +91,10 @@ function dim() {
 function placeHelp() {
   const help = at('help'), line = help && at(`line-${help.dataset.line}`);
   if (!line) return;
-  const { start, end } = help.dataset, view = visualViewport, sheet = at('sheet').getBoundingClientRect();
+  const { start, end, hue } = help.dataset;
+  openWord(line, start, end);
+  at('under').style.setProperty('--open', `var(--${hue})`);
+  const view = visualViewport, sheet = at('sheet').getBoundingClientRect();
   const low = view.width < 600 || view.height < 520;
   help.toggleAttribute('data-low', low);
   help.style.cssText = '';
@@ -298,6 +317,7 @@ window.__bw_hooks = {
       if (help.hasAttribute('data-key')) at('choice-0')?.focus({ preventScroll: true });
     },
     updated: placeHelp,
+    destroyed: closeWord,
   },
   text: {
     mounted(box, blood) {

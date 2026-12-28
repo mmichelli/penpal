@@ -2,7 +2,7 @@
 import {begin,U,sleep,check as ok,done} from './browser.mjs'
 const b=await begin(); await b.fresh(1366,768); await b.run('at("text").focus()')
 const T='Yesterday I went too the shop. I dont no were it is 🫐 blåbær.'
-await b.type(T); let marks=0; for(let i=0;i<60;i++){await sleep(250);marks=await b.run('CSS.highlights.get("sure").size+CSS.highlights.get("ask").size');if(marks>=4)break}
+await b.type(T); let marks=0; for(let i=0;i<60;i++){await sleep(250);marks=await b.run('["spelling","grammar","marks"].reduce((all,name)=>all+CSS.highlights.get(name).size,0)');if(marks>=4)break}
 ok('Erle finds them',marks>=4,marks)
 ok('typed text is as typed',await b.text()===T)
 const fix=await b.run(`(()=>{const e=[...document.querySelectorAll('button')].find(e=>/^Fix all/.test(e.textContent.trim()));if(!e)return'';e.click();return e.textContent})()`); await sleep(400)

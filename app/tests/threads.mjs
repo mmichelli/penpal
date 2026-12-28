@@ -1,7 +1,7 @@
 // A new line is marked by the rules while the model still reads a long one. Phone size, in a real browser.
 import {begin,sleep,check,done} from './browser.mjs'
 const b=await begin();await b.fresh(412,860,true,true,2);
-const marks=`[...document.querySelectorAll("[id^=line-]")].map(l=>['sure','ask'].flatMap(k=>[...CSS.highlights.get(k)]).filter(r=>l.contains(r.startContainer)).length)`
+const marks=`[...document.querySelectorAll("[id^=line-]")].map(l=>['spelling', 'grammar', 'marks'].flatMap(k=>[...CSS.highlights.get(k)]).filter(r=>l.contains(r.startContainer)).length)`
 const until=async(what,most)=>{const t=Date.now();while(Date.now()-t<most){if(await b.run(what))return Date.now()-t;await sleep(40)}return null}
 // "their to" is only seen by the model, so this says that the model is here.
 await b.run(`at("text").focus();document.execCommand("insertText",false,"My freind was their to.")`)

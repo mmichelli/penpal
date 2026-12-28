@@ -7,6 +7,6 @@ failed=0
 run() { echo "== $1"; shift; "$@" || failed=1; }
 run "the page" "${BLOOD:-blood}" test mix
 [ "${1:-}" = quick ] || run "the engine" sh -c 'cd engine && cargo test --profile quick --offline --lib'
-for one in writing buttons threads seen typing; do run "Chrome: $one" node "tests/$one.mjs"; done
+for one in writing waves buttons threads seen typing; do run "Chrome: $one" node "tests/$one.mjs"; done
 run "speed" node tests/speed.mjs
 exit $failed

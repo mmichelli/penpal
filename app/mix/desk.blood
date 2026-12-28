@@ -18,11 +18,14 @@ fn pictured(s: Editor, m: Mark) -> bool {
     false
 }
 
+/// Which colour a mark has: one for each kind of mistake, the same as in Erle.
+fn hue(m: Mark) -> str { if m.kind == "grammar" || m.kind == "marks" { m.kind.clone() } else { "spelling" } }
+
 fn marks_of(line: Line) -> str {
     let out = ""
     for k in line.shown {
         let m = line.found[k]
-        out.push("${m.start} ${m.end} ${if m.sure { "sure" } else { "ask" }}\n")
+        out.push("${m.start} ${m.end} ${hue(m)}\n")
     }
     for h in line.hits { out.push("${h.start} ${h.end} hit\n") }
     move out
@@ -443,6 +446,7 @@ fn help_box(mut v: web.View<EditorMsg>, s: Editor, line: Line, m: Mark) {
         v.attr("data-line", "${line.id}")
         v.attr("data-start", "${m.start}")
         v.attr("data-end", "${m.end}")
+        v.attr("data-hue", hue(m))
         if s.by_key { v.attr("data-key", "") }
         v.hook("help")
         v.on_keydown(.Key)

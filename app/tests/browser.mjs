@@ -27,7 +27,7 @@ export async function begin(){const s=await serve(8932,{'/easy-to-mix-up/':fileU
  b.press=async(sel,touch)=>{const p=await b.at(sel);if(!p)throw Error('no '+sel);await b.click(...p,touch);await sleep(120)}
  b.name=async(t)=>b.run(`(()=>{const e=[...document.querySelectorAll('button,a')].find(e=>(e.ariaLabel||e.textContent).trim()==${JSON.stringify(t)});if(!e)return 0;e.click();return 1})()`)
  b.text=()=>b.run('at("text").value');b.caret=()=>b.run('at("text").selectionStart')
- b.mark=(n=0,l='sure')=>b.run(`(()=>{const m=[...CSS.highlights.get(${JSON.stringify(l)})][${n}];if(!m)return null;const r=new Range;r.setStart(m.startContainer,m.startOffset);r.setEnd(m.endContainer,m.endOffset);const q=r.getClientRects()[0];return[q.x+q.width/2,q.y+q.height/2]})()`)
+ b.mark=(n=0,l='spelling')=>b.run(`(()=>{const m=[...CSS.highlights.get(${JSON.stringify(l)})][${n}];if(!m)return null;const r=new Range;r.setStart(m.startContainer,m.startOffset);r.setEnd(m.endContainer,m.endOffset);const q=r.getClientRects()[0];return[q.x+q.width/2,q.y+q.height/2]})()`)
  b.errors=()=>b.ev.filter(e=>/exception|entryAdded|consoleAPI/i.test(e.method)).map(e=>JSON.stringify(e.params).slice(0,500)).join('\n')||'no errors'
  b.end=async()=>{await b.close();s.close()}
  b.fresh=async(w,h,m=false,d=false,sc=1)=>{await b.size(w,h,m,d,sc);await b.go(U);await b.run('localStorage.clear()');await b.go(U);await sleep(250)}

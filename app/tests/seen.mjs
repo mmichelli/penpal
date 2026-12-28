@@ -7,7 +7,7 @@ const lines = [...Array(64)].map((_, i) => `On day ${i + 2} my freind went to th
 await b.run(`at("text").focus(); document.execCommand("insertText", false, ${JSON.stringify(lines.join('\n'))})`);
 await b.run('scrollTo(0, 0)');
 // The rules find "freind". The model finds more.
-const read = `[...document.querySelectorAll("[id^=line-]")].map(line => ['sure', 'ask'].flatMap(name => [...CSS.highlights.get(name)]).filter(range => line.contains(range.startContainer)).length > 1)`;
+const read = `[...document.querySelectorAll("[id^=line-]")].map(line => ['spelling', 'grammar', 'marks'].flatMap(name => [...CSS.highlights.get(name)]).filter(range => line.contains(range.startContainer)).length > 1)`;
 let all = [];
 for (let i = 0; i < 300 && !(all[0] && all[1] && all[2]); i++) {
   await sleep(50);

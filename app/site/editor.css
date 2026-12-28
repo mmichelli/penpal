@@ -5,7 +5,11 @@
   --soft: light-dark(#6B6256, #ADA496);
   --line: light-dark(#E6DFD1, #3D3830);
   --edge: light-dark(#93897A, #7C7365);
-  --sure: light-dark(#C8322B, #FF8A7E);
+  /* The wave under a word, by its kind of mistake. The same colours as in Erle. */
+  --spelling: light-dark(#A8201A, #F2705C);
+  --grammar: light-dark(#BC7C00, #F0CB6A);
+  --marks: light-dark(#6B4BB8, #B49AF5);
+  --sure: var(--spelling);
   --ask: light-dark(#2468B8, #8CB9F2);
   accent-color: var(--ask);
 }
@@ -29,8 +33,11 @@ body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 I
 #text { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border: 0; border-radius: 0; resize: none; overflow: hidden; background: none; color: inherit; caret-color: var(--ask); outline: 0; }
 #text::placeholder { color: var(--soft); opacity: 1; }
 #text::selection { background: light-dark(#CFE0F5, #35506F); }
-::highlight(sure) { text-decoration: underline solid .12em var(--sure); }
-::highlight(ask) { text-decoration: underline dotted .14em var(--ask); }
+::highlight(spelling) { text-decoration: underline wavy 1.25px var(--spelling); }
+::highlight(grammar) { text-decoration: underline wavy 1.25px var(--grammar); }
+::highlight(marks) { text-decoration: underline wavy 1.25px var(--marks); }
+/* The word that the help is about. */
+::highlight(open) { text-decoration: underline wavy 2px var(--open); background-color: color-mix(in srgb, var(--open) 14%, transparent); }
 ::highlight(hit) { background-color: light-dark(#FBE7A6, #5C4C1C); }
 ::highlight(now) { background-color: light-dark(#F7C94B, #94762A); }
 ::highlight(sentence) { background-color: light-dark(#E9F0E1, #2F3B2D); }
@@ -170,8 +177,8 @@ td { padding: 6px 0; }
   .focus #sheet::before, .focus #sheet::after { display: none; }
   #sheet { max-width: none; }
   #under { color: #000; padding: 0; min-height: 0; font-size: 12pt; line-height: 1.6; text-decoration: none; }
-  ::highlight(sure), ::highlight(ask) { text-decoration: none; }
-  ::highlight(hit), ::highlight(now) { background: none; }
+  ::highlight(spelling), ::highlight(grammar), ::highlight(marks), ::highlight(open) { text-decoration: none; }
+  ::highlight(hit), ::highlight(now), ::highlight(open) { background: none; }
   .line { break-inside: avoid-page; orphans: 3; widows: 3; }
   #desk:has(#paper) #sheet { display: none; }
   #paper { display: block; color: #000; font-size: 12pt; line-height: 1.6; }
