@@ -1,0 +1,182 @@
+/// Makes the pages from words.json: `./out/build` in the app folder.
+namespace site
+
+@derive(std.Json) pub struct Entry { word: str, meaning: str, example: str, drawing: Option<str>, tip: Option<str> }
+
+const SPEAKER: str = "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 9.5v5h4l5 4v-13l-5 4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11\"/></svg>"
+
+fn curly(text: str) -> str { text.replace("'", "’") }
+
+fn is_letter(c: u32) -> bool {
+    (c >= 97 && c <= 122) || (c >= 65 && c <= 90) || (c >= 48 && c <= 57) || c == 95 || c == 0x2019 || (c >= 0xC0 && c < 0x2000)
+}
+
+/// Writes the example with its word underlined.
+pub fn example(text: str, word: str, mut v: web.View<web.NoMsg>) {
+    let small = std.text.ascii_lower_str(text)
+    let look = std.text.ascii_lower_str(word)
+    let from: u64 = 0
+    let i: u64 = 0
+    let before = false
+    while i < text.len() {
+        let c = std.text.decode_char(text, i)
+        let end = i + look.len()
+        if !before && end <= text.len() && small[i..text.len()].starts_with(look)
+            && (end == text.len() || !is_letter(std.text.decode_char(text, end).c)) {
+            if i > from { v.text(text[from..i].clone()) }
+            v.el("b", { v => v.text(text[i..end].clone()) })
+            from = end
+            i = end
+            before = true
+            continue
+        }
+        before = is_letter(c.c)
+        i += c.len
+    }
+    if from < text.len() { v.text(text[from..text.len()].clone()) }
+}
+
+/// *Letters* to notice are marked, and [letters] that go away are crossed out.
+pub fn tip(text: str, mut v: web.View<web.NoMsg>) {
+    let from: u64 = 0
+    let inside = false
+    for i in 0..text.len() {
+        let b = text.byte(i)
+        if b != 42 && b != 91 && b != 93 { continue }
+        let part = text[from..i].clone()
+        from = i + 1
+        if !inside {
+            if !part.is_empty() { v.text(part) }
+        } else if b == 42 {
+            v.mark { v => v.text(part) }
+        } else {
+            v.el("s", { v => v.text(part) })
+        }
+        inside = !inside
+    }
+    if from < text.len() { v.text(text[from..text.len()].clone()) }
+}
+
+fn word(e: Entry, svg: str, any: bool) -> str {
+    let v = web.View.new<web.NoMsg>()
+    let name = curly(e.word)
+    let sentence = curly(e.example)
+    v.div { v =>
+        v.class("word")
+        if any {
+            v.div { v =>
+                v.class("drawing")
+                if !svg.is_empty() { v.raw_html(web.SafeHtml.raw_trusted(svg.clone())) }
+            }
+        }
+        v.h2 { v => v.text(name) }
+        v.p { v =>
+            v.class("meaning")
+            v.text(curly(e.meaning))
+        }
+        v.p { v =>
+            v.class("example")
+            example(sentence, name, mut v)
+        }
+        match e.tip {
+            .Some(t) => v.p { v =>
+                v.class("tip")
+                tip(curly(t), mut v)
+            }
+            .None => ()
+        }
+        v.button { v =>
+            v.attr("data-say", "$name. $sentence")
+            v.aria_label("Read $name aloud")
+            v.raw_html(web.SafeHtml.raw_trusted(SPEAKER.clone()))
+        }
+    }
+    v.render_html(.Static)
+}
+
+fn read(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } { std.sys.Fs.read_text(path)? }
+
+fn drawing(e: Entry) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    match e.drawing {
+        .Some(file) => read("../$file")?.trim().replace("\n", " ").replace("<svg ", "<svg aria-hidden=\"true\" ")
+        .None => ""
+    }
+}
+
+fn base64(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError } {
+    let bytes = std.sys.Fs.read(path)?
+    std.enc.base64_str(bytes.view_of(), .Standard)
+}
+
+struct Page { file: str, name: str, title: str, about: str, style: str, hooks: str, reach: str, state: str, html: str }
+
+fn write_page(p: Page) needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+    let style = "${read("site/base.css")?}${read("site/${p.style}")?}"
+        .replace("{{inter}}", base64("../fonts/inter.woff2")?).replace("{{space-grotesk-700}}", base64("../fonts/space-grotesk-700.woff2")?)
+    let page = read("site/page.html")?
+        .replace("{{title}}", p.title).replace("{{description}}", p.about).replace("{{style}}", style).replace("{{reach}}", p.reach)
+        .replace("{{name}}", p.name).replace("{{state}}", web.SafeHtml.escaped(p.state).into_str())
+        .replace("{{hooks}}", "${read("site/voice.js")?}${read("site/${p.hooks}")?}").replace("{{runtime}}", read("vendor/blood-web/blood-dom.min.js")?)
+        .replace("{{wasm}}", base64("out/${p.name}.wasm")?).replace("{{html}}", p.html)
+    std.sys.Fs.write_atomic("out/${p.file}", std.bytes.of_str(page).view_of())?
+    std.sys.Stdio.write_out("${p.file}: ${page.len()} bytes\n")?
+}
+
+fn build() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let words: Vec<Vec<Entry>> = std.json.decode<Vec<Vec<Entry>>>(read("../words.json")?)?
+    let names = ""
+    let pictures = ""
+    let pages = Vec.new<str>()
+    for group in words {
+        let svgs = Vec.new<str>()
+        let any = false
+        for e in group {
+            if !names.is_empty() && !names.ends_with("\n") { names.push("\t") }
+            names.push(curly(e.word))
+            let svg = drawing(e)?
+            if !svg.is_empty() { any = true }
+            pictures.push("${curly(e.word)}\t${curly(e.meaning)}\t$svg\n")
+            svgs.push(move svg)
+        }
+        names.push("\n")
+        pictures.push("\n")
+        let html = ""
+        for i in 0..group.len() { html.push(word(group[i], svgs[i], any)) }
+        pages.push(move html)
+    }
+    let finder = mix.Finder.open(names)
+    for i in 0..finder.groups.len() { finder.groups[i].html = pages[i].clone() }
+    let v = web.View.new<mix.FinderMsg>()
+    mix.finder_draw(finder, mut v)
+    write_page(Page {
+        file: "index.html", name: "finder", title: "Words that are easy to mix up"
+        about: "To, two or too? Drawings, short meanings and example sentences for words that look or sound alike."
+        style: "finder.css", hooks: "finder.js", reach: "connect-src data:", state: move names, html: v.render_html(.Resumable)
+    })?
+    let start = "${read("checker/rules.txt")?}\n---\n$pictures"
+    let w = web.View.new<mix.EditorMsg>()
+    mix.editor_draw(mix.Editor.open(start), mut w)
+    write_page(Page {
+        file: "write/index.html", name: "editor", title: "Write"
+        about: "A calm place to write, with help for the words. Your text stays on your device."
+        style: "editor.css", hooks: "write.js", reach: "connect-src 'self' data:; worker-src 'self'"
+        state: move start, html: w.render_html(.Resumable)
+    })?
+    std.sys.Fs.write_atomic("out/write/worker.js", std.bytes.of_str(read("site/worker.js")?.replace("{{files}}", read("out/files.json")?.trim())).view_of())?
+}
+
+fn stop(why: str) -> u8 needs { std.sys.Stdio } {
+    std.sys.Stdio.eprintln(why)
+    1
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        build() catch {
+            std.sys.IoError { .. } => return stop("cannot read or write a file: run build.sh")
+            std.json.Bad { .. } => return stop("words.json is not right")
+            std.Malformed { .. } => return stop("a file is not good text")
+        }
+    }
+    0
+}

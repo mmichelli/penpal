@@ -1,0 +1,20 @@
+# One rule on each line. The checker in Blood and the one in JavaScript both read this file.
+#   fix   a mistake for sure: one tap puts it right
+#   ask   both words are possible: "Which one?"
+#   [of=have]   the word to change, and what it should be
+#   a/b         one of these words
+#   !a/b        but not when one of these comes next
+fix could/should/would/must/might/couldn't/shouldn't/wouldn't [of=have] !course
+fix go/goes/going/went/gone/came/come/back [too=to] the/a/my/your/his/her/our/their/school/work/bed
+fix am/is/are/was/were/be/i'm/you're/we're/they're [suppose=supposed] to
+fix [your=you're] welcome
+fix [its=it's] a/an/the/not/been/very/too/so
+ask more/less/rather/better/bigger/older/younger/smaller/worse/other [then=than]
+ask [to=too] much/many
+ask [your=you're] going/not/right/a
+fix [i=I]
+fix [whit=with]
+fix [wich=which]
+fix [bougth=bought]
+fix [becouse=because]
+fix [wery=very]

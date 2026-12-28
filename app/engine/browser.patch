@@ -1,0 +1,67 @@
+--- a/crates/tidy/src/typing.rs
++++ b/crates/tidy/src/typing.rs
+@@ -177,11 +177,16 @@
+ impl Typing {
+     pub fn open(folder: &Path) -> Result<Typing, String> {
+         let read = |name: &str| std::fs::read(folder.join(name)).map_err(|e| format!("{name}: {e}"));
+-        let file: File = serde_json::from_slice(&read(WORDS)?).map_err(|e| format!("{WORDS}: {e}"))?;
++        Typing::of(&read(LAYERS)?, read(TABLE)?, &read(WORDS)?)
++    }
++
++    /// The same from what is in `FILES`, where there is no folder to read.
++    pub fn of(model: &[u8], table: Vec<u8>, words: &[u8]) -> Result<Typing, String> {
++        let file: File = serde_json::from_slice(words).map_err(|e| format!("{WORDS}: {e}"))?;
+         if file.version != 1 {
+             return Err(format!("{WORDS}: version {}, and this reads 1", file.version));
+         }
+-        let table = Fours::read(read(TABLE)?, file.rows, file.wide)?;
++        let table = Fours::read(table, file.rows, file.wide)?;
+         if file.keep >= file.rows || file.words.iter().any(|w| w.1 >= file.rows) {
+             return Err(format!("{WORDS}: a word outside the table"));
+         }
+@@ -189,7 +194,7 @@
+         let answers = rows.flat_map(|at| table.row(at)).collect();
+         Ok(Typing {
+             pieces: Pieces::read(&file.pieces.to_string()).map_err(|e| format!("{WORDS}: {e}"))?,
+-            layers: layers(&folder.join(LAYERS), file.wide)?,
++            layers: layers(model, file.wide)?,
+             hands: Executor::multithread_with_name(threads(), "typing"),
+             wide: file.wide,
+             table,
+@@ -278,10 +283,11 @@
+                     some.iter().zip(self.scores(&of)).filter_map(|((n, _), scores)| Some((*n, self.meant(&words[*n].now, scores, helped(words, *n))?))).collect()
+                 };
+                 let part = look.len().div_ceil(threads()).max(LEAST_EACH);
+-                let new: Vec<(usize, String)> = std::thread::scope(|work| {
++                // A browser has no other thread to give it to.
++                let new: Vec<(usize, String)> = if part >= look.len() { look.chunks(TOGETHER).flat_map(read).collect() } else { std::thread::scope(|work| {
+                     let parts: Vec<_> = look.chunks(part).map(|part| work.spawn(|| part.chunks(TOGETHER).flat_map(read).collect::<Vec<_>>())).collect();
+                     parts.into_iter().map(|part| part.join().map_err(|_| "a word could not be read")).collect::<Result<Vec<_>, _>>()
+-                })?.concat();
++                })?.concat() };
+                 for (n, now) in new {
+                     words[n].done = now.contains(' ');
+                     words[n].now = now;
+@@ -646,10 +652,10 @@
+ }
+ 
+ /// The layers, with every weight that is kept in four bits opened up.
+-fn layers(file: &Path, wide: usize) -> Result<Arc<TypedRunnableModel>, String> {
+-    let why = |e: TractError| format!("{}: {e}", file.display());
++fn layers(mut file: &[u8], wide: usize) -> Result<Arc<TypedRunnableModel>, String> {
++    let why = |e: TractError| format!("{LAYERS}: {e}");
+     let onnx = tract_onnx::onnx().with_ignore_value_info(true).with_ignore_output_shapes(true);
+-    let mut proto = onnx.proto_model_for_path(file).map_err(why)?;
++    let mut proto = onnx.proto_model_for_read(&mut file).map_err(why)?;
+     let graph = proto.graph.as_mut().ok_or("the typing model is empty")?;
+     let scales: HashMap<String, Vec<f32>> = graph
+         .initializer
+@@ -661,7 +667,7 @@
+         let Some(scale) = scales.get(&t.name) else { continue };
+         let long = usize::try_from(t.dims.iter().product::<i64>()).map_err(|e| e.to_string())?;
+         if scale.is_empty() || t.raw_data.len() != long.div_ceil(2) {
+-            return Err(format!("{}: a weight of another size", file.display()));
++            return Err(format!("{LAYERS}: a weight of another size"));
+         }
+         let all = t.raw_data.iter().flat_map(|b| halves(*b)).take(long);
+         t.raw_data = all.enumerate().flat_map(|(n, v)| (v * scale[n % scale.len()]).to_le_bytes()).collect();

@@ -1,0 +1,177 @@
+/// The checker in Blood. It gives the same answers as check.js.
+/// One line for each mark: start, end, fix or ask, and the new word (nothing: take the word away).
+/// Places are counted as JavaScript counts them, in UTF-16 units.
+namespace checker
+
+pub struct Rule { kind: str, items: Vec<Vec<str>>, target: u64, replacement: str, not: Vec<str> }
+pub struct Word { start: u64, end: u64, capital: bool, raw: str, text: str, joined: bool }
+
+fn may_repeat(word: str) -> bool {
+    word == "had" || word == "that" || word == "very" || word == "really" || word == "so" || word == "no" || word == "bye" || word == "ha"
+}
+
+fn no_vowel_sound(word: str) -> bool {
+    word.starts_with("uni") || word.starts_with("use") || word.starts_with("usu") || word.starts_with("eu") || word.starts_with("one")
+        || word.starts_with("once") || word.starts_with("uti") || word.starts_with("ura") || word.starts_with("uk")
+}
+
+pub fn read_rules(text: str) -> Vec<Rule> {
+    let rules = Vec.new<Rule>()
+    for line in text.split("\n") {
+        if line.is_empty() || line.starts_with("#") { continue }
+        let rule = Rule { kind: "", items: Vec.new<Vec<str>>(), target: 0, replacement: "", not: Vec.new<str>() }
+        let first = true
+        for part in line.split(" ") {
+            if first {
+                rule.kind = part.clone()
+                first = false
+            } else if part.starts_with("!") {
+                let next = part[1..part.len()].clone()
+                rule.not = next.split("/")
+            } else if part.starts_with("[") {
+                let change = part[1..part.len() - 1].clone()
+                let sides = change.split("=")
+                rule.target = rule.items.len()
+                rule.replacement = sides[1].clone()
+                let from = Vec.new<str>()
+                from.push(sides[0].clone())
+                rule.items.push(move from)
+            } else {
+                rule.items.push(part.split("/"))
+            }
+        }
+        rules.push(move rule)
+    }
+    move rules
+}
+
+fn is_letter(c: u32) -> bool {
+    if c < 0x80 { return (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c == 39 || c == 95 || c == 64 }
+    c == 0x2019 || (c >= 0xc0 && c < 0x2000) || (c >= 0x3000 && c < 0x10000)
+}
+
+fn units(c: u32) -> u64 { if c > 0xffff { 2 } else { 1 } }
+
+fn lower(raw: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(raw.len())
+    for i in 0..raw.len() {
+        let b = raw.byte(i)
+        out.push_byte(if b >= 65 && b <= 90 { b + 32 } else { b })
+    }
+    (out.to_str() catch { std.Malformed { .. } => "" }).replace("’", "'")
+}
+
+pub fn read_words(text: str) -> Vec<Word> {
+    let words = Vec.new<Word>()
+    let i: u64 = 0
+    let at: u64 = 0
+    let only_spaces = false
+    while i < text.len() {
+        let seen = std.text.decode_char(text, i)
+        if !is_letter(seen.c) {
+            if seen.c != 32 { only_spaces = false }
+            i += seen.len
+            at += units(seen.c)
+            continue
+        }
+        let from = i
+        let start = at
+        while i < text.len() {
+            let c = std.text.decode_char(text, i)
+            let joins = (c.c == 45 || c.c == 46) && i + c.len < text.len() && is_letter(std.text.decode_char(text, i + c.len).c)
+            if !is_letter(c.c) && !joins { break }
+            i += c.len
+            at += 1
+        }
+        let raw = text[from..i].clone()
+        let capital = seen.c >= 65 && seen.c <= 90
+        words.push(Word { start, end: at, capital, text: lower(raw), raw, joined: only_spaces })
+        only_spaces = true
+    }
+    move words
+}
+
+fn matches(rule: Rule, words: Vec<Word>, at: u64) -> bool {
+    if at < rule.target { return false }
+    let first = at - rule.target
+    let past = first + rule.items.len()
+    if past > words.len() { return false }
+    for k in 0..rule.items.len() {
+        if k > 0 && !words[first + k].joined { return false }
+        if !rule.items[k].contains(words[first + k].text) { return false }
+    }
+    !(past < words.len() && words[past].joined && rule.not.contains(words[past].text))
+}
+
+fn article(words: Vec<Word>, at: u64) -> bool {
+    if words[at].text != "a" || at + 1 >= words.len() || !words[at + 1].joined || words[at + 1].text.len() < 2 { return false }
+    let b = words[at + 1].text.byte(0)
+    (b == 97 || b == 101 || b == 105 || b == 111 || b == 117) && !no_vowel_sound(words[at + 1].text)
+}
+
+fn add(mut out: std.bytes.Bytes, word: Word, start: u64, kind: str, replacement: str) {
+    let new = std.bytes.Bytes.new()
+    for i in 0..replacement.len() {
+        let b = replacement.byte(i)
+        new.push_byte(if i == 0 && word.capital && b >= 97 && b <= 122 { b - 32 } else { b })
+    }
+    let shown = new.to_str() catch { std.Malformed { .. } => "" }
+    if shown == word.raw { return }
+    out.push_u64(start)
+    out.push_str("\t")
+    out.push_u64(word.end)
+    out.push_str("\t")
+    out.push_str(kind)
+    out.push_str("\t")
+    out.push_str(shown)
+    out.push_str("\n")
+}
+
+pub fn check(rules: Vec<Rule>, text: str) -> std.bytes.Bytes {
+    let words = read_words(text)
+    let out = std.bytes.Bytes.new()
+    for at in 0..words.len() {
+        if at > 0 && words[at].joined && words[at - 1].text == words[at].text && !may_repeat(words[at].text) {
+            add(mut out, words[at], words[at - 1].end, "fix", "")
+            continue
+        }
+        if article(words, at) {
+            add(mut out, words[at], words[at].start, "fix", "an")
+            continue
+        }
+        for rule in rules {
+            if matches(rule, words, at) {
+                add(mut out, words[at], words[at].start, rule.kind, rule.replacement)
+                break
+            }
+        }
+    }
+    move out
+}
+
+/// Writes the marks into `out` and returns their length, also when `out` was too small for them.
+@export("check_text")
+pub fn check_text(rules: [u8], text: [u8], mut out: [u8]) -> u32 {
+    let rule_text = std.text.from_utf8_slice(rules) catch { std.Malformed { .. } => "" }
+    let words = std.text.from_utf8_slice(text) catch { std.Malformed { .. } => "" }
+    let marks = check(read_rules(rule_text), words)
+    if marks.len() <= out.len {
+        for i in 0..marks.len() { out[i] = marks.view_of()[i] }
+    }
+    marks.len().to_u32()
+}
+
+@export("check_root")
+pub fn root(flag: u32) -> u32 {
+    if flag == 1 {
+        let one: [u8; 1] = [0u8]
+        let out: [u8; 1] = [0u8]
+        let _ = check_text(one, one, mut out)
+    }
+    flag
+}
+
+test "one tap for could of" {
+    let marks = check(read_rules("fix could [of=have]"), "She could of won.")
+    assert (marks.to_str()?) == "10\t12\tfix\thave\n"
+}

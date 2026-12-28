@@ -1,0 +1,298 @@
+// What Blood cannot reach by itself: the text box, the light behind the words, places on the screen, the voice, files,
+// and the worker the checker runs in. Nothing is decided here.
+
+const at = id => document.getElementById(id);
+const touch = matchMedia('(pointer: coarse)');
+const smooth = matchMedia('(prefers-reduced-motion: no-preference)');
+// Every element that Blood drew sends to the same place.
+let tell = () => {};
+
+// Light behind the words: what may be wrong, what is looked for, and what is read aloud.
+// An older browser has none. Then a tap on the word still helps.
+const lights = {};
+if ('highlights' in CSS) for (const name of ['hit', 'now', 'sentence', 'spoken', 'sure', 'ask']) CSS.highlights.set(name, lights[name] = new Highlight());
+const lit = new WeakMap();
+const part = (line, start, end) => ({ startContainer: line.firstChild, startOffset: +start, endContainer: line.firstChild, endOffset: +end });
+function unlight(line) { for (const [name, range] of lit.get(line) || []) lights[name].delete(range); }
+function light(line) {
+  unlight(line);
+  if (!lights.sure) return;
+  const marks = line.dataset.marks.split('\n').filter(Boolean).map(mark => mark.split(' '));
+  const before = lit.get(line)?.length;
+  const ranges = marks.map(([start, end, name]) => [name, new StaticRange(part(line, start, end))]);
+  for (const [name, range] of ranges) lights[name].add(range);
+  lit.set(line, ranges);
+  if (ranges.length && !before && smooth.matches) line.animate({ opacity: [0, 1] }, 400);
+}
+function lightOnly(name, line, start, end) {
+  lights[name]?.clear();
+  if (line) lights[name]?.add(new StaticRange(part(line, start, end)));
+}
+
+// Where a part of a line is on the screen.
+function rectOf(line, start, end) {
+  if (!line.firstChild) return line.getBoundingClientRect();
+  const range = new Range(), all = line.firstChild.length;
+  range.setStart(line.firstChild, Math.min(start, all));
+  range.setEnd(line.firstChild, Math.min(end, all));
+  const rects = range.getClientRects();
+  return rects.length ? rects[rects.length - 1] : line.getBoundingClientRect();
+}
+// The line that has this place in the whole text, and the place in it.
+function lineAt(place) {
+  for (const line of at('under').children) {
+    if (place <= line.textContent.length) return [line, place];
+    place -= line.textContent.length + 1;
+  }
+  return [at('under').lastElementChild, 0];
+}
+// The part of the screen that is free: not under the keyboard, and not under the tools.
+function free() {
+  const view = visualViewport, bar = at('tools').getBoundingClientRect();
+  return { top: Math.max(view.offsetTop, bar.bottom) + 8, bottom: view.offsetTop + view.height - 8, height: view.height };
+}
+function bringIn(rect) {
+  const room = free();
+  if (rect.top < room.top || rect.bottom > room.bottom) scrollBy(0, rect.top - room.top - (room.bottom - room.top) / 3);
+}
+
+// The line that is written stays at one height, with room under it.
+let resting = 0;
+function follow(line, place) {
+  const rect = rectOf(line, place, place), height = visualViewport.height;
+  const most = Math.min(height * 0.85, Math.max(height * 0.62, resting));
+  if (rect.bottom > most) scrollBy(0, rect.bottom - most);
+  else if (rect.top < free().top) scrollBy(0, rect.top - free().top);
+}
+let writing = null;
+function dim() {
+  if (!writing?.isConnected || !at('desk').classList.contains('focus')) return;
+  at('sheet').style.setProperty('--from', `${writing.offsetTop}px`);
+  at('sheet').style.setProperty('--to', `${writing.offsetTop + writing.offsetHeight}px`);
+}
+
+// The help stands in the margin beside its word, or under it, or over it. On a small window it is a sheet above the keyboard.
+function placeHelp() {
+  const help = at('help'), line = help && at(`line-${help.dataset.line}`);
+  if (!line) return;
+  const { start, end } = help.dataset, view = visualViewport, sheet = at('sheet').getBoundingClientRect();
+  const low = view.width < 600 || view.height < 520;
+  help.toggleAttribute('data-low', low);
+  help.style.cssText = '';
+  if (low) {
+    help.style.maxHeight = `${view.height * 0.6}px`;
+    help.style.bottom = `${Math.max(0, document.documentElement.clientHeight - view.offsetTop - view.height)}px`;
+    const word = rectOf(line, start, end), top = help.getBoundingClientRect().top - 12;
+    if (word.bottom > top) scrollBy(0, word.bottom - top);
+    else if (word.top < free().top) scrollBy(0, word.top - free().top);
+    return;
+  }
+  bringIn(rectOf(line, start, end));
+  const word = rectOf(line, start, end), room = free(), top = at('sheet').getBoundingClientRect().top;
+  const high = help.offsetHeight, wide = help.offsetWidth, side = document.documentElement.clientWidth - sheet.right;
+  if (side >= wide + 32) {
+    help.style.left = `${sheet.width + 16}px`;
+    help.style.top = `${Math.max(room.top, Math.min(word.top - 12, room.bottom - high)) - top}px`;
+    return;
+  }
+  const under = word.bottom + 12, over = word.top - 12 - high;
+  const y = under + high <= room.bottom ? under : over >= room.top ? over : under;
+  help.style.top = `${y - top}px`;
+  help.style.left = `${Math.max(12, Math.min(word.left - sheet.left - 12, sheet.width - wide - 12))}px`;
+  if (y === under && under + high > room.bottom) scrollBy(0, under + high - room.bottom);
+}
+
+// Where the caret was once the changed parts are as long as they are now.
+function moved(caret, moves) {
+  let shift = 0;
+  const numbers = moves.split(' ').map(Number);
+  for (let i = 0; i + 2 < numbers.length; i += 3) {
+    const [start, end, long] = numbers.slice(i, i + 3);
+    if (caret < start || (caret === start && start !== end)) break;
+    if (caret < end) return start + shift + Math.min(caret - start, long);
+    shift += long - (end - start);
+  }
+  return caret + shift;
+}
+
+let told = '', putting = false;
+function tellPlace(box, what = 'at') {
+  const place = `${box.selectionStart} ${box.selectionEnd} ${Math.round(scrollY)} ${document.activeElement === box ? 'text' : 'away'}`;
+  if (what === 'at' && place === told) return;
+  told = place;
+  tell(what, place);
+}
+function tellText(box) {
+  told = `${box.selectionStart} ${box.selectionEnd} ${Math.round(scrollY)} text`;
+  lightOnly('now');
+  tell('typed', `${box.selectionStart}\n${box.value}`);
+}
+function choose(box, start, end) {
+  box.focus({ preventScroll: true });
+  box.setSelectionRange(start, end);
+}
+
+let voice = 0;
+const speaks = 'speechSynthesis' in window;
+const orders = {
+  // Changes a part of the text as if it was typed, so the browser's own undo still works.
+  put(box, [start, end, moves, ...rest]) {
+    const text = rest.join('\n'), caret = box.selectionStart, had = document.activeElement;
+    putting = true;
+    choose(box, +start, +end);
+    if ((text || start !== end) && !document.execCommand(text ? 'insertText' : 'delete', false, text)) box.setRangeText(text);
+    const place = moved(caret, moves);
+    box.setSelectionRange(place, place);
+    putting = false;
+    if (had?.closest?.('.find')) had.focus();
+    else if (had !== box && touch.matches) box.blur();
+    tellText(box);
+  },
+  // Another text: the box begins again with it.
+  is(box, [place, ...rest]) {
+    const [caret, top] = place.split(' ').map(Number);
+    box.value = rest.join('\n');
+    if (!touch.matches && (document.activeElement === document.body || document.activeElement === box)) box.focus({ preventScroll: true });
+    box.setSelectionRange(caret, caret);
+    resting = 0;
+    requestAnimationFrame(() => { scrollTo(0, top); tellPlace(box); });
+  },
+  caret(box, [where]) {
+    const [id, place, write] = where.split(' ');
+    writing = at(`line-${id}`);
+    if (writing && write) follow(writing, +place);
+    dim();
+  },
+  focus(box) { lightOnly('now'); box.focus({ preventScroll: true }); },
+  choose(box, [where]) {
+    const [start, end] = where.split(' ').map(Number);
+    lightOnly('now');
+    choose(box, start, end);
+    const [line, place] = lineAt(start);
+    bringIn(rectOf(line, place, place + end - start));
+  },
+  hit(box, [where]) {
+    const [start, end] = where.split(' ').map(Number), [line, place] = lineAt(start);
+    lightOnly('now', line, place, place + end - start);
+    bringIn(rectOf(line, place, place + end - start));
+  },
+  field(box, [name, text]) {
+    const field = document.querySelector(name);
+    if (!field) return;
+    field.value = text;
+    field.focus();
+    field.select();
+  },
+  file(box, [name, ...rest]) {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([rest.join('\n')], { type: 'text/plain' }));
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  },
+  pick() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.txt,.md,text/plain';
+    input.onchange = async () => {
+      const file = input.files[0];
+      if (!file) return;
+      if (file.size > 2e6) return tell('says', 'That file is too big: at most 2 MB');
+      const text = await file.text();
+      if (text.includes('\0')) return tell('says', 'That is not a text file');
+      tell('file', text.replace(/\r\n?/g, '\n'));
+    };
+    input.click();
+  },
+  print() { print(); },
+  full() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); },
+  say(box, [where, text]) {
+    const [id, start] = where.split(' '), line = at(`line-${id}`), mine = ++voice;
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.voice = deviceVoice();
+    speech.lang = speech.voice?.lang || 'en';
+    speech.rate = 0.9;
+    lightOnly('sentence', line, start, +start + text.length);
+    bringIn(rectOf(line, start, start));
+    speech.onboundary = event => {
+      if (mine !== voice || event.name === 'sentence') return;
+      const long = event.charLength || text.slice(event.charIndex).search(/\s|$/);
+      lightOnly('spoken', line, +start + event.charIndex, +start + event.charIndex + long);
+    };
+    speech.onend = speech.onerror = () => { if (mine === voice) tell('said', ''); };
+    speechSynthesis.speak(speech);
+  },
+  hush() {
+    voice += 1;
+    speechSynthesis.cancel();
+    lightOnly('sentence');
+    lightOnly('spoken');
+  },
+};
+
+let checker = null, late = 0;
+function startChecker() {
+  checker?.terminate();
+  clearTimeout(late);
+  if (location.protocol === 'file:') return tell('help', 'file');
+  checker = new Worker('worker.js');
+  checker.onerror = () => tell('help', 'failed');
+  checker.onmessage = event => {
+    clearTimeout(late);
+    tell(event.data.what, event.data.text);
+  };
+}
+
+window.__bw_hooks = {
+  line: { mounted: light, updated: light, destroyed: unlight },
+  help: {
+    mounted(help) {
+      placeHelp();
+      if (help.hasAttribute('data-key')) at('choice-0')?.focus({ preventScroll: true });
+    },
+    updated: placeHelp,
+  },
+  text: {
+    mounted(box, blood) {
+      tell = (what, text) => blood.push(what, text);
+      if (box.value) tellText(box);
+      box.addEventListener('input', () => { if (!putting) tellText(box); });
+      box.addEventListener('click', event => {
+        resting = event.clientY;
+        if (box.selectionStart === box.selectionEnd) tellPlace(box, 'tap');
+      });
+      box.addEventListener('focus', () => tellPlace(box));
+      box.addEventListener('blur', () => { if (!putting) tellPlace(box); });
+      document.addEventListener('selectionchange', () => { if (!putting && document.activeElement === box) tellPlace(box); });
+      let still = 0;
+      document.addEventListener('scroll', () => { clearTimeout(still); still = setTimeout(() => tellPlace(box), 300); });
+      document.addEventListener('pointermove', event => {
+        if ((event.movementX || event.movementY) && at('desk').classList.contains('busy')) tell('moved', '');
+      });
+      // A button does not take the caret out of the text, nor the keyboard off a phone.
+      document.addEventListener('mousedown', event => {
+        if (event.target.closest('#help, #tools, #toast') && !event.target.closest('input')) event.preventDefault();
+      });
+      window.addEventListener('storage', event => { if (event.key?.startsWith('write.')) tell('elsewhere', `${event.key}\n${event.newValue ?? ''}`); });
+      new ResizeObserver(() => { placeHelp(); dim(); }).observe(at('under'));
+      for (const change of ['resize', 'scroll']) visualViewport.addEventListener(change, placeHelp);
+      const tellVoice = () => tell('voice', speaks && deviceVoice() ? 'yes' : 'no');
+      if (speaks) speechSynthesis.addEventListener('voiceschanged', tellVoice);
+      tellVoice();
+    },
+    onPort(box, data) {
+      const [order, ...rest] = data.split('\n');
+      // When what Blood drew is on the page.
+      queueMicrotask(() => orders[order](box, rest));
+    },
+  },
+  engine: {
+    mounted() { navigator.connection?.saveData && location.protocol !== 'file:' ? tell('help', 'saving') : startChecker(); },
+    onPort(element, data) {
+      if (data === 'again') return startChecker();
+      checker?.postMessage(data);
+      clearTimeout(late);
+      if (!data.startsWith('names')) late = setTimeout(() => { checker.terminate(); tell('help', 'failed'); }, 30000);
+    },
+  },
+};

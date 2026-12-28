@@ -1,0 +1,41 @@
+# The word finder and the editor
+
+`index.html` finds words that are easy to mix up. `write/` is a place to write, with help for the words.
+Both are written in [Blood](https://github.com/anomalyco/blood). `./build.sh` makes them in `out/`.
+
+    ERLE=~/code/erle BLOOD=/path/to/blood ./build.sh
+
+- `mix/` is the app: what it knows, what happens, how it looks. `text.blood` is the text and the marks in it,
+  `editor.blood` what happens, `desk.blood` how it looks.
+- `checker/` is the short list of words that are easy to mix up. It works at once, and when nothing else can be had.
+- `engine/` is the full checker: Erle's own (dictionary, rules and the small model for typing) for a browser.
+  `get-erle.sh` takes Erle at one version, and `browser.patch` is the only change to it.
+- `site/` puts the pages together. `write.js` and `worker.js` are what Blood cannot reach by itself.
+
+What is in `out/write/` goes on a server; the site has it in `write/`. `LICENSES.txt` there says whose work is in the checker. The full checker is fetched once, from the
+same folder, and kept in the browser. Nothing else is fetched, and no text leaves the device. Opened as a file
+(`file://`), a browser does not allow the full checker, and the page says so and uses the short list.
+
+## What the editor promises
+
+Tested on the real editor with Blood's `verify` (`blood test mix`, in `mix/promises_tests.blood`). Each has a
+second test that breaks something on purpose, and that must be noticed.
+
+| | Promise | Test | How |
+|---|---|---|---|
+| 1 | Nothing written is lost: after a pause, or when the page is closed, the device has what the page has. If there is no room it says so, and the text stays on the page. | `promise 1: …` | every state of a small model, and the editor follows it at each step |
+| 2 | Nothing is changed unasked. | `promise 2: …` | random writing |
+| 3 | An answer about an older text never marks the new one. | `promise 3: …` | every state, and the editor follows it |
+| 4 | A mark always lies on the word it was made for, also with emoji, æøå and new lines. | `promise 4: …` | random writing |
+| 5 | One Undo takes back one step. "Fix all" and "Replace all" are one step. | `promise 5: …` | random writing |
+| 6 | "Fix all" takes only what is sure. A word that was left, or is somebody's own, is not marked again. | `promise 6: …` | random writing, against the same done word by word |
+| 7 | A text that is left alone gets its marks, also when the full checker is gone. | `promise 7: …` | every state, for ever |
+
+What belongs to the browser is not in these tests, and has to be tried in one: its own undo and redo (Ctrl+Z), what it
+really keeps when a tab closes or the device is full, two tabs at once, and where things are on the screen.
+
+## Whose work this is
+
+The full checker is [Erle](https://github.com/mmichelli/erle) (MIT), with [Harper](https://github.com/Automattic/harper)
+(Apache 2.0) for the dictionary and the rules, and [tract](https://github.com/sonos/tract) (MIT or Apache 2.0) to run
+the model. The pages run on [blood-web](https://github.com/anomalyco/blood-web) (MIT).

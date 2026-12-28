@@ -1,0 +1,143 @@
+namespace mix
+
+test "the finder looks past capitals and apostrophes" {
+    assert plain("They’re") == "theyre"
+    assert plain("BLÅBÆR Øl") == "blåbærøl"
+    let s = Finder.open("to\ttwo\ttoo\nthere\ttheir\tthey’re\n")
+    assert has(s.groups[1], "theyr")
+    assert !has(s.groups[0], "th")
+}
+
+test "the short list works before the checker comes" {
+    let w = world()
+    write_all(mut w, "Å 🫐 I could of won. He is older then me")
+    assert shown(w.page).is_empty()
+    pause(mut w)
+    assert shown(w.page) == ["of", "then"]
+    assert w.page.sure == 1
+}
+
+test "the word that is being typed is left alone until it is finished" {
+    let w = with_checker()
+    write_all(mut w, "I saw teh")
+    rest(mut w)
+    // Nobody has typed for a while, but the caret is still at the word.
+    assert shown(w.page).is_empty()
+    write_all(mut w, "I saw teh ")
+    rest(mut w)
+    assert shown(w.page) == ["teh"]
+}
+
+test "arrows move the caret past a mark, and only a tap or a key opens it" {
+    let w = with_checker()
+    write_all(mut w, "a teh dog")
+    rest(mut w)
+    hear(mut w, "at", "4 4 0 text")
+    assert w.page.open_line == NONE
+    hear(mut w, "tap", "4 4 0 text")
+    assert w.page.open_line != NONE
+}
+
+test "the next one goes round at the end, and the one before goes round at the start" {
+    let w = with_checker()
+    write_all(mut w, "teh a\nzz b\nteh c")
+    rest(mut w)
+    hear(mut w, "at", "6 6 0 text")
+    let _ = go(mut w.page, 6, false, mut web.Cmds.new<EditorMsg>())
+    assert open_place(w.page) == 6
+    let _ = go(mut w.page, 7, false, mut web.Cmds.new<EditorMsg>())
+    assert open_place(w.page) == 11
+    let _ = go(mut w.page, 12, false, mut web.Cmds.new<EditorMsg>())
+    assert open_place(w.page) == 0
+    let _ = go(mut w.page, 0, true, mut web.Cmds.new<EditorMsg>())
+    assert open_place(w.page) == 11
+}
+
+test "find looks past capitals, spaces and kinds of apostrophe" {
+    assert places("BLÅBÆR og blåbær", "blåbær", false, false).len() == 2
+    assert places("BLÅBÆR og blåbær", "blåbær", false, true).len() == 1
+    assert places("cat, concat, Cat’s", "cat", true, false).len() == 2
+    assert places("it’s it's", "it's", false, false).len() == 2
+    assert places("a  b a b", "a b", false, false).len() == 2
+    assert places("🫐🫐 teh", "teh", false, false)[0].start == 5
+    assert places("aaa", "aa", false, false).len() == 1
+    assert places("abc", " ", false, false).is_empty()
+}
+
+test "find begins at the caret and goes round, and replace all keeps capitals" {
+    let w = world()
+    write_all(mut w, "Cat dog cat DOG CAT")
+    hear(mut w, "at", "5 5 0 text")
+    does(mut w, .Find)
+    says(mut w, .Seek, "cat")
+    assert w.page.find.at == 2 && w.page.find.many == 3
+    does(mut w, .SeekNext)
+    does(mut w, .SeekNext)
+    assert w.page.find.at == 1
+    does(mut w, .SeekBack)
+    assert w.page.find.at == 3
+    says(mut w, .With, "øl")
+    does(mut w, .ReplaceAll)
+    assert w.box == "Øl dog øl DOG ØL"
+    does(mut w, .Undo)
+    assert w.box == "Cat dog cat DOG CAT"
+}
+
+test "replace takes them one by one, also when the new word has the old one in it" {
+    let w = world()
+    write_all(mut w, "a a a")
+    hear(mut w, "at", "0 0 0 text")
+    does(mut w, .Find)
+    says(mut w, .Seek, "a")
+    says(mut w, .With, "aa")
+    does(mut w, .Replace)
+    assert w.box == "aa a a"
+    does(mut w, .Replace)
+    assert w.box == "aa aa a"
+}
+
+test "Enter goes on with a list, and ends it on an empty item" {
+    assert next_item("- milk") == "- "
+    assert next_item("  9. bread") == "  10. "
+    assert next_item("2) x") == "3) "
+    assert next_item("1995. It was") == "1996. "
+    assert next_item("-milk").is_empty()
+    assert next_item("3.5 kg").is_empty()
+}
+
+test "a small letter at the start of an item is no mistake" {
+    assert opens_item("- milk", 2)
+    assert opens_item("12. milk", 4)
+    assert !opens_item("The milk", 4)
+    assert !opens_item("milk", 0)
+}
+
+test "texts are searched and renamed" {
+    let w = world()
+    write_all(mut w, "Shopping\n- blåbær")
+    pause(mut w)
+    does(mut w, .NewText)
+    write_all(mut w, "Letter")
+    does(mut w, .Open(.Texts))
+    assert name_of(w.page.notes[0]) == "Shopping"
+    assert places(w.page.bodies[0], "BLÅBÆR", false, false).len() == 1
+    does(mut w, .Rename(1))
+    says(mut w, .Renamed, "Food\t")
+    assert name_of(w.page.notes[0]) == "Food"
+    does(mut w, .GoTo(1))
+    assert w.box == "Shopping\n- blåbær"
+}
+
+test "the voice reads one sentence at a time" {
+    let w = world()
+    write_all(mut w, "One. Two!\n\nThree")
+    hear(mut w, "at", "0 0 0 text")
+    does(mut w, .Speak)
+    assert w.page.say_at == 4
+    hear(mut w, "said", "")
+    assert w.page.say_at == 9
+    hear(mut w, "said", "")
+    assert w.page.say_at == 16
+    hear(mut w, "said", "")
+    assert !w.page.speaking
+}

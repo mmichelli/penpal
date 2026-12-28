@@ -1,0 +1,88 @@
+/// The word finder: type a word, and only its groups stay.
+namespace mix
+
+pub struct Group {
+    names: Vec<str>
+    /// The words with their drawings, as HTML. Only the program that builds the page has them:
+    /// in the browser they are on the page already, and stay as they are.
+    html: str = ""
+}
+
+pub struct Finder { groups: Vec<Group>, typed: str = "" }
+
+@derive(Copy, Eq) pub enum FinderMsg { Typed }
+
+/// One group on each line, with a tab between the words.
+pub fn Finder.open(text: str) -> Finder {
+    let groups = Vec.new<Group>()
+    for line in text.split("\n") {
+        if !line.is_empty() { groups.push(Group { names: line.split("\t") }) }
+    }
+    Finder { groups: move groups }
+}
+
+/// Small letters, without spaces and apostrophes: "Theyre" finds "they’re".
+pub fn plain(text: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(text.len())
+    let i: u64 = 0
+    while i < text.len() {
+        let c = std.text.decode_char(text, i)
+        i += c.len
+        if c.c <= 32 || c.c == 39 || c.c == 0x2019 || c.c == 0xA0 { continue }
+        // A to Z and À to Þ, so also Æ, Ø and Å.
+        let capital = (c.c >= 65 && c.c <= 90) || (c.c >= 0xC0 && c.c <= 0xDE && c.c != 0xD7)
+        let _ = out.push_scalar(if capital { c.c + 32 } else { c.c })
+    }
+    out.to_str() catch { std.Malformed { .. } => "" }
+}
+
+pub fn has(group: Group, typed: str) -> bool {
+    for name in group.names {
+        if plain(name).starts_with(typed) { return true }
+    }
+    false
+}
+
+pub fn finder_on(mut s: Finder, move msg: FinderMsg, ev: web.Event, mut _cmds: web.Cmds<FinderMsg>) -> bool {
+    match msg { .Typed => s.typed = ev.value.clone() }
+    true
+}
+
+pub fn finder_draw(s: Finder, mut v: web.View<FinderMsg>) {
+    let typed = plain(s.typed)
+    let any = false
+    v.h1 { v => v.text("Words that are easy to mix up") }
+    v.label { v =>
+        v.attr("for", "find")
+        v.text("Find a word")
+    }
+    v.input { v =>
+        v.id("find")
+        v.type_attr("search")
+        v.attr("autocomplete", "off")
+        v.attr("autocapitalize", "off")
+        v.attr("spellcheck", "false")
+        v.hook("find")
+        v.value_prop(s.typed)
+        v.on_input(.Typed)
+    }
+    v.div { v =>
+        v.id("groups")
+        for i in 0..s.groups.len() {
+            let here = has(s.groups[i], typed)
+            if here { any = true }
+            v.section { v =>
+                v.class(if s.groups[i].names.len() > 2 { "group three" } else { "group" })
+                v.hidden(!here)
+                v.ignore_children()
+                v.raw_html(web.SafeHtml.raw_trusted(s.groups[i].html.clone()))
+            }
+        }
+    }
+    v.p { v =>
+        v.id("none")
+        v.role("status")
+        v.hidden(any)
+        v.text("That word isn’t here yet.")
+    }
+}

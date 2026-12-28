@@ -90,12 +90,15 @@ button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke
   .word { padding: 10px; }
   .drawing, .drawing svg { height: 56px; width: 56px; }
 }
+.also { margin: -8px 0 28px; }
+.also a { color: inherit; text-underline-offset: 4px; }
 body:not(.can-read-aloud) .word button { display: none; }
 </style>
 </head>
 <body>
 <main>
 <h1>Words that are easy to mix up</h1>
+<p class="also"><a href="write/">Write with help for the words</a></p>
 <label for="find">Find a word</label>
 <input id="find" type="search" autocomplete="off" autocapitalize="off" spellcheck="false">
 <div id="groups">

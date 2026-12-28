@@ -1,0 +1,544 @@
+/// How the page for writing looks: the paper, what is lit on it, the help beside a word, and a few quiet tools.
+namespace mix
+
+fn picture(s: Editor, word: str) -> u64 {
+    let w = small(word)
+    for i in 0..s.pictures.len() { if small(s.pictures[i].word) == w { return i } }
+    NONE
+}
+
+/// Whether the word and one of its offers are in the same group, and so can be told apart by their drawings.
+fn pictured(s: Editor, m: Mark) -> bool {
+    let was = picture(s, m.was)
+    if was == NONE { return false }
+    for offer in m.offers {
+        let p = picture(s, offer)
+        if p != NONE && s.pictures[p].group == s.pictures[was].group { return true }
+    }
+    false
+}
+
+fn marks_of(line: Line) -> str {
+    let out = ""
+    for k in line.shown {
+        let m = line.found[k]
+        out.push("${m.start} ${m.end} ${if m.sure { "sure" } else { "ask" }}\n")
+    }
+    for h in line.hits { out.push("${h.start} ${h.end} hit\n") }
+    move out
+}
+
+fn thousands(n: u64) -> str {
+    if n < 1000 { return "$n" }
+    let rest = n % 1000
+    "${n / 1000},${if rest < 10 { "00" } else if rest < 100 { "0" } else { "" }}$rest"
+}
+
+fn words(n: u64) -> str { if n == 1 { "1 word" } else { "${thousands(n)} words" } }
+
+fn left_words(s: Editor) -> str {
+    if s.text.trim().is_empty() { return "" }
+    if s.some { return "Some to look at" }
+    if s.left == 0 { "Nothing to look at" } else { "${s.left} to look at" }
+}
+
+fn button(mut v: web.View<EditorMsg>, name: str, msg: EditorMsg) {
+    v.button { v =>
+        v.type_attr("button")
+        v.on_click(msg)
+        v.text(name)
+    }
+}
+
+/// A button that is on or off.
+fn switch(mut v: web.View<EditorMsg>, name: str, on: bool, msg: EditorMsg) {
+    v.button { v =>
+        v.type_attr("button")
+        v.aria("pressed", if on { "true" } else { "false" })
+        v.on_click(msg)
+        v.text(name)
+    }
+}
+
+fn icon(mut v: web.View<EditorMsg>, id: str, name: str, path: str, msg: EditorMsg) {
+    v.button { v =>
+        v.type_attr("button")
+        if !id.is_empty() { v.id(id) }
+        v.class("icon")
+        v.aria_label(name)
+        v.title_attr(name)
+        v.on_click(msg)
+        v.svg_el("svg", { v =>
+            v.attr("viewBox", "0 0 24 24")
+            v.aria_hidden()
+            v.svg_el("path", { v => v.attr("d", path) })
+        })
+    }
+}
+
+fn opener(mut v: web.View<EditorMsg>, s: Editor, name: str, path: str, panel: Panel) {
+    v.button { v =>
+        v.type_attr("button")
+        v.class("icon")
+        v.aria_label(name)
+        v.title_attr(name)
+        v.aria("expanded", if s.panel == panel { "true" } else { "false" })
+        v.on_click(.Open(panel))
+        v.svg_el("svg", { v =>
+            v.attr("viewBox", "0 0 24 24")
+            v.aria_hidden()
+            v.svg_el("path", { v => v.attr("d", path) })
+        })
+    }
+}
+
+const TEXTS: str = "M5 4h9l5 5v11H5zM14 4v5h5M8.5 13h7M8.5 16.5h5"
+const FIND: str = "M10.5 4.5a6 6 0 1 0 0 12a6 6 0 1 0 0-12M15 15l5 5"
+const SPEAK: str = "M4 9.5v5h4l5 4v-13l-5 4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"
+const HUSH: str = "M7 7h10v10H7z"
+const LOOKS: str = "M3 18L8 6l5 12M4.7 14h6.6M15 18v-6M15 14.8a3 3 0 1 0 6 0a3 3 0 1 0-6 0M21 12v6"
+const MORE: str = "M5 12h.01M12 12h.01M19 12h.01"
+const UP: str = "M6 15l6-6l6 6"
+const DOWN: str = "M6 9l6 6l6-6"
+const CROSS: str = "M6 6l12 12M18 6L6 18"
+
+fn choices_of(mut v: web.View<EditorMsg>, name: str, names: Vec<str>, now: u64, msg: (u64) -> EditorMsg) {
+    v.div { v =>
+        v.class("row")
+        v.role("group")
+        v.aria_label(name)
+        v.span { v => v.text(name) }
+        for i in 0..names.len() { switch(mut v, names[i], now == i, msg(i)) }
+    }
+}
+
+fn look_panel(mut v: web.View<EditorMsg>, s: Editor) {
+    v.div { v =>
+        v.class("row")
+        v.role("group")
+        v.aria_label("Text size")
+        v.span { v => v.text("Size") }
+        v.button { v =>
+            v.type_attr("button")
+            v.aria_label("Smaller text")
+            v.aria("disabled", if s.look.size == 0 { "true" } else { "false" })
+            v.on_click(.Size(if s.look.size == 0 { 0 } else { s.look.size - 1 }))
+            v.text("A−")
+        }
+        v.button { v =>
+            v.type_attr("button")
+            v.aria_label("Bigger text")
+            v.aria("disabled", if s.look.size == 5 { "true" } else { "false" })
+            v.on_click(.Size(std.num.min(s.look.size + 1, 5)))
+            v.text("A+")
+        }
+    }
+    choices_of(mut v, "Space", ["Close", "Roomy", "Open"], s.look.space, { n => EditorMsg.Space(n) })
+    choices_of(mut v, "Lines", ["Short", "Middle", "Long"], s.look.wide, { n => EditorMsg.Wide(n) })
+    choices_of(mut v, "Colours", ["Auto", "Light", "Dark"], s.look.light, { n => EditorMsg.Light(n) })
+    v.div { v =>
+        v.class("row")
+        v.span { v => v.text("Focus") }
+        switch(mut v, "Only this paragraph", s.look.focus == 1, .Focus)
+    }
+}
+
+fn texts_panel(mut v: web.View<EditorMsg>, s: Editor) {
+    v.div { v =>
+        v.class("row")
+        v.button { v =>
+            v.type_attr("button")
+            v.class("strong")
+            v.on_click(.NewText)
+            v.text("New text")
+        }
+        if s.notes.len() > 1 {
+            v.input { v =>
+                v.id("search")
+                v.type_attr("search")
+                v.aria_label("Search in your texts")
+                v.attr("placeholder", "Search in your texts")
+                v.attr("autocomplete", "off")
+                v.on_input(.Search)
+            }
+        }
+    }
+    let any = false
+    v.ul { v =>
+        v.class("texts")
+        for i in 0..s.notes.len() {
+            let n = s.notes[i]
+            let line = ""
+            if !s.search.trim().is_empty() {
+                let hits = if i < s.bodies.len() { places(s.bodies[i], s.search, false, false) } else { Vec.new<Hit>() }
+                if hits.is_empty() && places(name_of(n), s.search, false, false).is_empty() { continue }
+                if !hits.is_empty() { line = near(s.bodies[i], hits[0]) }
+            }
+            any = true
+            v.li { v =>
+                v.key("text-${n.id}")
+                if s.renaming == n.id {
+                    v.input { v =>
+                        v.id("rename")
+                        v.aria_label("Name of the text")
+                        v.attr("maxlength", "60")
+                        v.on_change(.Renamed)
+                    }
+                } else {
+                    v.button { v =>
+                        v.type_attr("button")
+                        v.class("open")
+                        if n.id == s.note { v.aria("current", "true") }
+                        v.on_click(.GoTo(n.id))
+                        v.span { v => v.text(name_of(n)) }
+                        if !line.is_empty() { v.el("small", { v => v.text(line) }) }
+                    }
+                    v.button { v =>
+                        v.type_attr("button")
+                        v.aria_label("Rename ${name_of(n)}")
+                        v.on_click(.Rename(n.id))
+                        v.text("Rename")
+                    }
+                    v.button { v =>
+                        v.type_attr("button")
+                        v.aria_label("Delete ${name_of(n)}")
+                        v.on_click(.Drop(n.id))
+                        v.text("Delete")
+                    }
+                }
+            }
+        }
+    }
+    if !any { v.p { v => v.text("None") } }
+    v.p { v =>
+        v.class("quiet")
+        v.text("Your texts are only on this device, in this browser. If you clear the browser’s data, they are gone.")
+    }
+}
+
+/// A few words on each side of what was searched for.
+fn near(text: str, h: Hit) -> str {
+    let line = cut(text, if h.start > 24 { h.start - 24 } else { 0 }, h.end + 40).replace("\n", " ")
+    if h.start > 24 { "…$line…" } else { "$line…" }
+}
+
+fn more_panel(mut v: web.View<EditorMsg>, s: Editor) {
+    v.p { v =>
+        v.class("count")
+        if s.until > s.caret {
+            v.text("${words(count_words(cut(s.text, s.caret, s.until)))} chosen, ${words(count_words(s.text))} in all")
+        } else {
+            v.text(words(count_words(s.text)))
+        }
+    }
+    v.div { v =>
+        v.class("list")
+        button(mut v, "Copy the text", .Copy)
+        button(mut v, "Save as a file", .Save)
+        button(mut v, "Open a file", .Load)
+        button(mut v, "Print or save as PDF", .Print)
+        button(mut v, "Full screen", .Full)
+        button(mut v, "Keys", .Open(.Keys))
+        v.a("../index.html") { v =>
+            v.text("All the words with drawings")
+        }
+    }
+    if !s.own.is_empty() {
+        v.h3 { v => v.text("Your own words") }
+        v.div { v =>
+            v.class("own")
+            for i in 0..s.own.len() {
+                v.button { v =>
+                    v.type_attr("button")
+                    v.aria_label("Forget ${s.own[i]}")
+                    v.on_click(.Forget(i))
+                    v.text("${s.own[i]} ×")
+                }
+            }
+        }
+    }
+}
+
+fn keys_panel(mut v: web.View<EditorMsg>) {
+    v.table { v =>
+        for one in [
+            "F8|The next word to look at", "Shift F8|The one before", "Ctrl .|Open it, or take what is suggested"
+            "Ctrl Shift .|Leave it as it is", "Arrows, Enter|Choose in the help", "Esc|Back to the text"
+            "Ctrl F|Find", "Ctrl H|Find and replace", "F3, Shift F3|Next and previous", "Ctrl Z, Ctrl Shift Z|Undo and redo"
+        ] {
+            let part = one.split("|")
+            v.tr { v =>
+                v.th { v => v.text(part[0]) }
+                v.td { v => v.text(part[1]) }
+            }
+        }
+    }
+    v.p { v =>
+        v.class("quiet")
+        v.text("On a Mac, press ⌘ in place of Ctrl.")
+    }
+}
+
+fn find_bar(mut v: web.View<EditorMsg>, s: Editor) {
+    v.div { v =>
+        v.class("find")
+        v.role("search")
+        v.on_keydown(.Key)
+        v.div { v =>
+            v.class("row")
+            v.input { v =>
+                v.id("find")
+                v.aria_label("Find")
+                v.attr("placeholder", "Find")
+                v.attr("autocomplete", "off")
+                v.attr("autocapitalize", "off")
+                v.attr("spellcheck", "false")
+                v.on_input(.Seek)
+                v.on_keydown(.FindKey)
+            }
+            v.span { v =>
+                v.class("many")
+                v.role("status")
+                v.text(if s.find.what.trim().is_empty() { "" } else if s.find.many == 0 { "None" } else { "${s.find.at} of ${s.find.many}" })
+            }
+            icon(mut v, "", "The one before", UP, .SeekBack)
+            icon(mut v, "", "The next one", DOWN, .SeekNext)
+            icon(mut v, "", "Close", CROSS, .Close)
+        }
+        v.div { v =>
+            v.class("row")
+            if s.find.replacing {
+                v.input { v =>
+                    v.id("with")
+                    v.aria_label("Replace with")
+                    v.attr("placeholder", "Replace with")
+                    v.attr("autocomplete", "off")
+                    v.attr("autocapitalize", "off")
+                    v.attr("spellcheck", "false")
+                    v.on_input(.With)
+                    v.on_keydown(.WithKey)
+                }
+                button(mut v, "Replace", .Replace)
+                button(mut v, "Replace all", .ReplaceAll)
+            } else {
+                button(mut v, "Replace…", .Replacing)
+            }
+            switch(mut v, "Whole word", s.find.whole, .Whole)
+            switch(mut v, "Same capitals", s.find.caps, .Caps)
+        }
+    }
+}
+
+/// One thing that could stand there. With a drawing and what it means, where there is one.
+fn choice(mut v: web.View<EditorMsg>, s: Editor, n: u64, name: str, tag: str, cards: bool, first: bool, msg: EditorMsg) {
+    v.button { v =>
+        v.type_attr("button")
+        v.id("choice-$n")
+        v.class(if first { "choice first" } else { "choice" })
+        v.on_click(msg)
+        let p = if cards { picture(s, name) } else { NONE }
+        if p != NONE && !s.pictures[p].svg.is_empty() {
+            v.div { v =>
+                v.class("drawing")
+                v.raw_html(web.SafeHtml.raw_trusted(s.pictures[p].svg.clone()))
+            }
+        }
+        v.el("strong", { v => v.text(if name.is_empty() { "Take it out" } else { name.replace("'", "’") }) })
+        if p != NONE {
+            v.span { v =>
+                v.class("meaning")
+                v.text(s.pictures[p].meaning)
+            }
+        }
+        if !tag.is_empty() { v.el("small", { v => v.text(tag) }) }
+    }
+}
+
+fn help_box(mut v: web.View<EditorMsg>, s: Editor, line: Line, m: Mark) {
+    let cards = pictured(s, m)
+    v.div { v =>
+        v.id("help")
+        v.key("help-${line.id}-${m.start}")
+        v.class(if cards { "help cards" } else { "help" })
+        v.role("dialog")
+        v.aria("labelledby", "why")
+        v.attr("data-line", "${line.id}")
+        v.attr("data-start", "${m.start}")
+        v.attr("data-end", "${m.end}")
+        if s.by_key { v.attr("data-key", "") }
+        v.hook("help")
+        v.on_keydown(.Key)
+        v.h2 { v =>
+            v.id("why")
+            v.text(if cards { "Which one?" } else { m.why })
+        }
+        // Some reasons are whole sentences of grammar. The drawings and meanings say it better.
+        if cards && m.why != "Easy to mix up" && !m.why.ends_with(".") { v.p { v => v.text(m.why) } }
+        let n = m.offers.len()
+        v.div { v =>
+            v.class("choices")
+            for i in 0..n { choice(mut v, s, i, m.offers[i], "", cards, i == 0 && m.sure, .Take(i)) }
+            if cards { choice(mut v, s, n, m.was, "You wrote this", cards, false, .Leave) }
+        }
+        v.div { v =>
+            v.class("row")
+            if !cards {
+                v.button { v =>
+                    v.type_attr("button")
+                    v.id("choice-$n")
+                    v.on_click(.Leave)
+                    v.text("Leave it")
+                }
+            }
+            if m.kind == "spelling" {
+                v.button { v =>
+                    v.type_attr("button")
+                    v.id("choice-${n + 1}")
+                    v.on_click(.Own)
+                    v.text("It is a word")
+                }
+            }
+        }
+    }
+}
+
+fn state_words(s: Editor) -> str {
+    if s.no_room { return "This device has no room left. Your text is only on this page: copy it or save it as a file." }
+    match s.help {
+        .Part => "Part of the checker did not come. Spelling and the rules are still looked at."
+        .Saving => "This device saves data, so the full checker (30 MB, once) has not been fetched."
+        .Failed => "The full checker did not come. Only words that are easy to mix up are found."
+        .AsFile => "Opened as a file, this page finds only words that are easy to mix up."
+        _ => ""
+    }
+}
+
+pub fn editor_draw(s: Editor, mut v: web.View<EditorMsg>) {
+    let look = s.look
+    v.div { v =>
+        v.id("desk")
+        v.class("size-${look.size} space-${look.space} wide-${look.wide} light-${look.light}${if s.busy { " busy" } else { "" }}${if look.focus == 1 { " focus" } else { "" }}${if s.find.open { " finding" } else { "" }}")
+        v.h1 { v =>
+            v.class("off")
+            v.text("Write")
+        }
+        v.el("header", { v =>
+            v.id("tools")
+            v.on_keydown(.Key)
+            v.div { v =>
+                v.class("bar")
+                opener(mut v, s, "Your texts", TEXTS, .Texts)
+                v.span { v => v.class("grow") }
+                if s.left > 0 || s.some {
+                    v.button { v =>
+                        v.type_attr("button")
+                        v.id("next")
+                        v.title_attr("F8")
+                        v.on_click(.Next)
+                        v.text(left_words(s))
+                    }
+                }
+                if s.sure > 0 {
+                    v.button { v =>
+                        v.type_attr("button")
+                        v.id("fix")
+                        v.on_click(.FixAll)
+                        v.text(if s.some { "Fix all" } else if s.sure == 1 { "Fix 1" } else { "Fix all ${s.sure}" })
+                    }
+                }
+                v.span { v => v.class("grow") }
+                icon(mut v, "", "Find", FIND, .Find)
+                if s.voice { icon(mut v, "speak", if s.speaking { "Stop reading" } else { "Read aloud" }, if s.speaking { HUSH } else { SPEAK }, .Speak) }
+                opener(mut v, s, "How it looks", LOOKS, .Look)
+                opener(mut v, s, "More", MORE, .More)
+            }
+            if s.panel != .None {
+                v.div { v =>
+                    v.id("panel")
+                    v.class(if s.panel == .Texts { "panel left" } else { "panel" })
+                    match s.panel {
+                        .Texts => texts_panel(mut v, s)
+                        .Look => look_panel(mut v, s)
+                        .More => more_panel(mut v, s)
+                        .Keys => keys_panel(mut v)
+                        .None => ()
+                    }
+                }
+            }
+            if s.find.open { find_bar(mut v, s) }
+        })
+        v.div { v =>
+            v.id("sheet")
+            v.key("sheet")
+            v.div { v =>
+                v.id("under")
+                v.aria_hidden()
+                for line in s.lines {
+                    v.memo(line.id, line.rev + 1, { v =>
+                        v.div { v =>
+                            v.class("line")
+                            v.id("line-${line.id}")
+                            v.hook("line")
+                            v.attr("data-marks", marks_of(line))
+                            v.text(line.text)
+                        }
+                    })
+                }
+            }
+            v.el("textarea", { v =>
+                v.id("text")
+                v.aria_label("Your text")
+                v.aria("describedby", "count")
+                v.attr("placeholder", "Write here…")
+                v.attr("spellcheck", "false")
+                v.attr("autocomplete", "off")
+                v.attr("rows", "1")
+                v.hook("text")
+                v.on_keydown(.Key)
+            })
+            match open_mark(s) {
+                .Some(m) => {
+                    let (i, k, _start) = m
+                    help_box(mut v, s, s.lines[i], s.lines[i].found[k])
+                }
+                .None => ()
+            }
+        }
+        if !s.says.is_empty() {
+            v.div { v =>
+                v.id("toast")
+                v.key("toast")
+                v.span { v => v.text(s.says) }
+                if !(s.back is .None) { button(mut v, "Undo", .Undo) }
+            }
+        }
+        let words = state_words(s)
+        if !words.is_empty() {
+            v.div { v =>
+                v.id("state")
+                v.key("state")
+                v.class(if s.no_room { "loud" } else { "" })
+                v.role(if s.no_room { "alert" } else { "note" })
+                v.span { v => v.text(words) }
+                if s.no_room {
+                    button(mut v, "Copy", .Copy)
+                    button(mut v, "Save as a file", .Save)
+                } else if s.help == .Saving { button(mut v, "Fetch it", .Again) } else if s.help != .AsFile { button(mut v, "Try again", .Again) }
+            }
+        }
+        // Said to somebody who listens to the page, and only when nobody is typing.
+        v.div { v =>
+            v.id("count")
+            v.key("count")
+            v.class("off")
+            v.role("status")
+            v.text(if s.busy { "" } else { "${s.says}${if s.says.is_empty() { "" } else { ". " }}${left_words(s)}" })
+        }
+        v.div { v =>
+            v.id("engine")
+            v.key("engine")
+            v.hidden(true)
+            v.hook("engine")
+        }
+    }
+}

@@ -1,0 +1,12 @@
+/// The finder as a small program for the browser. All the work is in mix.
+Package {
+    name: "finder"
+    src: "."
+    caps: []
+    test_caps: []
+    deps: [
+        Dep { name: "web", source: .Git { url: "https://github.com/anomalyco/blood-web", rev: "0cad9e775519704e4b986a0b8c9a15ffa6078bd4", path: "pkg/web" }, caps: [] }
+        Dep { name: "mix", caps: [] }
+    ]
+    ffi: Ffi { symbols: ["bw_*"] }
+}

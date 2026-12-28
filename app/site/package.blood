@@ -1,0 +1,12 @@
+/// Builds the pages. It only reads and writes files.
+Package {
+    name: "site"
+    src: "."
+    entry: "site.main"
+    caps: [.Fs, .Stdio]
+    test_caps: [.Fs]
+    deps: [
+        Dep { name: "web", source: .Git { url: "https://github.com/anomalyco/blood-web", rev: "0cad9e775519704e4b986a0b8c9a15ffa6078bd4", path: "pkg/web" }, caps: [] }
+        Dep { name: "mix", caps: [] }
+    ]
+}
