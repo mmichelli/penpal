@@ -30,6 +30,7 @@ for package in packages:
                 texts[file.read_text(errors="replace").strip()].append(name)
 
 print("\n\nThe model for typing\n")
+print((HERE / "MODEL.md").read_text())
 print((HERE / "erle/crates/tidy/NOTICE.md").read_text())
 print("\nErle\n\n" + (HERE / "erle/LICENSE").read_text())
 for text, names in texts.items():

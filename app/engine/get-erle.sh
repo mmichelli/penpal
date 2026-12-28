@@ -1,5 +1,6 @@
 #!/bin/sh
-# Gets Erle's checker at one fixed version and makes it fit for a browser (browser.patch).
+# Gets Erle's checker at one fixed version, and adds what is not in Erle yet (browser.patch): its newer model for
+# typing, read from memory and without threads, as a browser needs it.
 # ERLE=/a/clone uses a clone that is already here.
 set -e
 cd "$(dirname "$0")"

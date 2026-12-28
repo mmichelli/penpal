@@ -1,6 +1,6 @@
 // The full checker, away from the page so that typing never waits for it. Everything is fetched from the folder this is
 // in, once, and kept in the browser. The text comes from the page and goes nowhere else.
-const FILES = ["checker-engine-d48229ccec.gz","checker-layers-1330aa6865.gz","checker-table-1eea28c5a2.gz","checker-words-760cbd6266.gz"];
+const FILES = ["checker-engine-31229c408d.gz","checker-layers-835c977b2a.gz","checker-table-488130e9c2.gz","checker-words-85d0ae9592.gz"];
 let engine;
 
 async function file(name) {

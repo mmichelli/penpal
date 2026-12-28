@@ -121,8 +121,14 @@ fn as_found(fix: Fix) -> Found {
         Slip::Space => (Kind::Marks, "Two words"),
         Slip::Mark => (Kind::Marks, "Apostrophe"),
         Slip::Comma => (Kind::Marks, "Comma"),
+        Slip::NoComma => (Kind::Marks, "No comma"),
+        Slip::Ask => (Kind::Marks, "Question mark"),
+        Slip::Stop => (Kind::Marks, "The sentence ends"),
+        Slip::One => (Kind::Marks, "One word"),
+        Slip::Missing => (Kind::Grammar, "A word is missing"),
+        Slip::Extra => (Kind::Grammar, "A word too many"),
     };
-    Found { start: fix.start, end: fix.end, kind, why: why.into(), offers: vec![fix.to], sure: true }
+    Found { start: fix.start, end: fix.end, kind, why: why.into(), offers: vec![fix.to], sure: fix.slip.sure() }
 }
 
 thread_local! {

@@ -57,7 +57,7 @@ The meanings and examples were made for this list.
 
 The page collects nothing: no cookies, no counting of visitors, and nothing is fetched from other companies. What you type in the search box stays in your browser, and words are read aloud only by a voice on your own device. The website is on GitHub Pages, and [GitHub logs visitors’ IP addresses](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection). To avoid that, save `index.html` and open it from your own computer or server: it is the whole page in one file.
 
-The editor works the same way. Your texts are kept only in your own browser, on your own device, and the checker runs there too. It is fetched once, from the same site (29 MB). Clearing the browser's data deletes your texts, so save the ones you want to keep as files. On a shared computer, *Delete everything on this device* is under *Your texts*.
+The editor works the same way. Your texts are kept only in your own browser, on your own device, and the checker runs there too. It is fetched once, from the same site (50 MB). Clearing the browser's data deletes your texts, so save the ones you want to keep as files. On a shared computer, *Delete everything on this device* is under *Your texts*.
 
 ## Licence
 

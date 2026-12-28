@@ -1,34 +1,1015 @@
---- a/crates/tidy/src/typing.rs
-+++ b/crates/tidy/src/typing.rs
-@@ -177,11 +177,16 @@
+diff --git i/crates/tidy/examples/slips.rs w/crates/tidy/examples/slips.rs
+new file mode 100644
+index 0000000..469e26e
+--- /dev/null
++++ w/crates/tidy/examples/slips.rs
+@@ -0,0 +1,16 @@
++//! Lines in, and what is wrong in each:  slips <folder> < lines
++//! The number of the line, the kind of slip, what stands there and what it becomes.
++use erle_tidy::typing::Typing;
++use std::io::BufRead;
++
++fn main() -> Result<(), String> {
++    let typing = Typing::open(std::path::Path::new(&std::env::args().nth(1).ok_or("which folder?")?))?;
++    for (n, line) in std::io::stdin().lock().lines().enumerate() {
++        let line = line.map_err(|e| e.to_string())?;
++        let chars: Vec<char> = line.chars().collect();
++        for fix in typing.fixes(&line)? {
++            println!("{n}\t{:?}\t{}\t{}\t{}\t{}", fix.slip, fix.start, fix.end, chars[fix.start..fix.end].iter().collect::<String>(), fix.to);
++        }
++    }
++    Ok(())
++}
+diff --git i/crates/tidy/src/lib.rs w/crates/tidy/src/lib.rs
+index fe460c7..cd8b6ba 100644
+--- i/crates/tidy/src/lib.rs
++++ w/crates/tidy/src/lib.rs
+@@ -11,6 +11,7 @@ mod commas;
+ mod english;
+ mod hold;
+ mod marks;
++mod mending;
+ mod model;
+ mod path;
+ mod pieces;
+diff --git i/crates/tidy/src/mending.rs w/crates/tidy/src/mending.rs
+new file mode 100644
+index 0000000..3551276
+--- /dev/null
++++ w/crates/tidy/src/mending.rs
+@@ -0,0 +1,720 @@
++//! The second model for typing, which says more than which word was meant.
++//!
++//! Of every word it says whether it stands, is one too many, is one word with the next, was meant
++//! to be another, or is two; and which sign or small word is missing after it. What it says is
++//! believed only where it is sure, and a word only where it is spelt or sounds nearly like the
++//! one that stands there, or is another form of it.
++//!
++//! What it wants done to a line is done, and the line is read again, a few times over. Every word
++//! remembers which of the written ones it came from, so what is told is what to change in the text.
++
++use crate::pieces::Pieces;
++use crate::typing::{self as shared, Fix, Fours, Slip, AT_ONCE, PASSES, SPOKEN, WORDS};
++use serde::Deserialize;
++use std::collections::{HashMap, HashSet};
++use std::sync::Arc;
++use tract_linalg::multithread::{multithread_tract_scope, Executor};
++use tract_onnx::prelude::*;
++
++/// How sure it has to be.
++///
++/// Of another word where a word stands that exists, where none does, of a small word for a small
++/// one, of another form of the same word, and of a word that only sounds like what is written.
++const KNOWN: f32 = 0.85;
++const NEW: f32 = 0.5;
++const SMALL: f32 = 0.96;
++const FORM: f32 = 0.8;
++const HEARD: f32 = 0.8;
++/// Whatever stands there, its word is at least this likely.
++const LEAST: f32 = 0.2;
++/// Two words written as one, how likely the two are at least, and one word written as two.
++const TWO: f32 = 0.6;
++const BOTH: f32 = 0.35;
++const ONE: f32 = 0.8;
++const ONE_WORD: f32 = 0.3;
++/// A word too many: when it is the one before it again, and when not.
++const TWICE: f32 = 0.6;
++const EXTRA: f32 = 0.9;
++/// What is missing after a word, or is a comma too many, or a comma where a sentence ends.
++const COMMA: f32 = 0.8;
++const STOP: f32 = 0.9;
++const ASK: f32 = 0.7;
++const ADD: f32 = 0.85;
++const NO_COMMA: f32 = 0.97;
++const SPLICE: f32 = 0.7;
++
++/// What it says of a word: it stands, is too much, is one with the next, is another, is two.
++const WHAT: usize = 5;
++/// The answers of the first and the second word that are looked at, the likeliest first.
++const FIRST: usize = 8;
++const SECOND: usize = 3;
++/// What it calls a comma that should not be there.
++const NOT_A_COMMA: &str = "no,";
++/// Small words that are missed at the end of a line too: "I'll tell".
++const AT_THE_END: &[&str] = &["it", "you", "me"];
++
++pub struct Mending {
++    pieces: Pieces,
++    layers: Arc<TypedRunnableModel>,
++    hands: Executor,
++    table: Fours,
++    /// The row of the table that each answer has: "it is right" first, and then the words.
++    rows: Vec<usize>,
++    lean: Vec<f32>,
++    rules: Rules,
++}
++
++/// When what it says is believed.
++struct Rules {
++    /// The words it can answer with. The first is none: "it is right".
++    words: Vec<String>,
++    place: HashMap<String, usize>,
++    alike: HashMap<String, HashSet<String>>,
++    /// Forms of a word that no rule makes: "went" for "go".
++    kin: HashMap<String, HashSet<String>>,
++    /// What can be missing after a word: nothing, a sign, "no,", and the small words.
++    signs: Vec<String>,
++}
++
++#[derive(Deserialize)]
++struct File {
++    wide: usize,
++    rows: usize,
++    keep: usize,
++    words: Vec<(String, usize, f32)>,
++    keep_lean: f32,
++    alike: HashMap<String, HashSet<String>>,
++    kin: HashMap<String, HashSet<String>>,
++    signs: Vec<String>,
++    pieces: serde_json::Value,
++}
++
++/// A word as it is now, and the written ones it came from.
++#[derive(Debug, Clone, PartialEq)]
++struct Now {
++    word: String,
++    from: usize,
++    to: usize,
++}
++
++/// What the model says of one word.
++struct Says {
++    what: Vec<f32>,
++    sign: Vec<f32>,
++    /// The likeliest words with how likely each is, where they are needed.
++    first: Vec<(f32, usize)>,
++    second: Vec<(f32, usize)>,
++}
++
++/// A written word and where it stands, in characters.
++struct Written<'a> {
++    start: usize,
++    end: usize,
++    word: &'a str,
++}
++
++impl Mending {
++    pub fn of(layers: &[u8], table: Vec<u8>, words: &[u8]) -> Result<Mending, String> {
++        let file: File = serde_json::from_slice(words).map_err(|e| format!("{WORDS}: {e}"))?;
++        let table = Fours::read(table, file.rows, file.wide)?;
++        if file.keep >= file.rows || file.words.iter().any(|w| w.1 >= file.rows) || file.signs.is_empty() {
++            return Err(format!("{WORDS}: a word outside the table"));
++        }
++        Ok(Mending {
++            pieces: Pieces::read(&file.pieces.to_string()).map_err(|e| format!("{WORDS}: {e}"))?,
++            layers: shared::layers(layers, file.wide, 3)?,
++            hands: Executor::multithread_with_name(shared::threads(), "typing"),
++            table,
++            rows: std::iter::once(file.keep).chain(file.words.iter().map(|w| w.1)).collect(),
++            lean: std::iter::once(file.keep_lean).chain(file.words.iter().map(|w| w.2)).collect(),
++            rules: Rules {
++                place: file.words.iter().enumerate().map(|(n, w)| (w.0.to_lowercase(), n + 1)).collect(),
++                words: std::iter::once(String::new()).chain(file.words.into_iter().map(|w| w.0)).collect(),
++                alike: file.alike,
++                kin: file.kin,
++                signs: file.signs,
++            },
++        })
++    }
++
++    /// What to put right in `text`, in the order it stands. Lines are read apart.
++    pub fn fixes(&self, text: &str) -> Result<Vec<Fix>, String> {
++        let mut out = Vec::new();
++        let mut at = 0;
++        for line in text.split('\n') {
++            let written = written(line, at);
++            let mut now: Vec<Now> = Vec::new();
++            for (n, w) in written.iter().enumerate() {
++                let word = w.word.replace('’', "'");
++                let word = shared::apart_at_a_stop(&word, |w| self.rules.place.contains_key(w)).unwrap_or(word);
++                now.extend(word.split(' ').map(|word| Now { word: word.into(), from: n, to: n + 1 }));
++            }
++            for _ in 0..PASSES {
++                let next = self.pass(&now)?;
++                if next == now {
++                    break;
++                }
++                now = next;
++            }
++            out.extend(self.rules.told(&written, &now));
++            at += line.chars().count() + 1;
++        }
++        Ok(out)
++    }
++
++    /// The line as the model wants it, read once.
++    fn pass(&self, now: &[Now]) -> Result<Vec<Now>, String> {
++        let mut out = Vec::with_capacity(now.len());
++        let mut from = 0;
++        while from < now.len() {
++            let to = self.reach(now, from);
++            let part: Vec<&str> = now[from..to].iter().map(|n| &n.word[..]).collect();
++            let says = self.ask(&part)?;
++            out.extend(self.rules.judge(&now[from..to], &says, from == 0, now.get(to).map(|n| &n.word[..])));
++            from = to;
++        }
++        Ok(out)
++    }
++
++    /// How far can be read at once: to the end of a sentence, if there is one in the second half.
++    fn reach(&self, now: &[Now], from: usize) -> usize {
++        let (mut long, mut to) = (2, from);
++        while to < now.len() {
++            long += shared::cut(&self.pieces, &now[to].word, to > from).0.len();
++            if long > AT_ONCE && to > from {
++                let ends = |n: &usize| now[*n].word.ends_with(['.', '?', '!']);
++                return (from + (to - from) / 2..to).rev().find(ends).map_or(to, |n| n + 1);
++            }
++            to += 1;
++        }
++        to
++    }
++
++    /// What is said of the beginning of the line, and then of each word.
++    fn ask(&self, words: &[&str]) -> Result<Vec<Says>, String> {
++        let (mut ids, mut first, mut last) = (vec![self.pieces.special("[CLS]")?], vec![0i64], vec![0i64]);
++        for (n, word) in words.iter().enumerate() {
++            let (mut cut, at) = shared::cut(&self.pieces, word, n > 0);
++            // One word can be longer than all that is read at once.
++            cut.truncate(AT_ONCE - 2);
++            if cut.is_empty() {
++                cut.push(self.pieces.special("[UNK]")?);
++            }
++            first.push((ids.len() + at.min(cut.len() - 1)) as i64);
++            ids.extend(cut);
++            last.push(ids.len() as i64 - 1);
++        }
++        let after: Vec<i64> = first.iter().skip(1).copied().chain([ids.len() as i64]).collect();
++        ids.push(self.pieces.special("[SEP]")?);
++
++        let wide = self.table.wide;
++        let mut x = Vec::with_capacity(ids.len() * wide);
++        ids.iter().for_each(|&i| x.extend(self.table.row(i as usize)));
++        let x = tract_ndarray::Array3::from_shape_vec((1, ids.len(), wide), x).map_err(|e| e.to_string())?;
++        let at = |of: Vec<i64>| TValue::from(tract_ndarray::Array1::from_vec(of).into_tensor());
++        let asked = tvec![x.into_tensor().into(), at(first), at(last), at(after)];
++        let out = multithread_tract_scope(self.hands.clone(), || self.layers.run(asked)).map_err(|e| e.to_string())?;
++        let answer = |n: usize, wide: usize| -> Result<Vec<Vec<f32>>, String> {
++            let all = out[n].try_as_plain_ram().and_then(|p| p.as_slice::<f32>()).map_err(|e| e.to_string())?;
++            if all.len() != (words.len() + 1) * wide || all.iter().any(|v| !v.is_finite()) {
++                return Err("the typing model answered something else".into());
++            }
++            Ok(all.chunks_exact(wide).map(<[f32]>::to_vec).collect())
++        };
++        let (what, sign) = (answer(0, WHAT)?, answer(1, self.rules.signs.len())?);
++        let (one, two) = (answer(2, wide)?, answer(3, wide)?);
++        let mut says: Vec<Says> = what
++            .into_iter()
++            .zip(sign)
++            .map(|(what, sign)| Says { what: shares(what), sign: shares(sign), first: Vec::new(), second: Vec::new() })
++            .collect();
++        // Going through all the words takes longest, and most words simply stand.
++        let first: Vec<usize> = (1..says.len()).filter(|&n| says[n].wants_a_word()).collect();
++        let second: Vec<usize> = first.iter().copied().filter(|&n| says[n].what[4] > TWO).collect();
++        let states: Vec<&[f32]> = first.iter().map(|&n| &one[n][..]).chain(second.iter().map(|&n| &two[n][..])).collect();
++        let mut likely = self.likely(&states).into_iter();
++        for n in first {
++            says[n].first = likely.next().unwrap_or_default();
++        }
++        for n in second {
++            says[n].second = likely.next().unwrap_or_default().into_iter().take(SECOND).collect();
++        }
++        Ok(says)
++    }
++
++    /// The likeliest answers for each of these states.
++    fn likely(&self, states: &[&[f32]]) -> Vec<Vec<(f32, usize)>> {
++        if states.is_empty() {
++            return Vec::new();
++        }
++        let part = self.rows.len().div_ceil(shared::threads());
++        let score = |some: (&[usize], &[f32])| -> Vec<Vec<f32>> {
++            let mut all = vec![Vec::with_capacity(some.0.len()); states.len()];
++            let mut word = vec![0.0; self.table.wide];
++            for (&row, lean) in some.0.iter().zip(some.1) {
++                self.table.open(row, &mut word);
++                for (scores, state) in all.iter_mut().zip(states) {
++                    scores.push(shared::times(&word, state) + lean);
++                }
++            }
++            all
++        };
++        let parts = self.rows.chunks(part).zip(self.lean.chunks(part));
++        // A browser has no other thread to give it to.
++        let parts: Vec<Vec<Vec<f32>>> = if part >= self.rows.len() {
++            parts.map(score).collect()
++        } else {
++            std::thread::scope(|work| {
++                let at_work: Vec<_> = parts.map(|some| work.spawn(move || score(some))).collect();
++                at_work.into_iter().map(|w| w.join().unwrap_or_else(|e| std::panic::resume_unwind(e))).collect()
++            })
++        };
++        (0..states.len())
++            .map(|n| {
++                let p = shares(parts.iter().flat_map(|part| part[n].iter().copied()).collect());
++                let mut order: Vec<usize> = (0..p.len()).collect();
++                order.select_nth_unstable_by(FIRST, |&x, &y| p[y].total_cmp(&p[x]));
++                order.truncate(FIRST);
++                order.sort_by(|&x, &y| p[y].total_cmp(&p[x]));
++                order.into_iter().map(|n| (p[n], n)).collect()
++            })
++            .collect()
++    }
++
++}
++
++impl Rules {
++    /// The words as they are to be. `beyond` is the word after the last of them, if there is one.
++    fn judge(&self, now: &[Now], says: &[Says], begins: bool, beyond: Option<&str>) -> Vec<Now> {
++        let word = |n: usize| now.get(n).map(|n| &n.word[..]);
++        let mut out: Vec<Now> = now.to_vec();
++        let mut capitals = Vec::new();
++        for (i, say) in says.iter().skip(1).enumerate() {
++            if out[i].word.is_empty() {
++                continue;
++            }
++            if let Some(w) = Core::of(&now[i].word) {
++                let next = now.get(i + 1).and_then(|n| Core::of(&n.word));
++                let before = i.checked_sub(1).and_then(|n| Core::of(&now[n].word));
++                if let Some(done) = self.reword(&w, say, before.as_ref(), next.as_ref(), i) {
++                    match done {
++                        Done::Gone => {
++                            if !w.tail.is_empty() {
++                                out[i - 1].word.push_str(w.tail);
++                                out[i - 1].to = out[i].to;
++                            }
++                            out[i].word.clear();
++                            continue;
++                        }
++                        Done::WithTheNext(one) => {
++                            out[i].word = one;
++                            out[i].to = out[i + 1].to;
++                            out[i + 1].word.clear();
++                            continue;
++                        }
++                        Done::Two(two) => {
++                            out[i].word = two;
++                            continue;
++                        }
++                        Done::Another(one) => out[i].word = one,
++                    }
++                }
++            }
++            let next = word(i + 1).or(beyond.filter(|_| i + 1 == now.len()));
++            if let Some((with, ends)) = self.signed(&out[i].word, say, next) {
++                out[i].word = with;
++                if ends {
++                    capitals.push(i + 1);
++                }
++            }
++        }
++        for i in capitals {
++            // The stop and the capital after it are one thing to put right.
++            if let Some([end, next]) = out.get_mut(i - 1..=i) {
++                next.word = capital(&next.word);
++                (end.to, next.from) = (end.to.max(next.to), next.from.min(end.from));
++            }
++        }
++        if let Some(small) = says.first().filter(|_| begins).and_then(|say| self.missing(say)) {
++            let starts = |w: &str, of: fn(char) -> bool| w.chars().next().is_some_and(of);
++            let first = &out[0].word;
++            out[0].word = if starts(&now[0].word, char::is_uppercase) {
++                let is_i = first.strip_prefix('I').is_some_and(|rest| !rest.starts_with(|c: char| c.is_alphanumeric() || c == '_'));
++                format!("{} {}", capital(small), if is_i { first.clone() } else { uncapital(first) })
++            } else {
++                format!("{small} {first}")
++            };
++        }
++        out.into_iter()
++            .flat_map(|n| n.word.split_whitespace().map(|word| Now { word: word.into(), from: n.from, to: n.to }).collect::<Vec<_>>())
++            .collect()
++    }
++
++    /// What to do with a word, if anything.
++    fn reword(&self, w: &Core, say: &Says, before: Option<&Core>, next: Option<&Core>, at: usize) -> Option<Done> {
++        let bare = w.bare.to_lowercase();
++        let bare = bare.trim_end_matches('\'');
++        let stands = self.place.get(bare).copied();
++        let bald = bare.replace('\'', "");
++        let again = before.is_some_and(|b| b.bare.to_lowercase() == bare);
++        let doubled = again && before.is_some_and(|b| b.tail.is_empty());
++        let enough = if doubled { TWICE } else { EXTRA };
++        if at > 0 && say.what[1] > enough && (again || self.is_small(bare)) {
++            return Some(Done::Gone);
++        }
++        if let Some(next) = next.filter(|_| say.what[2] > ONE && w.tail.is_empty()) {
++            let both = format!("{bare}{}", next.bare.to_lowercase()).replace('\'', "");
++            let one = say.first.iter().find(|(p, n)| *n > 0 && *p > ONE_WORD && shared::apart(&both, &self.words[*n].to_lowercase().replace('\'', "")) <= 1);
++            if let Some((_, n)) = one.filter(|_| next.lead.is_empty()) {
++                return Some(Done::WithTheNext(format!("{}{}{}", w.lead, cased(&self.words[*n], w.bare), next.tail)));
++            }
++        }
++        if say.what[4] > TWO && stands.is_none() && bare.chars().count() > 2 {
++            let ways = say.first.iter().take(3).flat_map(|x| say.second.iter().take(2).map(move |y| (x, y)));
++            let near = |a: usize, b: usize| {
++                let two = format!("{}{}", self.words[a], self.words[b]).to_lowercase().replace('\'', "");
++                shared::apart(&bald, &two) <= (bare.chars().count() / 4).max(1)
++            };
++            let two = ways.filter(|(x, y)| x.1 > 0 && y.1 > 0 && x.0 * y.0 > BOTH).find(|(x, y)| near(x.1, y.1));
++            if let Some((x, y)) = two {
++                return Some(Done::Two(format!("{}{} {}{}", w.lead, cased(&self.words[x.1], w.bare), self.words[y.1], w.tail)));
++            }
++        }
++        let right = say.what[0] + stands.map_or(0.0, |s| say.what[3] * say.first.iter().filter(|(_, n)| *n == s).map(|(p, _)| p).sum::<f32>());
++        let (p, meant, enough) = say.first.iter().find_map(|&(p, n)| {
++            let meant = &self.words[n];
++            let small = meant.to_lowercase();
++            let enough = (n > 0 && small != bare).then(|| self.enough(bare, &small, stands.is_some(), w.bare))??;
++            Some((p * say.what[3], meant, enough))
++        })?;
++        (p / (p + right + 1e-9) > enough && p > LEAST).then(|| Done::Another(format!("{}{}{}", w.lead, cased(meant, w.bare), w.tail)))
++    }
++
++    /// How sure it has to be to put `b` for `a`, or nothing if it never may.
++    fn enough(&self, a: &str, b: &str, stands: bool, written: &str) -> Option<f32> {
++        let (x, y) = (a.replace('\'', ""), b.replace('\'', ""));
++        if SPOKEN.iter().any(|&(p, q)| (x == p && y == q) || (x == q && y == p)) {
++            return None;
++        }
++        let another = if stands { KNOWN } else { NEW };
++        if self.is_form(a, b) {
++            // What is no word is only misspelt.
++            Some(if stands { FORM } else { NEW })
++        } else if shared::close(&self.alike, a, b) {
++            Some(another)
++        } else if self.is_small(a) && self.is_small(b) {
++            Some(if stands { SMALL } else { NEW })
++        } else if !stands && written.chars().all(|c| !c.is_uppercase()) && heard(&x, b) {
++            Some(HEARD)
++        } else {
++            None
++        }
++    }
++
++    /// The word with what is missing after it, and whether a sentence ends there now.
++    fn signed(&self, word: &str, say: &Says, next: Option<&str>) -> Option<(String, bool)> {
++        let (p, sign) = self.most(&say.sign);
++        let ends = |sign: &str| matches!(sign, "." | "?" | "!");
++        let open = word.ends_with(|c: char| c.is_alphanumeric() || matches!(c, '_' | '\''));
++        let letter = next.is_some_and(|w| w.starts_with(char::is_alphabetic));
++        let short = word.strip_suffix(',');
++        if !(open || sign == "?" && word.ends_with('.') || short.is_some() && (ends(sign) || sign == NOT_A_COMMA)) {
++            return None;
++        }
++        match sign {
++            _ if ends(sign) && short.is_some() => (letter && p > SPLICE).then(|| (format!("{}{sign}", short.unwrap_or(word)), true)),
++            "," => (letter && p > COMMA).then(|| (format!("{word},"), false)),
++            "?" => (p > ASK).then(|| (format!("{}?", word.trim_end_matches('.')), false)),
++            "." | "!" => (next.is_some() && p > STOP).then(|| (format!("{word}{sign}"), false)),
++            NOT_A_COMMA => short.filter(|_| p > NO_COMMA).map(|w| (w.to_string(), false)),
++            _ => (p > ADD && (next.is_some() || AT_THE_END.contains(&sign))).then(|| (format!("{word} {}", if sign == "i" { "I".into() } else { cased(sign, "a") }), false)),
++        }
++    }
++
++    /// The small word that is missing before the first.
++    fn missing(&self, say: &Says) -> Option<&str> {
++        let n = (0..say.sign.len()).rev().max_by(|&x, &y| say.sign[x].total_cmp(&say.sign[y]))?;
++        Some(&self.signs[n][..]).filter(|w| self.is_small(w) && say.sign[n] > ADD)
++    }
++
++    /// The likeliest of what can be missing, other than nothing.
++    fn most(&self, p: &[f32]) -> (f32, &str) {
++        (1..p.len()).rev().max_by(|&x, &y| p[x].total_cmp(&p[y])).map_or((0.0, ""), |n| (p[n], &self.signs[n]))
++    }
++
++    fn is_small(&self, word: &str) -> bool {
++        word != NOT_A_COMMA && word.starts_with(char::is_alphabetic) && self.signs.iter().any(|s| s == word)
++    }
++
++    /// Whether both are forms of the same word: "decide" and "decided", "go" and "went".
++    fn is_form(&self, a: &str, b: &str) -> bool {
++        if let Some(kin) = self.kin.get(a) {
++            return kin.contains(b);
++        }
++        let known = |w: &str| self.place.contains_key(w);
++        if b == a || b.chars().count() < 3 || !known(b) || a.chars().count() < 4 && !["ask", "use", "try", "run"].contains(&a) {
++            return false;
++        }
++        let without_last = |w: &str| w.chars().take(w.chars().count().saturating_sub(1)).collect::<String>();
++        let mut roots = vec![a.to_string()];
++        for end in ["ing", "ed", "es", "s", "d", "ly"] {
++            let Some(root) = a.strip_suffix(end).filter(|r| r.chars().count() > 2) else { continue };
++            let mut back = root.chars().rev();
++            if back.next() == back.next() {
++                roots.push(without_last(root));
++            }
++            roots.extend([root.to_string(), format!("{root}e")]);
++        }
++        if a.ends_with("ies") || a.ends_with("ied") {
++            roots.push(format!("{}y", &a[..a.len() - 3]));
++        }
++        roots.iter().filter(|r| known(r)).any(|root| {
++            let last: String = root.chars().rev().take(1).collect();
++            let short = without_last(root);
++            let ends = ["", "s", "es", "ed", "d", "ing"].iter().any(|end| b.strip_prefix(&root[..]) == Some(end));
++            let twice = ["ed", "ing"].iter().any(|end| b == format!("{root}{last}{end}"));
++            ends || twice || b == format!("{short}ing") || last == "y" && (b == format!("{short}ies") || b == format!("{short}ied"))
++        })
++    }
++
++    /// What is different now from what was written.
++    fn told(&self, written: &[Written], now: &[Now]) -> Vec<Fix> {
++        let mut out = Vec::new();
++        let (mut at, mut n) = (0, 0);
++        while at < written.len() {
++            // The words that came from the same ones are one thing to put right.
++            let (from, mut to) = (n, at + 1);
++            while n < now.len() && now[n].from < to {
++                to = to.max(now[n].to);
++                n += 1;
++            }
++            let is: Vec<&str> = now[from..n].iter().map(|n| &n.word[..]).collect();
++            let was = &written[at..to];
++            if was.iter().map(|w| w.word.replace('’', "'")).ne(is.iter().map(|w| w.to_string())) {
++                out.push(self.fix(was, &is, at.checked_sub(1).map(|n| &written[n]), written.get(to)));
++            }
++            at = to;
++        }
++        out
++    }
++
++    fn fix(&self, was: &[Written], is: &[&str], before: Option<&Written>, after: Option<&Written>) -> Fix {
++        let (mut start, mut end) = (was[0].start, was[was.len() - 1].end);
++        if is.is_empty() {
++            // The space beside it goes with it.
++            match (before, after) {
++                (Some(before), _) => start = before.end,
++                (None, Some(after)) => end = after.start,
++                (None, None) => {}
++            }
++            return Fix { start, end, to: String::new(), slip: Slip::Extra };
++        }
++        let words: Vec<&str> = was.iter().map(|w| w.word).collect();
++        let slip = self.slip(&words, is);
++        // The space may have been another, or more than one, so only one word is cut to its letters.
++        let curly = words.iter().any(|w| w.contains('’'));
++        let mut to = is.join(" ");
++        if curly {
++            to = to.replace('\'', "’");
++        }
++        let sign = |c: &char| !c.is_alphanumeric();
++        let (first, last) = (words[0], words[words.len() - 1]);
++        let lead = first.chars().zip(to.chars()).take_while(|(a, b)| a == b && sign(a)).count();
++        let long = to.chars().count();
++        let room = long.min(end - start) - lead;
++        let tail = last.chars().rev().zip(to.chars().rev()).take(room).take_while(|(a, b)| a == b && sign(a)).count();
++        Fix { start: start + lead, end: end - tail, to: to.chars().skip(lead).take(long - lead - tail).collect(), slip }
++    }
++
++    fn slip(&self, was: &[&str], is: &[&str]) -> Slip {
++        let bare = |w: &str| Core::of(&w.replace('’', "'")).map_or_else(|| w.to_lowercase(), |c| c.bare.to_lowercase());
++        let bald = |words: &[&str]| words.iter().map(|w| bare(w).replace('\'', "")).collect::<String>();
++        let (a, b): (Vec<String>, Vec<String>) = (was.iter().map(|w| bare(w)).collect(), is.iter().map(|w| bare(w)).collect());
++        if is.len() < was.len() {
++            return if b.iter().all(|w| a.contains(w)) { Slip::Extra } else { Slip::One };
++        }
++        if is.len() > was.len() {
++            // "went home" has its own word still, and "alot" is in two.
++            let added = b.iter().filter(|w| !a.contains(w)).all(|w| self.is_small(w)) && a.iter().any(|w| b.contains(w));
++            let (x, y) = (bald(was), bald(is));
++            let parted = x == y || !added && shared::apart(&x, &y) <= (x.chars().count() / 4).max(1);
++            return if parted { Slip::Space } else { Slip::Missing };
++        }
++        if was.iter().zip(is).any(|(x, y)| x.ends_with(',') && y.ends_with(['.', '?', '!'])) {
++            return Slip::Stop;
++        }
++        if a == b {
++            let sign = |words: &[&str]| words.iter().map(|w| w.chars().rev().find(|c| !matches!(c, '"' | '”' | ')'))).collect::<Vec<_>>();
++            let changed = sign(was).into_iter().zip(sign(is)).find(|(x, y)| x != y);
++            return match changed {
++                Some((_, Some(','))) => Slip::Comma,
++                Some((_, Some('?'))) => Slip::Ask,
++                Some((_, Some('.' | '!'))) => Slip::Stop,
++                Some((Some(','), _)) => Slip::NoComma,
++                _ => Slip::Other,
++            };
++        }
++        if bald(was) == bald(is) {
++            return Slip::Mark;
++        }
++        let other = a.iter().zip(&b).find(|(x, y)| x != y);
++        match other {
++            Some((x, y)) if self.alike.get(x).is_some_and(|words| words.contains(y)) => Slip::Alike,
++            Some((x, _)) if self.place.contains_key(x) => Slip::Other,
++            _ => Slip::Spelling,
++        }
++    }
++}
++
++impl Says {
++    /// Whether anything it can say of this word needs one from the table.
++    fn wants_a_word(&self) -> bool {
++        self.what[2] > ONE || self.what[3] > LEAST || self.what[4] > TWO
++    }
++}
++
++/// What is done to a word.
++enum Done {
++    Gone,
++    WithTheNext(String),
++    Two(String),
++    Another(String),
++}
++
++/// A word between its signs: letters, with an apostrophe between them or at the end.
++struct Core<'a> {
++    lead: &'a str,
++    bare: &'a str,
++    tail: &'a str,
++}
++
++impl Core<'_> {
++    fn of(word: &str) -> Option<Core<'_>> {
++        let inside = |c: char| c.is_alphanumeric() || c == '_';
++        let from = word.find(inside)?;
++        let last = word.rfind(inside)?;
++        let to = last + word[last..].chars().next()?.len_utf8();
++        let letters = word[from..to].split('\'').all(|part| !part.is_empty() && part.chars().all(char::is_alphabetic));
++        let to = to + usize::from(word[to..].starts_with('\''));
++        letters.then(|| Core { lead: &word[..from], bare: &word[from..to], tail: &word[to..] })
++    }
++}
++
++/// The words of a line, with where they stand.
++fn written(line: &str, from: usize) -> Vec<Written<'_>> {
++    let mut at = from;
++    let mut out = Vec::new();
++    for word in line.split(char::is_whitespace) {
++        let long = word.chars().count();
++        if long > 0 {
++            out.push(Written { start: at, end: at + long, word });
++        }
++        at += long + 1;
++    }
++    out
++}
++
++/// Each number as its share of the whole.
++fn shares(mut of: Vec<f32>) -> Vec<f32> {
++    let most = of.iter().copied().fold(f32::MIN, f32::max);
++    of.iter_mut().for_each(|v| *v = (*v - most).exp());
++    let all: f32 = of.iter().sum();
++    of.iter_mut().for_each(|v| *v /= all);
++    of
++}
++
++/// Written as it sounds: it starts with the same sound, and is not another word altogether.
++fn heard(a: &str, b: &str) -> bool {
++    let b = b.replace(['\'', ' '], "");
++    let (long, wide) = (a.chars().count(), b.chars().count());
++    long > 2 && shared::sound(a).chars().next() == shared::sound(&b).chars().next() && shared::apart(a, &b) as f32 / long.max(wide) as f32 <= 0.67
++}
++
++/// A word with the capitals of the one it is put in place of.
++fn cased(word: &str, was: &str) -> String {
++    if word == "i" { "I".into() } else { shared::dressed(word, was) }
++}
++
++fn capital(word: &str) -> String {
++    word.chars().take(1).flat_map(char::to_uppercase).chain(word.chars().skip(1)).collect()
++}
++
++fn uncapital(word: &str) -> String {
++    word.chars().take(1).flat_map(char::to_lowercase).chain(word.chars().skip(1)).collect()
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn a_word_is_told_from_the_signs_around_it() {
++        let core = |w| Core::of(w).map(|c| (c.lead.to_string(), c.bare.to_string(), c.tail.to_string()));
++        assert_eq!(core("(don't),"), Some(("(".into(), "don't".into(), "),".into())));
++        assert_eq!(core("dogs'."), Some((String::new(), "dogs'".into(), ".".into())));
++        for not in ["notes.md", "v2", "erle_core", "--", "don''t"] {
++            assert_eq!(core(not), None, "{not}");
++        }
++    }
++
++    fn rules() -> Rules {
++        let words = ["", "the", "to", "two", "went", "shop", "home", "football", "a", "lot", "friend", "she"].map(String::from).to_vec();
++        Rules {
++            place: words.iter().enumerate().skip(1).map(|(n, w)| (w.clone(), n)).collect(),
++            words,
++            alike: HashMap::from([("to".into(), HashSet::from(["two".into()]))]),
++            kin: HashMap::new(),
++            signs: ["", ",", ".", "?", "!", NOT_A_COMMA, "the", "to", "a"].map(String::from).to_vec(),
++        }
++    }
++
++    fn says(what: usize, sign: usize, first: &[usize], second: &[usize]) -> Says {
++        let sure = |n: usize, of: usize| (0..of).map(|x| f32::from(u8::from(x == n))).collect();
++        let of = |some: &[usize]| some.iter().map(|&n| (1.0, n)).collect();
++        Says { what: sure(what, WHAT), sign: sure(sign, 9), first: of(first), second: of(second) }
++    }
++
++    /// What is told of a line, when this is said of its beginning and of each of its words.
++    fn told(line: &str, all: &[Says]) -> Vec<(usize, usize, String, Slip)> {
++        let written = written(line, 0);
++        let now: Vec<Now> = written.iter().enumerate().map(|(n, w)| Now { word: w.word.into(), from: n, to: n + 1 }).collect();
++        let rules = rules();
++        rules.told(&written, &rules.judge(&now, all, true, None)).into_iter().map(|f| (f.start, f.end, f.to, f.slip)).collect()
++    }
++
++    #[test]
++    fn each_kind_of_slip_is_told_where_it_stands() {
++        let ok = || says(0, 0, &[], &[]);
++        let one = |start, end, to: &str, slip| vec![(start, end, to.to_string(), slip)];
++        assert_eq!(told("went home", &[ok(), ok(), ok()]), []);
++        assert_eq!(told("went home", &[ok(), says(0, 7, &[], &[]), ok()]), one(0, 4, "went to", Slip::Missing));
++        assert_eq!(told("to the  the shop", &[ok(), ok(), ok(), says(1, 0, &[], &[]), ok()]), one(6, 11, "", Slip::Extra));
++        assert_eq!(told("(foot ball)", &[ok(), says(2, 0, &[7], &[]), ok()]), one(1, 10, "football", Slip::One));
++        assert_eq!(told("alot.", &[ok(), says(4, 0, &[8], &[9])]), one(0, 4, "a lot", Slip::Space));
++        assert_eq!(told("to shop", &[ok(), says(3, 0, &[3], &[]), ok()]), one(0, 2, "two", Slip::Alike));
++        assert_eq!(told("Freind went", &[ok(), says(3, 0, &[10], &[]), ok()]), one(0, 6, "Friend", Slip::Spelling));
++        assert_eq!(told("went home, she went", &[ok(), ok(), says(0, 2, &[], &[]), ok(), ok()]), one(5, 14, "home. She", Slip::Stop));
++        assert_eq!(told("went, home", &[ok(), says(0, 5, &[], &[]), ok()]), one(0, 5, "went", Slip::NoComma));
++        assert_eq!(told("went home", &[ok(), ok(), says(0, 3, &[], &[])]), one(5, 9, "home?", Slip::Ask));
++        assert_eq!(told("Shop", &[says(0, 6, &[], &[]), ok()]), one(0, 4, "The shop", Slip::Missing));
++    }
++
++    #[test]
++    fn a_word_that_is_not_like_it_is_never_put_there() {
++        let ok = || says(0, 0, &[], &[]);
++        assert_eq!(told("went home", &[ok(), says(3, 0, &[5], &[]), ok()]), []);
++        assert_eq!(told("went home", &[ok(), says(1, 0, &[], &[]), says(1, 0, &[], &[])]), []);
++    }
++
++    #[test]
++    fn shares_are_shares() {
++        let p = shares(vec![0.0, 0.0, f32::MIN]);
++        assert_eq!(p, [0.5, 0.5, 0.0]);
++    }
++
++    #[test]
++    fn a_place_is_counted_in_characters() {
++        let places: Vec<_> = written("  blåbær 🫐 og", 5).iter().map(|w| (w.start, w.end)).collect();
++        assert_eq!(places, [(7, 13), (14, 15), (16, 18)]);
++    }
++}
+diff --git i/crates/tidy/src/typing.rs w/crates/tidy/src/typing.rs
+index 64ddf7c..60d2c20 100644
+--- i/crates/tidy/src/typing.rs
++++ w/crates/tidy/src/typing.rs
+@@ -6,8 +6,12 @@
+ //!
+ //! It is one pass over a line, so it is quick enough for a phone. The weights are kept in four
+ //! bits each, and opened up when it is loaded.
++//!
++//! There are two kinds of it, told apart by the version in `words.json`. The first says which word
++//! was meant, and is here. The second says more, and is in `mending`.
+ 
+ use crate::commas::Commas;
++use crate::mending::Mending;
+ use crate::pieces::Pieces;
+ use serde::Deserialize;
+ use std::collections::{HashMap, HashSet};
+@@ -19,21 +23,21 @@ use tract_onnx::prelude::*;
+ 
+ /// The files the model is, in the folder `Typing::open` is given.
+ pub const FILES: [&str; 3] = [LAYERS, TABLE, WORDS];
+-const LAYERS: &str = "layers.onnx";
+-const TABLE: &str = "table.bin";
+-const WORDS: &str = "words.json";
++pub(crate) const LAYERS: &str = "layers.onnx";
++pub(crate) const TABLE: &str = "table.bin";
++pub(crate) const WORDS: &str = "words.json";
+ 
+ /// The most pieces of words it reads at once.
+-const AT_ONCE: usize = 256;
++pub(crate) const AT_ONCE: usize = 256;
+ /// Words put right can make the ones beside them clear, so a line is read again, this often.
+-const PASSES: usize = 3;
++pub(crate) const PASSES: usize = 3;
+ /// How many words the answers are weighed for at once.
+ const TOGETHER: usize = 8;
+ /// Fewer words than this are not worth another thread.
+ const LEAST_EACH: usize = 4;
+ 
+ /// How many threads read at once.
+-fn threads() -> usize {
++pub(crate) fn threads() -> usize {
+     std::thread::available_parallelism().map_or(1, |n| n.get().min(4))
+ }
+ 
+@@ -64,7 +68,7 @@ const SMALL: &[&str] = &[
+ 
+ /// Never put in place of each other, however sure the model is: how some people speak, and words
+ /// that are not for it to change.
+-const SPOKEN: &[(&str, &str)] = &[
++pub(crate) const SPOKEN: &[(&str, &str)] = &[
+     ("was", "were"), ("is", "are"), ("has", "have"), ("do", "does"), ("dont", "doesnt"), ("me", "my"), ("them", "those"), ("come", "came"),
+     ("done", "did"), ("seen", "saw"), ("gonna", "going"), ("cos", "because"), ("cause", "because"), ("gay", "gray"), ("gay", "grey"),
+ ];
+@@ -89,6 +93,26 @@ pub enum Slip {
+     Mark,
+     /// A comma that is missing after it.
+     Comma,
++    /// A comma that should not be there.
++    NoComma,
++    /// A question without its mark.
++    Ask,
++    /// A sentence that ends there, without a stop or with a comma.
++    Stop,
++    /// One word written as two.
++    One,
++    /// A small word that is missing.
++    Missing,
++    /// A word too many, most often the same one twice.
++    Extra,
++}
++
++impl Slip {
++    /// Whether it is put right with all the others at one tap, or the writer is asked. A word that
++    /// goes, and where a sentence ends, are for the writer to say.
++    pub fn sure(self) -> bool {
++        !matches!(self, Slip::Extra | Slip::Stop | Slip::NoComma)
++    }
+ }
+ 
+ /// One word to put right, counted in characters.
+@@ -100,7 +124,15 @@ pub struct Fix {
+     pub slip: Slip,
+ }
+ 
+-pub struct Typing {
++/// The model, of either kind.
++pub struct Typing(Kind);
++
++enum Kind {
++    Meant(Box<Meant>),
++    Mending(Box<Mending>),
++}
++
++struct Meant {
+     pieces: Pieces,
+     layers: Arc<TypedRunnableModel>,
+     hands: Executor,
+@@ -117,8 +149,12 @@ pub struct Typing {
+ }
+ 
+ #[derive(Deserialize)]
+-struct File {
++struct Version {
+     version: u32,
++}
++
++#[derive(Deserialize)]
++struct File {
+     wide: usize,
+     rows: usize,
+     /// The row of "it is right".
+@@ -131,14 +167,14 @@ struct File {
+ }
+ 
+ /// Rows of numbers in four bits, each row with a scale of its own.
+-struct Fours {
++pub(crate) struct Fours {
+     bytes: Vec<u8>,
+     scales: Vec<f32>,
+-    wide: usize,
++    pub(crate) wide: usize,
+ }
+ 
+ impl Fours {
+-    fn read(file: Vec<u8>, rows: usize, wide: usize) -> Result<Fours, String> {
++    pub(crate) fn read(file: Vec<u8>, rows: usize, wide: usize) -> Result<Fours, String> {
+         if !wide.is_multiple_of(2) || file.len() != rows * (4 + wide / 2) {
+             return Err(format!("{TABLE} is of another size"));
+         }
+@@ -146,11 +182,20 @@ impl Fours {
+         Ok(Fours { scales: scales.as_chunks().0.iter().map(|b| f32::from_le_bytes(*b)).collect(), bytes: bytes.to_vec(), wide })
+     }
+ 
+-    fn row(&self, at: usize) -> impl Iterator<Item = f32> + '_ {
++    pub(crate) fn row(&self, at: usize) -> impl Iterator<Item = f32> + '_ {
+         let long = self.wide / 2;
+         let scale = self.scales[at];
+         self.bytes[at * long..(at + 1) * long].iter().flat_map(move |b| halves(*b).map(|v| v * scale))
+     }
++
++    /// The same into a place that is there already, which is quicker for many rows.
++    pub(crate) fn open(&self, at: usize, into: &mut [f32]) {
++        let long = self.wide / 2;
++        let scale = self.scales[at];
++        for (two, byte) in into.as_chunks_mut::<2>().0.iter_mut().zip(&self.bytes[at * long..(at + 1) * long]) {
++            *two = halves(*byte).map(|v| v * scale);
++        }
++    }
+ }
+ 
+ fn halves(byte: u8) -> [f32; 2] {
+@@ -177,19 +222,49 @@ struct Word<'a> {
  impl Typing {
      pub fn open(folder: &Path) -> Result<Typing, String> {
          let read = |name: &str| std::fs::read(folder.join(name)).map_err(|e| format!("{name}: {e}"));
 -        let file: File = serde_json::from_slice(&read(WORDS)?).map_err(|e| format!("{WORDS}: {e}"))?;
+-        if file.version != 1 {
+-            return Err(format!("{WORDS}: version {}, and this reads 1", file.version));
 +        Typing::of(&read(LAYERS)?, read(TABLE)?, &read(WORDS)?)
 +    }
 +
 +    /// The same from what is in `FILES`, where there is no folder to read.
 +    pub fn of(model: &[u8], table: Vec<u8>, words: &[u8]) -> Result<Typing, String> {
-+        let file: File = serde_json::from_slice(words).map_err(|e| format!("{WORDS}: {e}"))?;
-         if file.version != 1 {
-             return Err(format!("{WORDS}: version {}, and this reads 1", file.version));
++        let file: Version = serde_json::from_slice(words).map_err(|e| format!("{WORDS}: {e}"))?;
++        Ok(Typing(match file.version {
++            1 => Kind::Meant(Box::new(Meant::of(model, table, words)?)),
++            2 => Kind::Mending(Box::new(Mending::of(model, table, words)?)),
++            other => return Err(format!("{WORDS}: version {other}, and this reads 1 and 2")),
++        }))
++    }
++
++    /// What to put right in `text`, in the order it stands. Lines are read apart.
++    pub fn fixes(&self, text: &str) -> Result<Vec<Fix>, String> {
++        match &self.0 {
++            Kind::Meant(model) => model.fixes(text),
++            Kind::Mending(model) => model.fixes(text),
          }
 -        let table = Fours::read(read(TABLE)?, file.rows, file.wide)?;
++    }
++
++    /// What the first kind knows of the place after each word of a line, to learn commas from.
++    #[doc(hidden)]
++    pub fn seams(&self, words: &[&str]) -> Result<Vec<Vec<f32>>, String> {
++        match &self.0 {
++            Kind::Meant(model) => model.seams(words),
++            Kind::Mending(_) => Err("this model knows its commas itself".into()),
++        }
++    }
++}
++
++impl Meant {
++    fn of(model: &[u8], table: Vec<u8>, words: &[u8]) -> Result<Meant, String> {
++        let file: File = serde_json::from_slice(words).map_err(|e| format!("{WORDS}: {e}"))?;
 +        let table = Fours::read(table, file.rows, file.wide)?;
          if file.keep >= file.rows || file.words.iter().any(|w| w.1 >= file.rows) {
              return Err(format!("{WORDS}: a word outside the table"));
          }
-@@ -189,7 +194,7 @@
+         let rows = std::iter::once(file.keep).chain(file.words.iter().map(|w| w.1));
          let answers = rows.flat_map(|at| table.row(at)).collect();
-         Ok(Typing {
+-        Ok(Typing {
++        Ok(Meant {
              pieces: Pieces::read(&file.pieces.to_string()).map_err(|e| format!("{WORDS}: {e}"))?,
 -            layers: layers(&folder.join(LAYERS), file.wide)?,
-+            layers: layers(model, file.wide)?,
++            layers: layers(model, file.wide, 0)?,
              hands: Executor::multithread_with_name(threads(), "typing"),
              wide: file.wide,
              table,
-@@ -278,10 +283,11 @@
+@@ -203,7 +278,7 @@ impl Typing {
+     }
+ 
+     /// The words to put right in `text`, in the order they stand. Lines are read apart.
+-    pub fn fixes(&self, text: &str) -> Result<Vec<Fix>, String> {
++    fn fixes(&self, text: &str) -> Result<Vec<Fix>, String> {
+         let mut out = Vec::new();
+         let mut at = 0;
+         for line in text.split('\n') {
+@@ -236,7 +311,7 @@ impl Typing {
+         for part in line.split(char::is_whitespace) {
+             let long = part.chars().count();
+             if long > 0 {
+-                let apart = self.apart(part);
++                let apart = apart_at_a_stop(part, |w| self.place.contains_key(w));
+                 out.push(Word { start: at, end: at + long, was: part, done: apart.is_some(), now: apart.unwrap_or_else(|| part.to_string()) });
+             }
+             at += long + 1;
+@@ -244,23 +319,10 @@ impl Typing {
+         out
+     }
+ 
+-    /// "Like.using" is two words, and "notes.md" is one.
+-    fn apart(&self, word: &str) -> Option<String> {
+-        let at = word.find(['.', ',', '!', '?'])?;
+-        let (a, b) = (&word[..at], &word[at + 1..]);
+-        let tail = b.trim_end_matches(['.', ',', '!', '?']);
+-        let known = |w: &str| w.chars().all(|c| c.is_ascii_alphabetic()) && self.place.contains_key(&w.to_lowercase());
+-        if !(known(a) && known(tail)) || tail.starts_with(char::is_uppercase) || ENDINGS.contains(&tail) {
+-            return None;
+-        }
+-        let sign = if word[at..].starts_with('.') { "" } else { &word[at..=at] };
+-        Some(format!("{a}{sign} {b}"))
+-    }
+-
+     /// Whether anything was put right.
+     fn pass(&self, words: &mut [Word]) -> Result<bool, String> {
+         let (before, after) = (self.pieces.special("[CLS]")?, self.pieces.special("[SEP]")?);
+-        let cut: Vec<(Vec<u32>, usize)> = words.iter().enumerate().map(|(n, w)| self.cut(&w.now, n > 0)).collect();
++        let cut: Vec<(Vec<u32>, usize)> = words.iter().enumerate().map(|(n, w)| cut(&self.pieces, &w.now, n > 0)).collect();
+         let (mut from, mut any) = (0, false);
+         while from < words.len() {
+             let (mut ids, mut to, mut first) = (vec![before], from, Vec::new());
+@@ -278,10 +340,11 @@ impl Typing {
                      some.iter().zip(self.scores(&of)).filter_map(|((n, _), scores)| Some((*n, self.meant(&words[*n].now, scores, helped(words, *n))?))).collect()
                  };
                  let part = look.len().div_ceil(threads()).max(LEAST_EACH);
@@ -42,13 +1023,170 @@
                  for (n, now) in new {
                      words[n].done = now.contains(' ');
                      words[n].now = now;
-@@ -646,10 +652,10 @@
+@@ -308,8 +371,7 @@ impl Typing {
+ 
+     /// What the model knows of the place after each word of a line: the end of that word, and the
+     /// beginning of the next.
+-    #[doc(hidden)]
+-    pub fn seams(&self, words: &[&str]) -> Result<Vec<Vec<f32>>, String> {
++    fn seams(&self, words: &[&str]) -> Result<Vec<Vec<f32>>, String> {
+         let line = self.lined(words)?;
+         let states = self.states(&line.ids)?;
+         let next = line.first.iter().skip(1).copied().chain([line.ids.len() - 1]);
+@@ -324,7 +386,7 @@ impl Typing {
+     fn lined(&self, words: &[&str]) -> Result<Line, String> {
+         let mut line = Line { ids: vec![self.pieces.special("[CLS]")?], first: Vec::new(), last: Vec::new() };
+         for (n, word) in words.iter().enumerate() {
+-            let (cut, at) = self.cut(word, n > 0);
++            let (cut, at) = cut(&self.pieces, word, n > 0);
+             if line.ids.len() + cut.len() >= AT_ONCE {
+                 break;
+             }
+@@ -426,19 +488,6 @@ impl Typing {
+         }))
+     }
+ 
+-    /// The pieces of a word and the signs around it, and which of them the word itself begins with.
+-    fn cut(&self, word: &str, spaced: bool) -> (Vec<u32>, usize) {
+-        let word = word.replace('’', "'");
+-        let lead = word.find(char::is_alphanumeric).unwrap_or(0);
+-        if lead == 0 {
+-            return (self.pieces.after(&word, spaced), 0);
+-        }
+-        let mut ids = self.pieces.after(&word[..lead], spaced);
+-        let at = ids.len();
+-        ids.extend(self.pieces.of(&word[lead..]));
+-        (ids, at)
+-    }
+-
+     fn states(&self, ids: &[u32]) -> Result<Vec<f32>, String> {
+         let mut x = Vec::with_capacity(ids.len() * self.wide);
+         ids.iter().for_each(|&i| x.extend(self.table.row(i as usize)));
+@@ -484,7 +533,7 @@ impl Typing {
+         // Only the first few are looked at: a word that is close but unlikely was not meant.
+         let mut order: Vec<usize> = (1..p.len()).filter(|&n| p[n] > LEAST * all).collect();
+         order.sort_by(|&x, &y| p[y].total_cmp(&p[x]));
+-        let best = order.into_iter().find(|&n| small(&self.words[n - 1]) != a && self.close(&a, &small(&self.words[n - 1])))?;
++        let best = order.into_iter().find(|&n| small(&self.words[n - 1]) != a && close(&self.alike, &a, &small(&self.words[n - 1])))?;
+         let sure = if here.is_some() { SURE_OF_A_WORD } else { SURE };
+         if p[best] / (p[best] + right) <= sure {
+             return None;
+@@ -493,21 +542,6 @@ impl Typing {
+         Some(format!("{}{to_be}{}", &word[..from], &word[to..]))
+     }
+ 
+-    /// Whether one word is spelt nearly as the other, or sounds like it.
+-    fn close(&self, a: &str, b: &str) -> bool {
+-        let bald = |w: &str| w.replace(['\'', ' '], "");
+-        let (x, y) = (bald(a), bald(b));
+-        if SPOKEN.iter().any(|&(p, q)| (x == p && y == q) || (x == q && y == p)) {
+-            return false;
+-        }
+-        if self.alike.get(a).is_some_and(|s| s.contains(b)) {
+-            return true;
+-        }
+-        let off = apart(&x, &y);
+-        let part = off as f32 / x.chars().count().max(y.chars().count()) as f32;
+-        off <= 1 || part <= 0.34 || (part <= 0.6 && sound(&x) == sound(&y))
+-    }
+-
+     /// What kind of slip it was to write `was` where `now` was meant.
+     fn slip(&self, was: &str, now: &str) -> Slip {
+         let bare = |w: &str| core(w).map(|(from, to)| small(&w[from..to]));
+@@ -542,6 +576,47 @@ impl Typing {
+     }
  }
  
- /// The layers, with every weight that is kept in four bits opened up.
++/// "Like.using" is two words, and "notes.md" is one.
++pub(crate) fn apart_at_a_stop(word: &str, is_word: impl Fn(&str) -> bool) -> Option<String> {
++    let at = word.find(['.', ',', '!', '?'])?;
++    let (a, b) = (&word[..at], &word[at + 1..]);
++    let tail = b.trim_end_matches(['.', ',', '!', '?']);
++    let known = |w: &str| w.chars().all(|c| c.is_ascii_alphabetic()) && is_word(&w.to_lowercase());
++    if !(known(a) && known(tail)) || tail.starts_with(char::is_uppercase) || ENDINGS.contains(&tail) {
++        return None;
++    }
++    let sign = if word[at..].starts_with('.') { "" } else { &word[at..=at] };
++    Some(format!("{a}{sign} {b}"))
++}
++
++/// The pieces of a word and the signs around it, and which of them the word itself begins with.
++pub(crate) fn cut(pieces: &Pieces, word: &str, spaced: bool) -> (Vec<u32>, usize) {
++    let word = word.replace('’', "'");
++    let lead = word.find(char::is_alphanumeric).unwrap_or(0);
++    if lead == 0 {
++        return (pieces.after(&word, spaced), 0);
++    }
++    let mut ids = pieces.after(&word[..lead], spaced);
++    let at = ids.len();
++    ids.extend(pieces.of(&word[lead..]));
++    (ids, at)
++}
++
++/// Whether one word is spelt nearly as the other, or sounds like it.
++pub(crate) fn close(alike: &HashMap<String, HashSet<String>>, a: &str, b: &str) -> bool {
++    let bald = |w: &str| w.replace(['\'', ' '], "");
++    let (x, y) = (bald(a), bald(b));
++    if SPOKEN.iter().any(|&(p, q)| (x == p && y == q) || (x == q && y == p)) {
++        return false;
++    }
++    if alike.get(a).is_some_and(|s| s.contains(b)) {
++        return true;
++    }
++    let off = apart(&x, &y);
++    let part = off as f32 / x.chars().count().max(y.chars().count()) as f32;
++    off <= 1 || part <= 0.34 || (part <= 0.6 && sound(&x) == sound(&y))
++}
++
+ /// Whether one of the two words before this one helps a verb, with no sign in between.
+ fn helped(words: &[Word], at: usize) -> bool {
+     let before = |n: usize| at.checked_sub(n).map(|n| &words[n].now[..]).filter(|w| w.ends_with(char::is_alphanumeric));
+@@ -556,7 +631,7 @@ fn comma(word: &Word) -> Fix {
+ }
+ 
+ /// Two rows multiplied and added up, sixteen at a time, which is what a processor does at once.
+-fn times(a: &[f32], b: &[f32]) -> f32 {
++pub(crate) fn times(a: &[f32], b: &[f32]) -> f32 {
+     let mut sums = [0f32; 16];
+     let (a, rest) = a.as_chunks::<16>();
+     let (b, tail) = b.as_chunks::<16>();
+@@ -583,7 +658,7 @@ fn core(word: &str) -> Option<(usize, usize)> {
+ }
+ 
+ /// A word with the capitals and the apostrophe of the one it is put in place of.
+-fn dressed(word: &str, was: &str) -> String {
++pub(crate) fn dressed(word: &str, was: &str) -> String {
+     let long = was.chars().count();
+     let out = if long > 2 && was.chars().all(|c| !c.is_lowercase()) {
+         word.to_uppercase()
+@@ -597,7 +672,7 @@ fn dressed(word: &str, was: &str) -> String {
+ 
+ /// How many slips of the finger are between two words: a letter more, less or other, or two that
+ /// changed places.
+-fn apart(a: &str, b: &str) -> usize {
++pub(crate) fn apart(a: &str, b: &str) -> usize {
+     let (a, b): (Vec<char>, Vec<char>) = (a.chars().collect(), b.chars().collect());
+     let mut d = vec![vec![0; b.len() + 1]; a.len() + 1];
+     for i in 0..=a.len() {
+@@ -617,7 +692,7 @@ fn apart(a: &str, b: &str) -> usize {
+ }
+ 
+ /// Roughly how a word sounds: its consonants, with the ones that are said alike written alike.
+-fn sound(word: &str) -> String {
++pub(crate) fn sound(word: &str) -> String {
+     let mut w: String = word.chars().filter(char::is_ascii_lowercase).collect();
+     for (a, b) in [("tion", "shn"), ("sion", "shn"), ("ough", "o"), ("augh", "o"), ("igh", "i"), ("ph", "f")] {
+         w = w.replace(a, b);
+@@ -645,11 +720,12 @@ fn sound(word: &str) -> String {
+     out.into_iter().collect()
+ }
+ 
+-/// The layers, with every weight that is kept in four bits opened up.
 -fn layers(file: &Path, wide: usize) -> Result<Arc<TypedRunnableModel>, String> {
 -    let why = |e: TractError| format!("{}: {e}", file.display());
-+fn layers(mut file: &[u8], wide: usize) -> Result<Arc<TypedRunnableModel>, String> {
++/// The layers, with every weight that is kept in four bits opened up. After the pieces themselves
++/// they are given `places` lists of which pieces to answer for.
++pub(crate) fn layers(mut file: &[u8], wide: usize, places: usize) -> Result<Arc<TypedRunnableModel>, String> {
 +    let why = |e: TractError| format!("{LAYERS}: {e}");
      let onnx = tract_onnx::onnx().with_ignore_value_info(true).with_ignore_output_shapes(true);
 -    let mut proto = onnx.proto_model_for_path(file).map_err(why)?;
@@ -56,7 +1194,7 @@
      let graph = proto.graph.as_mut().ok_or("the typing model is empty")?;
      let scales: HashMap<String, Vec<f32>> = graph
          .initializer
-@@ -661,7 +667,7 @@
+@@ -661,15 +737,21 @@ fn layers(file: &Path, wide: usize) -> Result<Arc<TypedRunnableModel>, String> {
          let Some(scale) = scales.get(&t.name) else { continue };
          let long = usize::try_from(t.dims.iter().product::<i64>()).map_err(|e| e.to_string())?;
          if scale.is_empty() || t.raw_data.len() != long.div_ceil(2) {
@@ -65,3 +1203,17 @@
          }
          let all = t.raw_data.iter().flat_map(|b| halves(*b)).take(long);
          t.raw_data = all.enumerate().flat_map(|(n, v)| (v * scale[n % scale.len()]).to_le_bytes()).collect();
+         t.data_type = DataType::Float as i32;
+     }
+     let mut model = onnx.model_for_proto_model(&proto).map_err(why)?;
++    // Every weight is in there once, and getting ready to run writes it down once more.
++    drop(proto);
+     let long = model.symbols.sym("n");
+     model.set_input_fact(0, InferenceFact::dt_shape(f32::datum_type(), tvec!(1.to_dim(), long.to_dim(), wide.to_dim()))).map_err(why)?;
++    let asked = model.symbols.sym("k");
++    for n in 1..=places {
++        model.set_input_fact(n, InferenceFact::dt_shape(i64::datum_type(), tvec!(asked.to_dim()))).map_err(why)?;
++    }
+     model.into_optimized().and_then(TypedModel::into_runnable).map_err(why)
+ }
+ 

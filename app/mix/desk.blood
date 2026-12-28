@@ -433,7 +433,7 @@ fn state_words(s: Editor) -> str {
         .Part => "Part of the checker did not come. Spelling and the rules are still looked at."
         .Slow => "The rest of the checker is still on its way. The suggestions get better when it is here."
         .Small => "This device has little memory, so only spelling and the rules are looked at."
-        .Saving => "This device saves data, so the full checker (30 MB, once) has not been fetched."
+        .Saving => "This device saves data, so the full checker (50 MB, once) has not been fetched."
         .Failed => "The full checker did not come. Only words that are easy to mix up are found."
         .AsFile => "Opened as a file, this page finds only words that are easy to mix up."
         _ => ""
