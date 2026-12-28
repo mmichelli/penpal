@@ -759,7 +759,7 @@ index 0000000..3551276
 +    }
 +}
 diff --git i/crates/tidy/src/typing.rs w/crates/tidy/src/typing.rs
-index 64ddf7c..60d2c20 100644
+index 64ddf7c..8fff326 100644
 --- i/crates/tidy/src/typing.rs
 +++ w/crates/tidy/src/typing.rs
 @@ -6,8 +6,12 @@
@@ -775,7 +775,13 @@ index 64ddf7c..60d2c20 100644
  use crate::pieces::Pieces;
  use serde::Deserialize;
  use std::collections::{HashMap, HashSet};
-@@ -19,21 +23,21 @@ use tract_onnx::prelude::*;
+@@ -16,24 +20,27 @@ use std::sync::Arc;
+ use tract_linalg::multithread::{multithread_tract_scope, Executor};
+ use tract_onnx::pb::tensor_proto::DataType;
+ use tract_onnx::prelude::*;
++use tract_onnx::tract_core::ops::konst::Const;
++use tract_onnx::tract_core::optim::{Optimizer, OptimizerSession, TypedPass};
++use tract_onnx::tract_core::model::TypedModelPatch;
  
  /// The files the model is, in the folder `Typing::open` is given.
  pub const FILES: [&str; 3] = [LAYERS, TABLE, WORDS];
@@ -803,7 +809,7 @@ index 64ddf7c..60d2c20 100644
      std::thread::available_parallelism().map_or(1, |n| n.get().min(4))
  }
  
-@@ -64,7 +68,7 @@ const SMALL: &[&str] = &[
+@@ -64,7 +71,7 @@ const SMALL: &[&str] = &[
  
  /// Never put in place of each other, however sure the model is: how some people speak, and words
  /// that are not for it to change.
@@ -812,7 +818,7 @@ index 64ddf7c..60d2c20 100644
      ("was", "were"), ("is", "are"), ("has", "have"), ("do", "does"), ("dont", "doesnt"), ("me", "my"), ("them", "those"), ("come", "came"),
      ("done", "did"), ("seen", "saw"), ("gonna", "going"), ("cos", "because"), ("cause", "because"), ("gay", "gray"), ("gay", "grey"),
  ];
-@@ -89,6 +93,26 @@ pub enum Slip {
+@@ -89,6 +96,26 @@ pub enum Slip {
      Mark,
      /// A comma that is missing after it.
      Comma,
@@ -839,7 +845,7 @@ index 64ddf7c..60d2c20 100644
  }
  
  /// One word to put right, counted in characters.
-@@ -100,7 +124,15 @@ pub struct Fix {
+@@ -100,7 +127,15 @@ pub struct Fix {
      pub slip: Slip,
  }
  
@@ -856,7 +862,7 @@ index 64ddf7c..60d2c20 100644
      pieces: Pieces,
      layers: Arc<TypedRunnableModel>,
      hands: Executor,
-@@ -117,8 +149,12 @@ pub struct Typing {
+@@ -117,8 +152,12 @@ pub struct Typing {
  }
  
  #[derive(Deserialize)]
@@ -870,7 +876,7 @@ index 64ddf7c..60d2c20 100644
      wide: usize,
      rows: usize,
      /// The row of "it is right".
-@@ -131,14 +167,14 @@ struct File {
+@@ -131,14 +170,14 @@ struct File {
  }
  
  /// Rows of numbers in four bits, each row with a scale of its own.
@@ -888,7 +894,7 @@ index 64ddf7c..60d2c20 100644
          if !wide.is_multiple_of(2) || file.len() != rows * (4 + wide / 2) {
              return Err(format!("{TABLE} is of another size"));
          }
-@@ -146,11 +182,20 @@ impl Fours {
+@@ -146,11 +185,20 @@ impl Fours {
          Ok(Fours { scales: scales.as_chunks().0.iter().map(|b| f32::from_le_bytes(*b)).collect(), bytes: bytes.to_vec(), wide })
      }
  
@@ -910,7 +916,7 @@ index 64ddf7c..60d2c20 100644
  }
  
  fn halves(byte: u8) -> [f32; 2] {
-@@ -177,19 +222,49 @@ struct Word<'a> {
+@@ -177,19 +225,49 @@ struct Word<'a> {
  impl Typing {
      pub fn open(folder: &Path) -> Result<Typing, String> {
          let read = |name: &str| std::fs::read(folder.join(name)).map_err(|e| format!("{name}: {e}"));
@@ -966,7 +972,7 @@ index 64ddf7c..60d2c20 100644
              hands: Executor::multithread_with_name(threads(), "typing"),
              wide: file.wide,
              table,
-@@ -203,7 +278,7 @@ impl Typing {
+@@ -203,7 +281,7 @@ impl Typing {
      }
  
      /// The words to put right in `text`, in the order they stand. Lines are read apart.
@@ -975,7 +981,7 @@ index 64ddf7c..60d2c20 100644
          let mut out = Vec::new();
          let mut at = 0;
          for line in text.split('\n') {
-@@ -236,7 +311,7 @@ impl Typing {
+@@ -236,7 +314,7 @@ impl Typing {
          for part in line.split(char::is_whitespace) {
              let long = part.chars().count();
              if long > 0 {
@@ -984,7 +990,7 @@ index 64ddf7c..60d2c20 100644
                  out.push(Word { start: at, end: at + long, was: part, done: apart.is_some(), now: apart.unwrap_or_else(|| part.to_string()) });
              }
              at += long + 1;
-@@ -244,23 +319,10 @@ impl Typing {
+@@ -244,23 +322,10 @@ impl Typing {
          out
      }
  
@@ -1009,7 +1015,7 @@ index 64ddf7c..60d2c20 100644
          let (mut from, mut any) = (0, false);
          while from < words.len() {
              let (mut ids, mut to, mut first) = (vec![before], from, Vec::new());
-@@ -278,10 +340,11 @@ impl Typing {
+@@ -278,10 +343,11 @@ impl Typing {
                      some.iter().zip(self.scores(&of)).filter_map(|((n, _), scores)| Some((*n, self.meant(&words[*n].now, scores, helped(words, *n))?))).collect()
                  };
                  let part = look.len().div_ceil(threads()).max(LEAST_EACH);
@@ -1023,7 +1029,7 @@ index 64ddf7c..60d2c20 100644
                  for (n, now) in new {
                      words[n].done = now.contains(' ');
                      words[n].now = now;
-@@ -308,8 +371,7 @@ impl Typing {
+@@ -308,8 +374,7 @@ impl Typing {
  
      /// What the model knows of the place after each word of a line: the end of that word, and the
      /// beginning of the next.
@@ -1033,7 +1039,7 @@ index 64ddf7c..60d2c20 100644
          let line = self.lined(words)?;
          let states = self.states(&line.ids)?;
          let next = line.first.iter().skip(1).copied().chain([line.ids.len() - 1]);
-@@ -324,7 +386,7 @@ impl Typing {
+@@ -324,7 +389,7 @@ impl Typing {
      fn lined(&self, words: &[&str]) -> Result<Line, String> {
          let mut line = Line { ids: vec![self.pieces.special("[CLS]")?], first: Vec::new(), last: Vec::new() };
          for (n, word) in words.iter().enumerate() {
@@ -1042,7 +1048,7 @@ index 64ddf7c..60d2c20 100644
              if line.ids.len() + cut.len() >= AT_ONCE {
                  break;
              }
-@@ -426,19 +488,6 @@ impl Typing {
+@@ -426,19 +491,6 @@ impl Typing {
          }))
      }
  
@@ -1062,7 +1068,7 @@ index 64ddf7c..60d2c20 100644
      fn states(&self, ids: &[u32]) -> Result<Vec<f32>, String> {
          let mut x = Vec::with_capacity(ids.len() * self.wide);
          ids.iter().for_each(|&i| x.extend(self.table.row(i as usize)));
-@@ -484,7 +533,7 @@ impl Typing {
+@@ -484,7 +536,7 @@ impl Typing {
          // Only the first few are looked at: a word that is close but unlikely was not meant.
          let mut order: Vec<usize> = (1..p.len()).filter(|&n| p[n] > LEAST * all).collect();
          order.sort_by(|&x, &y| p[y].total_cmp(&p[x]));
@@ -1071,7 +1077,7 @@ index 64ddf7c..60d2c20 100644
          let sure = if here.is_some() { SURE_OF_A_WORD } else { SURE };
          if p[best] / (p[best] + right) <= sure {
              return None;
-@@ -493,21 +542,6 @@ impl Typing {
+@@ -493,21 +545,6 @@ impl Typing {
          Some(format!("{}{to_be}{}", &word[..from], &word[to..]))
      }
  
@@ -1093,7 +1099,7 @@ index 64ddf7c..60d2c20 100644
      /// What kind of slip it was to write `was` where `now` was meant.
      fn slip(&self, was: &str, now: &str) -> Slip {
          let bare = |w: &str| core(w).map(|(from, to)| small(&w[from..to]));
-@@ -542,6 +576,47 @@ impl Typing {
+@@ -542,6 +579,47 @@ impl Typing {
      }
  }
  
@@ -1141,7 +1147,7 @@ index 64ddf7c..60d2c20 100644
  /// Whether one of the two words before this one helps a verb, with no sign in between.
  fn helped(words: &[Word], at: usize) -> bool {
      let before = |n: usize| at.checked_sub(n).map(|n| &words[n].now[..]).filter(|w| w.ends_with(char::is_alphanumeric));
-@@ -556,7 +631,7 @@ fn comma(word: &Word) -> Fix {
+@@ -556,7 +634,7 @@ fn comma(word: &Word) -> Fix {
  }
  
  /// Two rows multiplied and added up, sixteen at a time, which is what a processor does at once.
@@ -1150,7 +1156,7 @@ index 64ddf7c..60d2c20 100644
      let mut sums = [0f32; 16];
      let (a, rest) = a.as_chunks::<16>();
      let (b, tail) = b.as_chunks::<16>();
-@@ -583,7 +658,7 @@ fn core(word: &str) -> Option<(usize, usize)> {
+@@ -583,7 +661,7 @@ fn core(word: &str) -> Option<(usize, usize)> {
  }
  
  /// A word with the capitals and the apostrophe of the one it is put in place of.
@@ -1159,7 +1165,7 @@ index 64ddf7c..60d2c20 100644
      let long = was.chars().count();
      let out = if long > 2 && was.chars().all(|c| !c.is_lowercase()) {
          word.to_uppercase()
-@@ -597,7 +672,7 @@ fn dressed(word: &str, was: &str) -> String {
+@@ -597,7 +675,7 @@ fn dressed(word: &str, was: &str) -> String {
  
  /// How many slips of the finger are between two words: a letter more, less or other, or two that
  /// changed places.
@@ -1168,7 +1174,7 @@ index 64ddf7c..60d2c20 100644
      let (a, b): (Vec<char>, Vec<char>) = (a.chars().collect(), b.chars().collect());
      let mut d = vec![vec![0; b.len() + 1]; a.len() + 1];
      for i in 0..=a.len() {
-@@ -617,7 +692,7 @@ fn apart(a: &str, b: &str) -> usize {
+@@ -617,7 +695,7 @@ fn apart(a: &str, b: &str) -> usize {
  }
  
  /// Roughly how a word sounds: its consonants, with the ones that are said alike written alike.
@@ -1177,7 +1183,7 @@ index 64ddf7c..60d2c20 100644
      let mut w: String = word.chars().filter(char::is_ascii_lowercase).collect();
      for (a, b) in [("tion", "shn"), ("sion", "shn"), ("ough", "o"), ("augh", "o"), ("igh", "i"), ("ph", "f")] {
          w = w.replace(a, b);
-@@ -645,11 +720,12 @@ fn sound(word: &str) -> String {
+@@ -645,11 +723,12 @@ fn sound(word: &str) -> String {
      out.into_iter().collect()
  }
  
@@ -1194,26 +1200,88 @@ index 64ddf7c..60d2c20 100644
      let graph = proto.graph.as_mut().ok_or("the typing model is empty")?;
      let scales: HashMap<String, Vec<f32>> = graph
          .initializer
-@@ -661,15 +737,21 @@ fn layers(file: &Path, wide: usize) -> Result<Arc<TypedRunnableModel>, String> {
+@@ -657,22 +736,77 @@ fn layers(file: &Path, wide: usize) -> Result<Arc<TypedRunnableModel>, String> {
+         .filter_map(|t| Some((t.name.strip_suffix(" scale")?.to_string(), t.raw_data.as_chunks().0.iter().map(|b| f32::from_le_bytes(*b)).collect())))
+         .collect();
+     graph.initializer.retain(|t| !t.name.ends_with(" scale"));
++    // A weight is four bits in the file and thirty-two when it runs. A number stands in the file for it,
++    // each its own, so that the big weight is written down once and not twice.
++    let mut small = Vec::new();
+     for t in graph.initializer.iter_mut() {
          let Some(scale) = scales.get(&t.name) else { continue };
-         let long = usize::try_from(t.dims.iter().product::<i64>()).map_err(|e| e.to_string())?;
-         if scale.is_empty() || t.raw_data.len() != long.div_ceil(2) {
+-        let long = usize::try_from(t.dims.iter().product::<i64>()).map_err(|e| e.to_string())?;
+-        if scale.is_empty() || t.raw_data.len() != long.div_ceil(2) {
 -            return Err(format!("{}: a weight of another size", file.display()));
++        let sides: Vec<usize> = t.dims.iter().map(|side| usize::try_from(*side)).collect::<Result<_, _>>().map_err(|e| e.to_string())?;
++        if scale.is_empty() || t.raw_data.len() != sides.iter().product::<usize>().div_ceil(2) {
 +            return Err(format!("{LAYERS}: a weight of another size"));
          }
-         let all = t.raw_data.iter().flat_map(|b| halves(*b)).take(long);
-         t.raw_data = all.enumerate().flat_map(|(n, v)| (v * scale[n % scale.len()]).to_le_bytes()).collect();
-         t.data_type = DataType::Float as i32;
+-        let all = t.raw_data.iter().flat_map(|b| halves(*b)).take(long);
+-        t.raw_data = all.enumerate().flat_map(|(n, v)| (v * scale[n % scale.len()]).to_le_bytes()).collect();
+-        t.data_type = DataType::Float as i32;
++        let number = (small.len() as i64).to_le_bytes().to_vec();
++        small.push((t.name.clone(), sides, std::mem::replace(&mut t.raw_data, number.into())));
++        t.dims = vec![1];
++        t.data_type = DataType::Int64 as i32;
      }
      let mut model = onnx.model_for_proto_model(&proto).map_err(why)?;
-+    // Every weight is in there once, and getting ready to run writes it down once more.
 +    drop(proto);
++    for (name, sides, fours) in small {
++        let scale = &scales[&name];
++        let long = sides.iter().product();
++        let all: Vec<f32> = fours.iter().flat_map(|b| halves(*b)).take(long).enumerate().map(|(n, v)| v * scale[n % scale.len()]).collect();
++        let weight = tract_ndarray::ArrayD::from_shape_vec(sides, all).map_err(|e| e.to_string())?.into_arc_tensor();
++        let at = model.node_by_name(&name).map_err(why)?.id;
++        let fact = TypedFact::try_from(weight.clone()).map_err(why)?;
++        model.node_mut(at).op = Box::new(Const::new(weight).map_err(why)?);
++        model.set_outlet_fact(OutletId::new(at, 0), fact.into()).map_err(why)?;
++    }
      let long = model.symbols.sym("n");
      model.set_input_fact(0, InferenceFact::dt_shape(f32::datum_type(), tvec!(1.to_dim(), long.to_dim(), wide.to_dim()))).map_err(why)?;
+-    model.into_optimized().and_then(TypedModel::into_runnable).map_err(why)
 +    let asked = model.symbols.sym("k");
 +    for n in 1..=places {
 +        model.set_input_fact(n, InferenceFact::dt_shape(i64::datum_type(), tvec!(asked.to_dim()))).map_err(why)?;
 +    }
-     model.into_optimized().and_then(TypedModel::into_runnable).map_err(why)
++    let mut model = model.into_typed().map_err(why)?;
++    model.declutter().map_err(why)?;
++    let passes = Optimizer::codegen().passes.into_iter().map(|pass| Box::new(Few { pass, left: 0 }) as Box<dyn TypedPass>).collect();
++    model.optimize_with_session(&mut Optimizer { passes, steps: None }.session()).map_err(why)?;
++    model.into_runnable().map_err(why)
  }
  
++/// How many weights are made ready to run before the old ones are thrown away.
++const FEW: usize = 4;
++
++/// A step of getting a model ready, a few changes at a time. Getting a weight ready writes it down
++/// again, and the first one is only thrown away when the step ends: all at once, that is the whole
++/// model twice.
++#[derive(Clone, Debug)]
++struct Few {
++    pass: Box<dyn TypedPass>,
++    left: usize,
++}
++
++impl TypedPass for Few {
++    fn reset(&mut self) -> TractResult<()> {
++        self.left = FEW;
++        self.pass.reset()
++    }
++
++    fn next(&mut self, session: &mut OptimizerSession, model: &TypedModel) -> TractResult<Option<TypedModelPatch>> {
++        if self.left == 0 {
++            return Ok(None);
++        }
++        self.left -= 1;
++        self.pass.next(session, model)
++    }
++
++    fn run_direct(&mut self, model: &mut TypedModel) -> TractResult<bool> {
++        self.pass.run_direct(model)
++    }
++}
++
++
+ #[cfg(test)]
+ mod tests {
+     use super::*;
