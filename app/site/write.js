@@ -109,7 +109,8 @@ function moved(caret, moves) {
   for (let i = 0; i + 2 < numbers.length; i += 3) {
     const [start, end, long] = numbers.slice(i, i + 3);
     if (caret < start || (caret === start && start !== end)) break;
-    if (caret < end) return start + shift + Math.min(caret - start, long);
+    // In a word that was changed: after it, so that what is written next does not land inside it.
+    if (caret < end) return start + shift + long;
     shift += long - (end - start);
   }
   return caret + shift;
