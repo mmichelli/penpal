@@ -2351,8 +2351,6 @@ dependencies = [
 [[package]]
 name = "harper-core"
 version = "3.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e297ce4ebe1d64b3dc938cf02e7b6b692634c069dc4c67549941bd5cf7b85754"
 dependencies = [
  "ammonia",
  "bitflags",
@@ -4952,8 +4950,6 @@ dependencies = [
 [[package]]
 name = "tract-linalg"
 version = "0.23.12"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4a005c6646c170ecee8dd1669f8e4ebddffd0d4f13dc9f0a7109a8a89b331bc8"
 dependencies = [
  "byteorder",
  "cc",

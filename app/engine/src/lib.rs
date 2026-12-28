@@ -15,17 +15,21 @@ const PART: char = '\u{1f}';
 const OFFER: char = '\u{1d}';
 const ONE: char = '\u{1e}';
 
+/// Two of these run side by side in a page: one answers with the dictionary and the rules, the other reads with the
+/// model, and never loads the dictionary.
 #[derive(Default)]
 pub struct Engine {
-    checker: Checker,
+    checker: Option<Checker>,
     names: Table,
     typing: Option<Typing>,
 }
 
 impl Engine {
-    /// Small takes about 200 MB less memory. In a browser it is more than twice as slow.
-    pub fn open(&mut self, layers: &[u8], table: Vec<u8>, words: &[u8], small: bool) -> Result<(), String> {
-        self.typing = Some(Typing::of_size(layers, table, words, small)?);
+    /// The model keeps its weights small: 200 MB less memory, and nearly as fast. It reads `at_once` pieces of words.
+    pub fn open(&mut self, layers: &[u8], table: Vec<u8>, words: &[u8], at_once: usize) -> Result<(), String> {
+        let mut typing = Typing::of_size(layers, table, words, true)?;
+        typing.remember(400, at_once);
+        self.typing = Some(typing);
         Ok(())
     }
 
@@ -38,23 +42,18 @@ impl Engine {
     /// A word that lacks its apostrophe can make the word beside it look wrong: "hows it going" was read as "how is
     /// going". So the text is also read with the apostrophe put back, and where that clears up what is beside it, the
     /// apostrophe was all that was missing. Else it is only one of the things that are offered.
-    pub fn check(&mut self, text: &str, model: bool) -> Vec<Found> {
-        let mut found = self.look(text, model);
+    ///
+    /// `read` is what the model said of each of `texts(text)`.
+    pub fn check(&mut self, text: &str, read: Option<Vec<Vec<Fix>>>) -> Vec<Found> {
+        let mut read = read.unwrap_or_default().into_iter();
+        let mut found = self.look(text, read.next());
         its_before_a_number(text, &mut found);
         let bare = apostrophe::missing(text, &self.names);
         if bare.is_empty() {
             found.sort_by_key(|f| f.start);
             return found;
         }
-        let mut whole = String::with_capacity(text.len() + bare.len());
-        let mut done = 0;
-        for word in &bare {
-            whole.push_str(&text[done..word.at]);
-            whole.push('\'');
-            done = word.at;
-        }
-        whole.push_str(&text[done..]);
-        let again = self.look(&whole, model);
+        let again = self.look(&whole(text, &bare), read.next());
 
         // What is found is counted in letters.
         let letters = |byte: usize| text[..byte].chars().count();
@@ -82,20 +81,33 @@ impl Engine {
         found
     }
 
-    fn look(&mut self, text: &str, model: bool) -> Vec<Found> {
-        let mut found = self.checker.check(text, &self.names);
+    /// What the model has to read before `check` can say all of it: the text, and the same with its apostrophes.
+    pub fn texts(&self, text: &str) -> Vec<String> {
+        let bare = apostrophe::missing(text, &self.names);
+        let again = (!bare.is_empty()).then(|| whole(text, &bare));
+        std::iter::once(text.to_string()).chain(again).collect()
+    }
+
+    /// What the model says of one text.
+    pub fn read(&self, text: &str) -> Vec<Fix> {
+        self.typing.as_ref().and_then(|t| t.fixes(text).ok()).unwrap_or_default()
+    }
+
+    fn look(&mut self, text: &str, fixes: Option<Vec<Fix>>) -> Vec<Found> {
+        let checker = self.checker.get_or_insert_with(Checker::for_writing);
+        let mut found = checker.check(text, &self.names);
         // The page remembers what it was told, so nothing of the text is kept here.
-        self.checker.forget();
-        if let Some(fixes) = self.typing.as_ref().filter(|_| model).and_then(|t| t.fixes(text).ok()) {
+        checker.forget();
+        if let Some(fixes) = fixes {
             let fixes = fixes.into_iter().filter(|f| !matches!(f.slip, Slip::Ask) || asks(text, f.start));
-            found = self.checker.with_typing(text, found, fixes.map(as_found).collect(), &self.names);
+            found = checker.with_typing(text, found, fixes.map(as_found).collect(), &self.names);
         }
         found.iter_mut().filter(|f| f.kind == Kind::Spelling).for_each(|f| f.why = "Spelling".into());
         found
     }
 
     /// The same as text, with places counted as a browser counts them.
-    pub fn told(&mut self, text: &str, model: bool) -> String {
+    pub fn told(&mut self, text: &str, read: Option<Vec<Vec<Fix>>>) -> String {
         let mut places = vec![0];
         places.extend(text.chars().scan(0, |at, c| {
             *at += c.len_utf16();
@@ -112,7 +124,7 @@ impl Engine {
             let sure = if f.sure { "sure" } else { "ask" };
             [&places[f.start].to_string(), &places[f.end].to_string(), kind, sure, &f.why, &offers].map(|s| s.to_string()).join(&PART.to_string())
         };
-        self.check(text, model).into_iter().map(one).collect::<Vec<_>>().join(&ONE.to_string())
+        self.check(text, read).into_iter().map(one).collect::<Vec<_>>().join(&ONE.to_string())
     }
 }
 
@@ -152,6 +164,40 @@ fn asks(text: &str, place: usize) -> bool {
     let first = first.trim_matches(|c: char| !c.is_alphabetic()).to_lowercase().replace('’', "'");
     ASKING.contains(&first.as_str())
 }
+
+/// The text with the apostrophes that it lacks.
+fn whole(text: &str, bare: &[apostrophe::Bare]) -> String {
+    let mut whole = String::with_capacity(text.len() + bare.len());
+    let mut done = 0;
+    for word in bare {
+        whole.push_str(&text[done..word.at]);
+        whole.push('\'');
+        done = word.at;
+    }
+    whole.push_str(&text[done..]);
+    whole
+}
+
+/// What the model said, as text for the other worker: a line for each thing to put right.
+fn packed(fixes: &[Fix]) -> String {
+    let slip = |fix: &Fix| SLIPS.iter().position(|s| *s == fix.slip).unwrap_or_default();
+    fixes.iter().map(|f| format!("{}{PART}{}{PART}{}{PART}{}{ONE}", f.start, f.end, slip(f), f.to)).collect()
+}
+
+fn unpacked(said: &str) -> Vec<Fix> {
+    let one = |line: &str| {
+        let mut part = line.splitn(4, PART);
+        let mut number = || part.next()?.parse::<usize>().ok();
+        let (start, end, slip) = (number()?, number()?, *SLIPS.get(number()?)?);
+        Some(Fix { start, end, slip, to: part.next()?.to_string() })
+    };
+    said.split(ONE).filter_map(one).collect()
+}
+
+const SLIPS: [Slip; 12] = [
+    Slip::Spelling, Slip::Alike, Slip::Other, Slip::Space, Slip::Mark, Slip::Comma, Slip::NoComma, Slip::Ask, Slip::Stop, Slip::One,
+    Slip::Missing, Slip::Extra,
+];
 
 fn as_found(fix: Fix) -> Found {
     let (kind, why) = match fix.slip {
@@ -205,9 +251,9 @@ pub unsafe extern "C" fn done(at: *mut u8, long: usize) {
 /// Each place came from `room`, with that length.
 // Outside a browser, "open" is a name of the system's own.
 #[cfg_attr(target_arch = "wasm32", no_mangle)]
-pub unsafe extern "C" fn open(layers: *mut u8, a: usize, table: *mut u8, b: usize, words: *mut u8, c: usize, small: bool) -> *mut u8 {
+pub unsafe extern "C" fn open(layers: *mut u8, a: usize, table: *mut u8, b: usize, words: *mut u8, c: usize, at_once: usize) -> *mut u8 {
     let (layers, table, words) = (taken(layers, a), taken(table, b), taken(words, c));
-    given(ENGINE.with_borrow_mut(|e| e.open(&layers, table, &words, small)).err().unwrap_or_default())
+    given(ENGINE.with_borrow_mut(|e| e.open(&layers, table, &words, at_once)).err().unwrap_or_default())
 }
 
 /// # Safety
@@ -218,12 +264,46 @@ pub unsafe extern "C" fn names(at: *mut u8, long: usize) {
     ENGINE.with_borrow_mut(|e| e.names(&String::from_utf8_lossy(&sheet)));
 }
 
+/// What the dictionary and the rules find.
+///
 /// # Safety
 /// `at` came from `room(long)`.
 #[no_mangle]
-pub unsafe extern "C" fn check(at: *mut u8, long: usize, model: bool) -> *mut u8 {
+pub unsafe extern "C" fn check(at: *mut u8, long: usize) -> *mut u8 {
     let text = taken(at, long);
-    given(ENGINE.with_borrow_mut(|e| e.told(&String::from_utf8_lossy(&text), model)))
+    given(ENGINE.with_borrow_mut(|e| e.told(&String::from_utf8_lossy(&text), None)))
+}
+
+/// What the model has to read for a text, a line each.
+///
+/// # Safety
+/// `at` came from `room(long)`.
+#[no_mangle]
+pub unsafe extern "C" fn texts(at: *mut u8, long: usize) -> *mut u8 {
+    let text = taken(at, long);
+    given(ENGINE.with_borrow(|e| e.texts(&String::from_utf8_lossy(&text)).join("\n")))
+}
+
+/// The model reads those lines, and gives a line back for each.
+///
+/// # Safety
+/// `at` came from `room(long)`.
+#[no_mangle]
+pub unsafe extern "C" fn read_all(at: *mut u8, long: usize) -> *mut u8 {
+    let texts = taken(at, long);
+    let texts = String::from_utf8_lossy(&texts);
+    given(ENGINE.with_borrow(|e| texts.split('\n').map(|t| packed(&e.read(t))).collect::<Vec<_>>().join("\n")))
+}
+
+/// Everything that is found: the text, and what `read_all` gave for it.
+///
+/// # Safety
+/// Each place came from `room`, with that length.
+#[no_mangle]
+pub unsafe extern "C" fn check_all(at: *mut u8, long: usize, said: *mut u8, b: usize) -> *mut u8 {
+    let (text, said) = (taken(at, long), taken(said, b));
+    let read = String::from_utf8_lossy(&said).split('\n').map(unpacked).collect();
+    given(ENGINE.with_borrow_mut(|e| e.told(&String::from_utf8_lossy(&text), Some(read))))
 }
 
 /// The rules load a small tagger, and before its numbers are read in it fills itself with any numbers at all.
@@ -241,7 +321,7 @@ mod tests {
 
     /// Without the model: what is offered for each word that lacks its apostrophe, and where it is.
     fn told(text: &str) -> Vec<(String, String)> {
-        let found = Engine::default().check(text, false);
+        let found = Engine::default().check(text, None);
         found.into_iter().map(|f| (text.chars().skip(f.start).take(f.end - f.start).collect(), f.offers.first().cloned().unwrap_or_default())).collect()
     }
 
@@ -266,6 +346,21 @@ mod tests {
         assert!(!asks("My dog", 3));
         assert!(!asks("We bought:\n- milk", 13));
         assert!(!asks("Is it? A day at the beach", 20));
+    }
+
+    #[test]
+    fn what_the_model_says_survives_the_way_between_two_workers() {
+        let fixes: Vec<Fix> = SLIPS.iter().enumerate().map(|(n, slip)| Fix { start: n, end: n + 2, to: format!("a {n}, b"), slip: *slip }).collect();
+        assert_eq!(unpacked(&packed(&fixes)), fixes);
+        assert!(unpacked("").is_empty());
+        let e = Engine::default();
+        assert_eq!(e.texts("Its fine, hows it going"), ["Its fine, hows it going", "Its fine, how's it going"]);
+        assert_eq!(e.texts("All is well."), ["All is well."]);
+    }
+
+    #[test]
+    fn to_and_too_are_told_apart_in_writing() {
+        assert_eq!(told("He goes too the restroom."), [("too".to_string(), "to".to_string())]);
     }
 
     #[test]

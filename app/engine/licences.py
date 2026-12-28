@@ -22,7 +22,8 @@ for package in packages:
     name, version = name.split()[:2]
     if name == "engine":
         continue
-    print(f"- {name} {version[1:]}: {licence} {source}".rstrip())
+    changed = " (changed here: see app/engine/get-parts.sh)" if (HERE / "parts" / name).is_dir() else ""
+    print(f"- {name} {version[1:]}: {licence} {source}".rstrip() + changed)
     for registry in REGISTRIES:
         folder = registry / f"{name}-{version[1:]}"
         for file in sorted(folder.glob("*")) if folder.is_dir() else []:

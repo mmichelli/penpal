@@ -246,17 +246,25 @@ const orders = {
   },
 };
 
-let checker = null, late = 0, slow = 0;
+let checker = null, model = null, late = 0, slow = 0;
 // With `all` the whole checker, also where there is little memory.
 function startChecker(all) {
   checker?.terminate();
+  model?.terminate();
+  model = null;
   clearTimeout(late);
   clearTimeout(slow);
   if (location.protocol === 'file:') return tell('help', 'file');
-  // A phone or tablet has little memory for a page: there the model is kept small, which is slower.
-  // An iPad says that it is a Mac, but a Mac has no touch screen.
-  const light = /Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent)) || navigator.deviceMemory <= 4;
-  checker = new Worker(!all && navigator.deviceMemory <= 2 ? 'worker.js#small' : light ? 'worker.js#light' : 'worker.js');
+  // The rules in one worker and the model in another: the rules answer at once, also while the model reads.
+  const alone = !all && navigator.deviceMemory <= 2;
+  checker = new Worker(alone ? 'worker.js#small' : 'worker.js#rules');
+  if (!alone) {
+    model = new Worker('worker.js#model');
+    model.onerror = () => { clearTimeout(slow); tell('help', 'part'); };
+    const { port1, port2 } = new MessageChannel();
+    checker.postMessage(port1, [port1]);
+    model.postMessage(port2, [port2]);
+  }
   checker.onerror = () => tell('help', 'failed');
   checker.onmessage = event => {
     clearTimeout(late);
@@ -317,7 +325,8 @@ window.__bw_hooks = {
       if (data === 'again') return startChecker(true);
       checker?.postMessage(data);
       clearTimeout(late);
-      if (!data.startsWith('names')) late = setTimeout(() => { checker.terminate(); tell('help', 'failed'); }, 30000);
+      // The rules take a moment. The model may take its time: nobody waits for it.
+      if (data.startsWith('rules')) late = setTimeout(() => { checker.terminate(); model?.terminate(); tell('help', 'failed'); }, 30000);
     },
   },
 };

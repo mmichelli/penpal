@@ -27,9 +27,6 @@ pub enum Back { None, Put { start: u64, long: u64, old: str }, Text { note: Note
 
 fn has_rules(s: Editor) -> bool { s.help == .Rules || s.help == .On || s.help == .Part || s.help == .Slow || s.help == .Small }
 
-/// The whole checker is here or on its way, so better words than those of the rules alone come soon: they say "gong" for "gonig".
-fn better_soon(s: Editor) -> bool { s.help == .Rules || s.help == .On }
-
 pub struct Finding {
     replacing: bool = false
     what: str = ""
@@ -208,7 +205,6 @@ fn choose(s: Editor, line: Line, start: u64) -> Vec<u64> {
     for k in 0..line.found.len() {
         let m = line.found[k]
         if s.typing && start + m.end == s.caret { continue }
-        if m.weak && better_soon(s) { continue }
         if m.kind != "yours" && is_own(s, m.was) { continue }
         if !m.offers.is_empty() && small(m.offers[0]) == small(m.was) && opens_item(line.text, byte_at(line.text, m.start)) { continue }
         if !s.kept.is_empty() && s.kept.contains(about(line, m)) { continue }
@@ -284,15 +280,16 @@ fn read_short(mut s: Editor) {
 }
 
 /// Sends the next line to the checker: from the caret on, and then what is above it. The quick rules first, and then all of it.
+/// The rules do not wait for the model: a line they have not read goes before one that the model is at, which is asked again after.
 fn read_on(mut s: Editor, mut cmds: web.Cmds<EditorMsg>) {
-    if s.asked != NONE || !has_rules(s) || s.busy { return }
+    if (s.asked != NONE && !s.asked_all) || !has_rules(s) || s.busy { return }
     let here: u64 = 0
     let at: u64 = 0
     while here + 1 < s.lines.len() && at + s.lines[here].long < s.caret {
         at += s.lines[here].long + 1
         here += 1
     }
-    let most = if s.help == .On { ALL } else { RULES }
+    let most = if s.help == .On && s.asked == NONE { ALL } else { RULES }
     for want in [RULES, ALL] {
         if want > most { break }
         for n in 0..s.lines.len() {
@@ -315,13 +312,14 @@ fn told(mut s: Editor, data: str) {
     if head.len() < 3 { return }
     let id = number(head[0], NONE)
     let rev = number(head[1], NONE)
-    // An answer to an older question, or only from the rules when all of it was asked since.
-    if id != s.asked || rev != s.asked_rev || (head[2] == "all") != s.asked_all { return }
-    s.asked = NONE
+    let all = head[2] == "all"
+    if id == s.asked && rev == s.asked_rev && all == s.asked_all { s.asked = NONE }
     for i in 0..s.lines.len() {
         if s.lines[i].id != id { continue }
         // Written in since, or somebody is writing now: it is read again.
         if s.lines[i].wrote != rev || s.busy { return }
+        // All of it was read in the meantime, so what the rules say is old.
+        if s.lines[i].read == ALL && !all { return }
         let found = Vec.new<Mark>()
         for one in data[split + 1..data.len()].clone().split("\u{1e}") {
             let part = one.split("\u{1f}")
@@ -333,7 +331,7 @@ fn told(mut s: Editor, data: str) {
             for offer in part[5].split("\u{1d}") { if offers.len() < 3 && !offers.contains(offer) { offers.push(offer.clone()) } }
             let one = Mark {
                 start, end, sure: part[3] == "sure", kind: part[2].clone(), why: part[4].clone()
-                was: cut(s.lines[i].text, start, end), offers: move offers, weak: !s.asked_all && part[2] == "spelling"
+                was: cut(s.lines[i].text, start, end), offers: move offers, weak: !all && part[2] == "spelling"
             }
             // Read before by the whole checker: what that said stays until it has read the line again.
             if one.weak { for old in s.lines[i].found { if !old.weak && old.start == start && old.end == end && old.was == one.was { one = old.clone() } } }
@@ -341,7 +339,7 @@ fn told(mut s: Editor, data: str) {
         }
         s.lines[i].found = move found
         s.lines[i].shown = []
-        s.lines[i].read = if s.asked_all { ALL } else { RULES }
+        s.lines[i].read = if all { ALL } else { RULES }
         s.turn += 1
         s.lines[i].rev = s.turn
         return

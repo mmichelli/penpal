@@ -1,3 +1,21 @@
+diff --git i/crates/core/src/check.rs w/crates/core/src/check.rs
+index 28b404d..40e76fd 100644
+--- i/crates/core/src/check.rs
++++ w/crates/core/src/check.rs
+@@ -121,6 +121,13 @@ impl Default for Checker {
+ }
+ 
+ impl Checker {
++    /// For what somebody writes, not says: there "too my room" is a slip of the pen, and this rule is right about it.
++    pub fn for_writing() -> Self {
++        let mut checker = Self::default();
++        checker.rules.config.set_rule_enabled("ToTwoToo", true);
++        checker
++    }
++
+     /// Parts remembered before starting again: more than any document has.
+     const MOST: usize = 5000;
+ 
 diff --git i/crates/tidy/Cargo.toml w/crates/tidy/Cargo.toml
 index 09a79da..b3dad2a 100644
 --- i/crates/tidy/Cargo.toml
@@ -46,10 +64,10 @@ index fe460c7..cd8b6ba 100644
  mod pieces;
 diff --git i/crates/tidy/src/mending.rs w/crates/tidy/src/mending.rs
 new file mode 100644
-index 0000000..457d283
+index 0000000..8a1f800
 --- /dev/null
 +++ w/crates/tidy/src/mending.rs
-@@ -0,0 +1,720 @@
+@@ -0,0 +1,763 @@
 +//! The second model for typing, which says more than which word was meant.
 +//!
 +//! Of every word it says whether it stands, is one too many, is one word with the next, was meant
@@ -64,7 +82,7 @@ index 0000000..457d283
 +use crate::typing::{self as shared, Fix, Fours, Slip, AT_ONCE, PASSES, SPOKEN, WORDS};
 +use serde::Deserialize;
 +use std::collections::{HashMap, HashSet};
-+use std::sync::Arc;
++use std::sync::{Arc, Mutex};
 +use tract_linalg::multithread::{multithread_tract_scope, Executor};
 +use tract_onnx::prelude::*;
 +
@@ -114,6 +132,12 @@ index 0000000..457d283
 +    rows: Vec<usize>,
 +    lean: Vec<f32>,
 +    rules: Rules,
++    /// What was read before, and what came of it.
++    kept: Mutex<HashMap<Part, Vec<Now>>>,
++    /// How many of those to keep. None, unless it is asked for: they hold what somebody wrote.
++    most: usize,
++    /// How many pieces of words to read at once.
++    at_once: usize,
 +}
 +
 +/// When what it says is believed.
@@ -142,11 +166,19 @@ index 0000000..457d283
 +}
 +
 +/// A word as it is now, and the written ones it came from.
-+#[derive(Debug, Clone, PartialEq)]
++#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 +struct Now {
 +    word: String,
 +    from: usize,
 +    to: usize,
++}
++
++/// All that an answer hangs on: the words, whether they begin the line, and the word after them.
++#[derive(PartialEq, Eq, Hash)]
++struct Part {
++    words: Vec<Now>,
++    begins: bool,
++    beyond: Option<String>,
 +}
 +
 +/// What the model says of one word.
@@ -186,6 +218,9 @@ index 0000000..457d283
 +                kin: file.kin,
 +                signs: file.signs,
 +            },
++            kept: Mutex::default(),
++            most: 0,
++            at_once: AT_ONCE,
 +        })
 +    }
 +
@@ -220,12 +255,38 @@ index 0000000..457d283
 +        let mut from = 0;
 +        while from < now.len() {
 +            let to = self.reach(now, from);
-+            let part: Vec<&str> = now[from..to].iter().map(|n| &n.word[..]).collect();
-+            let says = self.ask(&part)?;
-+            out.extend(self.rules.judge(&now[from..to], &says, from == 0, now.get(to).map(|n| &n.word[..])));
++            let first = now[from].from;
++            let moved = |n: &Now, by: usize| Now { word: n.word.clone(), from: n.from + by, to: n.to + by };
++            let words = now[from..to].iter().map(|n| Now { word: n.word.clone(), from: n.from - first, to: n.to - first }).collect();
++            let part = Part { words, begins: from == 0, beyond: now.get(to).map(|n| n.word.clone()) };
++            out.extend(self.read(part)?.iter().map(|n| moved(n, first)));
 +            from = to;
 +        }
 +        Ok(out)
++    }
++
++    /// One part, or what came of it the last time.
++    fn read(&self, part: Part) -> Result<Vec<Now>, String> {
++        if let Some(before) = self.kept.lock().unwrap_or_else(|e| e.into_inner()).get(&part) {
++            return Ok(before.clone());
++        }
++        let words: Vec<&str> = part.words.iter().map(|n| &n.word[..]).collect();
++        let done = self.rules.judge(&part.words, &self.ask(&words)?, part.begins, part.beyond.as_deref());
++        if self.most > 0 {
++            let mut kept = self.kept.lock().unwrap_or_else(|e| e.into_inner());
++            if kept.len() >= self.most {
++                kept.clear();
++            }
++            kept.insert(part, done.clone());
++        }
++        Ok(done)
++    }
++
++    /// Keeps what was read, up to so many parts, so that the same is not read twice. With smaller parts less is read
++    /// again when somebody writes on, and the model sees less around each word.
++    pub fn remember(&mut self, most: usize, at_once: usize) {
++        self.most = most;
++        self.at_once = at_once.clamp(8, AT_ONCE);
 +    }
 +
 +    /// How far can be read at once: to the end of a sentence, if there is one in the second half.
@@ -233,7 +294,7 @@ index 0000000..457d283
 +        let (mut long, mut to) = (2, from);
 +        while to < now.len() {
 +            long += shared::cut(&self.pieces, &now[to].word, to > from).0.len();
-+            if long > AT_ONCE && to > from {
++            if long > self.at_once && to > from {
 +                let ends = |n: &usize| now[*n].word.ends_with(['.', '?', '!']);
 +                return (from + (to - from) / 2..to).rev().find(ends).map_or(to, |n| n + 1);
 +            }
@@ -248,7 +309,7 @@ index 0000000..457d283
 +        for (n, word) in words.iter().enumerate() {
 +            let (mut cut, at) = shared::cut(&self.pieces, word, n > 0);
 +            // One word can be longer than all that is read at once.
-+            cut.truncate(AT_ONCE - 2);
++            cut.truncate(self.at_once - 2);
 +            if cut.is_empty() {
 +                cut.push(self.pieces.special("[UNK]")?);
 +            }
@@ -771,7 +832,7 @@ index 0000000..457d283
 +    }
 +}
 diff --git i/crates/tidy/src/typing.rs w/crates/tidy/src/typing.rs
-index 64ddf7c..392422c 100644
+index 64ddf7c..7aea450 100644
 --- i/crates/tidy/src/typing.rs
 +++ w/crates/tidy/src/typing.rs
 @@ -6,8 +6,12 @@
@@ -933,7 +994,7 @@ index 64ddf7c..392422c 100644
  }
  
  fn halves(byte: u8) -> [f32; 2] {
-@@ -177,19 +230,55 @@ struct Word<'a> {
+@@ -177,19 +230,62 @@ struct Word<'a> {
  impl Typing {
      pub fn open(folder: &Path) -> Result<Typing, String> {
          let read = |name: &str| std::fs::read(folder.join(name)).map_err(|e| format!("{name}: {e}"));
@@ -959,13 +1020,20 @@ index 64ddf7c..392422c 100644
 +        }))
 +    }
 +
++    /// For a page that somebody writes in: what was read is kept, up to so many parts. A service must not ask for this.
++    pub fn remember(&mut self, most: usize, at_once: usize) {
++        if let Kind::Mending(model) = &mut self.0 {
++            model.remember(most, at_once);
+         }
+-        let table = Fours::read(read(TABLE)?, file.rows, file.wide)?;
++    }
++
 +    /// What to put right in `text`, in the order it stands. Lines are read apart.
 +    pub fn fixes(&self, text: &str) -> Result<Vec<Fix>, String> {
 +        match &self.0 {
 +            Kind::Meant(model) => model.fixes(text),
 +            Kind::Mending(model) => model.fixes(text),
-         }
--        let table = Fours::read(read(TABLE)?, file.rows, file.wide)?;
++        }
 +    }
 +
 +    /// What the first kind knows of the place after each word of a line, to learn commas from.
@@ -995,7 +1063,7 @@ index 64ddf7c..392422c 100644
              hands: Executor::multithread_with_name(threads(), "typing"),
              wide: file.wide,
              table,
-@@ -203,7 +292,7 @@ impl Typing {
+@@ -203,7 +299,7 @@ impl Typing {
      }
  
      /// The words to put right in `text`, in the order they stand. Lines are read apart.
@@ -1004,7 +1072,7 @@ index 64ddf7c..392422c 100644
          let mut out = Vec::new();
          let mut at = 0;
          for line in text.split('\n') {
-@@ -236,7 +325,7 @@ impl Typing {
+@@ -236,7 +332,7 @@ impl Typing {
          for part in line.split(char::is_whitespace) {
              let long = part.chars().count();
              if long > 0 {
@@ -1013,7 +1081,7 @@ index 64ddf7c..392422c 100644
                  out.push(Word { start: at, end: at + long, was: part, done: apart.is_some(), now: apart.unwrap_or_else(|| part.to_string()) });
              }
              at += long + 1;
-@@ -244,23 +333,10 @@ impl Typing {
+@@ -244,23 +340,10 @@ impl Typing {
          out
      }
  
@@ -1038,7 +1106,7 @@ index 64ddf7c..392422c 100644
          let (mut from, mut any) = (0, false);
          while from < words.len() {
              let (mut ids, mut to, mut first) = (vec![before], from, Vec::new());
-@@ -278,10 +354,11 @@ impl Typing {
+@@ -278,10 +361,11 @@ impl Typing {
                      some.iter().zip(self.scores(&of)).filter_map(|((n, _), scores)| Some((*n, self.meant(&words[*n].now, scores, helped(words, *n))?))).collect()
                  };
                  let part = look.len().div_ceil(threads()).max(LEAST_EACH);
@@ -1052,7 +1120,7 @@ index 64ddf7c..392422c 100644
                  for (n, now) in new {
                      words[n].done = now.contains(' ');
                      words[n].now = now;
-@@ -308,8 +385,7 @@ impl Typing {
+@@ -308,8 +392,7 @@ impl Typing {
  
      /// What the model knows of the place after each word of a line: the end of that word, and the
      /// beginning of the next.
@@ -1062,7 +1130,7 @@ index 64ddf7c..392422c 100644
          let line = self.lined(words)?;
          let states = self.states(&line.ids)?;
          let next = line.first.iter().skip(1).copied().chain([line.ids.len() - 1]);
-@@ -324,7 +400,7 @@ impl Typing {
+@@ -324,7 +407,7 @@ impl Typing {
      fn lined(&self, words: &[&str]) -> Result<Line, String> {
          let mut line = Line { ids: vec![self.pieces.special("[CLS]")?], first: Vec::new(), last: Vec::new() };
          for (n, word) in words.iter().enumerate() {
@@ -1071,7 +1139,7 @@ index 64ddf7c..392422c 100644
              if line.ids.len() + cut.len() >= AT_ONCE {
                  break;
              }
-@@ -426,19 +502,6 @@ impl Typing {
+@@ -426,19 +509,6 @@ impl Typing {
          }))
      }
  
@@ -1091,7 +1159,7 @@ index 64ddf7c..392422c 100644
      fn states(&self, ids: &[u32]) -> Result<Vec<f32>, String> {
          let mut x = Vec::with_capacity(ids.len() * self.wide);
          ids.iter().for_each(|&i| x.extend(self.table.row(i as usize)));
-@@ -484,7 +547,7 @@ impl Typing {
+@@ -484,7 +554,7 @@ impl Typing {
          // Only the first few are looked at: a word that is close but unlikely was not meant.
          let mut order: Vec<usize> = (1..p.len()).filter(|&n| p[n] > LEAST * all).collect();
          order.sort_by(|&x, &y| p[y].total_cmp(&p[x]));
@@ -1100,7 +1168,7 @@ index 64ddf7c..392422c 100644
          let sure = if here.is_some() { SURE_OF_A_WORD } else { SURE };
          if p[best] / (p[best] + right) <= sure {
              return None;
-@@ -493,21 +556,6 @@ impl Typing {
+@@ -493,21 +563,6 @@ impl Typing {
          Some(format!("{}{to_be}{}", &word[..from], &word[to..]))
      }
  
@@ -1122,7 +1190,7 @@ index 64ddf7c..392422c 100644
      /// What kind of slip it was to write `was` where `now` was meant.
      fn slip(&self, was: &str, now: &str) -> Slip {
          let bare = |w: &str| core(w).map(|(from, to)| small(&w[from..to]));
-@@ -542,6 +590,47 @@ impl Typing {
+@@ -542,6 +597,47 @@ impl Typing {
      }
  }
  
@@ -1170,7 +1238,7 @@ index 64ddf7c..392422c 100644
  /// Whether one of the two words before this one helps a verb, with no sign in between.
  fn helped(words: &[Word], at: usize) -> bool {
      let before = |n: usize| at.checked_sub(n).map(|n| &words[n].now[..]).filter(|w| w.ends_with(char::is_alphanumeric));
-@@ -556,7 +645,7 @@ fn comma(word: &Word) -> Fix {
+@@ -556,7 +652,7 @@ fn comma(word: &Word) -> Fix {
  }
  
  /// Two rows multiplied and added up, sixteen at a time, which is what a processor does at once.
@@ -1179,7 +1247,7 @@ index 64ddf7c..392422c 100644
      let mut sums = [0f32; 16];
      let (a, rest) = a.as_chunks::<16>();
      let (b, tail) = b.as_chunks::<16>();
-@@ -583,7 +672,7 @@ fn core(word: &str) -> Option<(usize, usize)> {
+@@ -583,7 +679,7 @@ fn core(word: &str) -> Option<(usize, usize)> {
  }
  
  /// A word with the capitals and the apostrophe of the one it is put in place of.
@@ -1188,7 +1256,7 @@ index 64ddf7c..392422c 100644
      let long = was.chars().count();
      let out = if long > 2 && was.chars().all(|c| !c.is_lowercase()) {
          word.to_uppercase()
-@@ -597,7 +686,7 @@ fn dressed(word: &str, was: &str) -> String {
+@@ -597,7 +693,7 @@ fn dressed(word: &str, was: &str) -> String {
  
  /// How many slips of the finger are between two words: a letter more, less or other, or two that
  /// changed places.
@@ -1197,7 +1265,7 @@ index 64ddf7c..392422c 100644
      let (a, b): (Vec<char>, Vec<char>) = (a.chars().collect(), b.chars().collect());
      let mut d = vec![vec![0; b.len() + 1]; a.len() + 1];
      for i in 0..=a.len() {
-@@ -617,7 +706,7 @@ fn apart(a: &str, b: &str) -> usize {
+@@ -617,7 +713,7 @@ fn apart(a: &str, b: &str) -> usize {
  }
  
  /// Roughly how a word sounds: its consonants, with the ones that are said alike written alike.
@@ -1206,7 +1274,7 @@ index 64ddf7c..392422c 100644
      let mut w: String = word.chars().filter(char::is_ascii_lowercase).collect();
      for (a, b) in [("tion", "shn"), ("sion", "shn"), ("ough", "o"), ("augh", "o"), ("igh", "i"), ("ph", "f")] {
          w = w.replace(a, b);
-@@ -645,11 +734,12 @@ fn sound(word: &str) -> String {
+@@ -645,11 +741,12 @@ fn sound(word: &str) -> String {
      out.into_iter().collect()
  }
  
@@ -1223,7 +1291,7 @@ index 64ddf7c..392422c 100644
      let graph = proto.graph.as_mut().ok_or("the typing model is empty")?;
      let scales: HashMap<String, Vec<f32>> = graph
          .initializer
-@@ -657,22 +747,125 @@ fn layers(file: &Path, wide: usize) -> Result<Arc<TypedRunnableModel>, String> {
+@@ -657,22 +754,125 @@ fn layers(file: &Path, wide: usize) -> Result<Arc<TypedRunnableModel>, String> {
          .filter_map(|t| Some((t.name.strip_suffix(" scale")?.to_string(), t.raw_data.as_chunks().0.iter().map(|b| f32::from_le_bytes(*b)).collect())))
          .collect();
      graph.initializer.retain(|t| !t.name.ends_with(" scale"));
@@ -1298,7 +1366,7 @@ index 64ddf7c..392422c 100644
 +    let users = &model.node(from).outputs[0].successors;
 +    ensure!(users.len() == 1, "used in {} places", users.len());
 +    let (user, slot) = (model.node(users[0].node), users[0].slot);
-+    let op = user.op_as::<EinSum>().with_context(|| format!("not multiplied with, but {:?} {:?}", user.op, model.node(user.outputs[0].successors.first().map(|s| s.node).unwrap_or(0)).op))?;
++    let op = user.op_as::<EinSum>().context("a small weight that nothing is multiplied with")?;
 +    ensure!(user.inputs.len() == 2);
 +    // The file has a row for each input and a column for each output.
 +    let (inputs, outputs) = (sides[0], sides[1]);

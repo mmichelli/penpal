@@ -272,6 +272,10 @@ fn more_panel(mut v: web.View<EditorMsg>, s: Editor) {
             v.text("Host it yourself")
         }
     }
+    v.p { v =>
+        v.class("quiet foot")
+        v.text(checker_words(s))
+    }
     if !s.own.is_empty() {
         v.h3 { v => v.text("Your own words") }
         v.div { v =>
@@ -438,6 +442,17 @@ fn help_box(mut v: web.View<EditorMsg>, s: Editor, line: Line, m: Mark) {
                 }
             }
         }
+    }
+}
+
+/// Which checker is at work, for whoever wants to know.
+fn checker_words(s: Editor) -> str {
+    match s.help {
+        .On => "Checker: all of it, with model 2"
+        .Rules | .Slow => "Checker: spelling and rules. Model 2 is on its way"
+        .Part | .Small => "Checker: spelling and rules, without the model"
+        .Coming => "Checker: on its way"
+        _ => "Checker: only words that are easy to mix up"
     }
 }
 

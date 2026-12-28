@@ -8,6 +8,7 @@ blood="${BLOOD:-blood}"
 model="${MODEL:-$HOME/.cache/erle/typing-1}"
 mkdir -p out/write
 [ -d engine/erle ] || engine/get-erle.sh
+[ -d engine/parts ] || engine/get-parts.sh
 # The folders of whoever builds this are kept out of what is published.
 (cd engine && nice cargo build --release --offline -j4 --lib --target wasm32-unknown-unknown \
     --config "target.wasm32-unknown-unknown.rustflags=['--remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=cargo', '--remap-path-prefix=$PWD=engine']")

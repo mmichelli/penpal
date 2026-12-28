@@ -193,19 +193,26 @@ test "promise 2 would notice a fix nobody asked for" { verify.breaks("fixes by i
 // 3. An answer about an older text never marks the new one. And 7: a text left alone gets its marks.
 
 @derive(Eq, Ord, Hash, Copy) enum Waits { No, Now, Old }
-@derive(Eq, Ord, Hash, Copy) struct Talk { text: u8, marks: u8, read: u8, busy: bool, waits: Waits, worker: bool }
-@derive(Eq, Ord, Hash, Copy) enum TalkAct { Write { text: u8 }, Pause, Answer, Gone, Wait }
+/// `all`: the open question is for the model. `late`: the model still has an answer to come that nobody waits for.
+@derive(Eq, Ord, Hash, Copy) struct Talk { text: u8, marks: u8, read: u8, busy: bool, waits: Waits, worker: bool, all: bool, late: bool }
+@derive(Eq, Ord, Hash, Copy) enum TalkAct { Write { text: u8 }, Pause, Answer, Late, Gone, Wait }
 @derive(Copy) struct TalkModel { trusts: bool = false, sleeps: bool = false }
 
-/// The next question, if there is one: the rules first and then all of it.
-fn ask(s: Talk) -> Talk { if s.busy || !s.worker || s.waits != .No || s.read >= ALL || s.text == 0 { s } else { Talk { waits: .Now, ..s } } }
+/// The next question, if there is one: the rules first and then all of it. The rules do not wait for the model.
+fn ask(s: Talk) -> Talk {
+    if s.busy || !s.worker || s.read >= ALL || s.text == 0 { return s }
+    if s.waits == .No { return Talk { waits: .Now, all: s.read >= RULES, ..s } }
+    if s.all && s.read < RULES { return Talk { waits: .Now, all: false, late: true, ..s } }
+    s
+}
 
 impl verify.Model<Talk, TalkAct> for TalkModel {
-    fn init(_m: Self, mut out: Vec<Talk>) { out.push(Talk { text: 0, marks: 0, read: 0, busy: false, waits: .No, worker: true }) }
+    fn init(_m: Self, mut out: Vec<Talk>) { out.push(Talk { text: 0, marks: 0, read: 0, busy: false, waits: .No, worker: true, all: false, late: false }) }
     fn actions(_m: Self, s: Talk, mut out: Vec<TalkAct>) {
         for text in [1u8, 2u8] { if s.text != text { out.push(.Write { text }) } }
         if s.busy { out.push(.Pause) }
         if s.worker && s.waits != .No { out.push(.Answer) }
+        if s.worker && s.late { out.push(.Late) }
         if s.worker { out.push(.Gone) }
     }
     fn step(m: Self, s: Talk, a: TalkAct) -> Option<Talk> {
@@ -223,17 +230,18 @@ impl verify.Model<Talk, TalkAct> for TalkModel {
             }
             .Answer => {
                 if !s.worker || s.waits == .No { return .None }
-                let heard = Talk { waits: .No, ..s }
+                let heard = Talk { waits: .No, all: false, ..s }
                 if s.waits == .Old && m.trusts { return .Some(Talk { marks: 3 - s.text, read: ALL, ..heard }) }
                 if m.sleeps && s.waits == .Old { return .Some(heard) }
                 if s.waits == .Old || s.busy { return .Some(ask(heard)) }
-                // The rules come first, and what they say about spelling waits for the rest.
-                let all = s.read >= RULES
-                .Some(ask(Talk { read: if all { ALL } else { RULES }, marks: if all { s.text } else { 0 }, ..heard }))
+                // The rules come first, and what they say is shown at once.
+                .Some(ask(Talk { read: if s.all { ALL } else { RULES }, marks: s.text, ..heard }))
             }
+            // It is about a text that is no longer there.
+            .Late => if s.late { .Some(Talk { late: false, ..s }) } else { .None }
             .Gone => {
                 if !s.worker { return .None }
-                let gone = Talk { worker: false, waits: .No, ..s }
+                let gone = Talk { worker: false, waits: .No, all: false, late: false, ..s }
                 if s.busy || s.text == 0 { return .Some(gone) }
                 // Nothing better comes any more, so what the rules said is shown.
                 if s.read != NOT_READ { return .Some(Talk { marks: s.text, ..gone }) }
@@ -248,7 +256,7 @@ impl verify.Model<Talk, TalkAct> for TalkModel {
 }
 impl verify.Named<TalkAct> for TalkModel {
     fn action_name(_m: Self, a: TalkAct) -> str {
-        match a { .Write { text } => "write $text", .Pause => "pause", .Answer => "answer", .Gone => "gone", .Wait => "wait" }
+        match a { .Write { text } => "write $text", .Pause => "pause", .Answer => "answer", .Late => "late", .Gone => "gone", .Wait => "wait" }
     }
 }
 
@@ -279,6 +287,7 @@ impl verify.Sut<Talk, TalkAct> for TalkWorld {
             .Write { text } => write_all(mut k.w, talk_text(text))
             .Pause => pause(mut k.w)
             .Answer => answer(mut k.w)
+            .Late => answer_late(mut k.w)
             .Gone => {
                 k.w.worker = false
                 k.w.waits = []
@@ -298,7 +307,7 @@ impl verify.Sut<Talk, TalkAct> for TalkWorld {
             for n in [1u8, 2u8] { for h in places(talk_text(n), word, true, true) { if h.start == m.start { marks = n } } }
         }
         let waits: Waits = if s.asked == NONE { .No } else if s.asked == line.id && s.asked_rev == line.wrote { .Now } else { .Old }
-        Talk { text, marks, read: if text == 0 { 0 } else { line.read }, busy: s.busy, waits, worker: k.w.worker }
+        Talk { text, marks, read: if text == 0 { 0 } else { line.read }, busy: s.busy, waits, worker: k.w.worker, all: s.asked != NONE && s.asked_all, late: k.w.waits.len() > (if s.asked == NONE { 0u64 } else { 1u64 }) }
     }
 }
 

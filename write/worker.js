@@ -1,6 +1,6 @@
 // The full checker, away from the page so that typing never waits for it. Everything is fetched from the folder this is
 // in, once, and kept in the browser. The text comes from the page and goes nowhere else.
-const FILES = ["checker-engine-972965b2e9.gz","checker-layers-835c977b2a.gz","checker-table-488130e9c2.gz","checker-words-85d0ae9592.gz"];
+const FILES = ["checker-engine-2ad13d132d.gz","checker-layers-835c977b2a.gz","checker-table-488130e9c2.gz","checker-words-85d0ae9592.gz"];
 let engine;
 
 async function file(name) {
@@ -34,33 +34,81 @@ function take(place) {
   return text;
 }
 const say = (what, text) => postMessage({ what, text });
+const told = text => give(new TextEncoder().encode(text));
 
-async function start() {
-  const module = await WebAssembly.compile(await file(FILES[0]));
+// Two of these run side by side, so that the rules never wait for the model. '#rules' answers the page. '#model'
+// only reads what the first one sends. '#small' is the rules alone.
+const PART = globalThis.location?.hash.slice(1);
+// How many pieces of words the model reads at once: some four sentences. With 256 it is no better, and a long
+// paragraph is slow to write on; with 64 it begins to miss things.
+const AT_ONCE = 96;
+let other;
+
+async function start(module) {
   // Parts that a browser would need for time and chance. Nothing calls them.
   const none = {};
   for (const { module: from, name } of WebAssembly.Module.imports(module)) (none[from] ??= {})[name] = () => { throw Error(name); };
   engine = (await WebAssembly.instantiate(module, none)).exports;
-  if (globalThis.location?.hash === '#small') return say('help', 'small');
-  say('help', 'rules');
+}
+
+async function model() {
+  const port = await met;
+  const module = new Promise(done => { port.onmessage = event => done(event.data); });
+  let next = null;
+  // Only the newest is read: whatever waited while this was reading has been written over since.
+  const read = () => {
+    const { about, line, texts } = next;
+    next = null;
+    port.postMessage({ about, line, read: take(engine.read_all(...told(texts))) });
+  };
   try {
-    const [layers, table, words] = await Promise.all(FILES.slice(1).map(file));
-    const wrong = take(engine.open(...give(layers), ...give(table), ...give(words), globalThis.location?.hash === '#light'));
-    say('help', wrong ? 'part' : 'all');
+    const [ready, layers, table, words] = await Promise.all([module, ...FILES.slice(1).map(file)]);
+    await start(ready);
+    if (take(engine.open(...give(layers), ...give(table), ...give(words), AT_ONCE))) throw Error('open');
+    port.onmessage = event => {
+      if (!next) setTimeout(() => { try { read(); } catch { port.postMessage({ help: 'part' }); } });
+      next = event.data;
+    };
+    port.postMessage({ help: 'all' });
   } catch {
-    say('help', 'part');
+    port.postMessage({ help: 'part' });
   }
   forgetOld().catch(() => {});
 }
-start().catch(() => say('help', 'failed'));
 
-onmessage = event => {
-  const [what, ...rest] = event.data.split('\n');
-  const bytes = new TextEncoder().encode(rest.slice(what === 'names' ? 0 : 1).join('\n'));
+async function rules() {
+  const module = await WebAssembly.compile(await file(FILES[0]));
+  await start(module);
+  if (PART === 'small') return say('help', 'small');
+  say('help', 'rules');
+  other = await met;
+  other.onmessage = ({ data }) => {
+    if (data.help) return say('help', data.help);
+    answer(() => `${data.about}\n${take(engine.check_all(...told(data.line), ...told(data.read)))}`);
+  };
+  // The same engine, made ready once for both.
+  other.postMessage(module);
+}
+
+function answer(found) {
   try {
-    if (what === 'names') return engine.names(...give(bytes));
-    say('found', `${rest[0]}\n${take(engine.check(...give(bytes), what === 'all'))}`);
+    say('found', found());
   } catch {
     say('help', 'failed');
   }
+}
+
+// The page gives each of the two one end of a line between them, and after that sends the rules its questions.
+let meet;
+const met = new Promise(done => { meet = done; });
+onmessage = event => {
+  if (typeof event.data !== 'string') return meet(event.data);
+  const [what, ...rest] = event.data.split('\n');
+  if (what === 'names') return engine.names(...told(rest.join('\n')));
+  const about = rest[0], line = rest.slice(1).join('\n');
+  if (what === 'all') return other.postMessage({ about, line, texts: take(engine.texts(...told(line))) });
+  answer(() => `${about}\n${take(engine.check(...told(line)))}`);
 };
+
+if (PART === 'model') model();
+else rules().catch(() => say('help', 'failed'));

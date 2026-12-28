@@ -98,7 +98,7 @@ The source of each is on https://crates.io/crates/<name>, at the version named h
 - getrandom 0.4.4: MIT OR Apache-2.0 https://github.com/rust-random/getrandom
 - half 2.7.1: MIT OR Apache-2.0 https://github.com/VoidStarKat/half-rs
 - harper-brill 3.2.0: Apache-2.0 https://github.com/automattic/harper
-- harper-core 3.2.0: Apache-2.0 https://github.com/automattic/harper
+- harper-core 3.2.0: Apache-2.0 https://github.com/automattic/harper (changed here: see app/engine/get-parts.sh)
 - harper-pos-utils 3.2.0: Apache-2.0 https://github.com/automattic/harper
 - harper-thesaurus 3.2.0: Apache-2.0 https://github.com/automattic/harper
 - hashbrown 0.15.5: MIT OR Apache-2.0 https://github.com/rust-lang/hashbrown
@@ -226,7 +226,7 @@ The source of each is on https://crates.io/crates/<name>, at the version named h
 - tract-data 0.23.12: MIT OR Apache-2.0 https://github.com/sonos/tract
 - tract-extra 0.23.12: MIT OR Apache-2.0 https://github.com/sonos/tract
 - tract-hir 0.23.12: MIT OR Apache-2.0 https://github.com/sonos/tract
-- tract-linalg 0.23.12: MIT OR Apache-2.0 https://github.com/sonos/tract
+- tract-linalg 0.23.12: MIT OR Apache-2.0 https://github.com/sonos/tract (changed here: see app/engine/get-parts.sh)
 - tract-nnef 0.23.12: MIT OR Apache-2.0 https://github.com/sonos/tract
 - tract-onnx 0.23.12: MIT OR Apache-2.0 https://github.com/sonos/tract
 - tract-onnx-opl 0.23.12: MIT OR Apache-2.0 https://github.com/sonos/tract
