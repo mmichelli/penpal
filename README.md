@@ -43,4 +43,4 @@ If a drawing is unclear to you, please say so. That is the most useful thing you
 
 ## Licence
 
-[Creative Commons Attribution 4.0](LICENSE). Use it for anything, also commercially, as long as you say where it came from.
+[CC0 1.0](LICENSE): no rights reserved. Use the words, drawings and code for anything, also commercially. You don't have to ask or say where they came from.
