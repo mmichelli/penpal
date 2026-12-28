@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Check words.json and build index.html from it."""
+
+import json
+import re
+from html import escape
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+SPEAKER = (
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h4l5 4v-13l-5 4z'
+    'M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>'
+)
+
+
+def curly(text: str) -> str:
+    return text.replace("'", "’")
+
+
+def whole_word(word: str) -> re.Pattern:
+    return re.compile(rf"(?<![\w’]){re.escape(curly(word))}(?![\w’])", re.IGNORECASE)
+
+
+def check(groups: list) -> None:
+    seen = set()
+    for group in groups:
+        for entry in group:
+            word = entry["word"]
+            if word in seen:
+                raise SystemExit(f"{word}: listed twice")
+            seen.add(word)
+            if not whole_word(word).search(curly(entry["example"])):
+                raise SystemExit(f"{word}: not in its own example")
+            if "drawing" in entry and not (ROOT / entry["drawing"]).is_file():
+                raise SystemExit(f"{word}: {entry['drawing']} is missing")
+
+
+def word_html(entry: dict) -> str:
+    word = curly(entry["word"])
+    example = curly(entry["example"])
+    drawing = ""
+    if "drawing" in entry:
+        svg = (ROOT / entry["drawing"]).read_text().strip()
+        drawing = svg.replace("<svg ", '<svg aria-hidden="true" ', 1)
+    marked = whole_word(word).sub(lambda match: f"<b>{match[0]}</b>", escape(example))
+    tip = f'<p class="tip">{escape(curly(entry["tip"]))}</p>' if "tip" in entry else ""
+    return (
+        f'<div class="word"><div class="drawing">{drawing}</div><h2>{word}</h2>'
+        f'<p class="meaning">{escape(curly(entry["meaning"]))}</p>'
+        f'<p class="example">{marked}</p>{tip}'
+        f'<button data-say="{escape(f"{word}. {example}")}" aria-label="Read {word} aloud">'
+        f"{SPEAKER}</button></div>"
+    )
+
+
+def group_html(group: list) -> str:
+    size = "three" if len(group) > 2 else "two"
+    words = escape(" ".join(entry["word"] for entry in group))
+    return (
+        f'<section class="group {size}" data-words="{words}">'
+        + "".join(map(word_html, group))
+        + "</section>"
+    )
+
+
+def main() -> None:
+    groups = json.loads((ROOT / "words.json").read_text())
+    check(groups)
+    template = (ROOT / "template.html").read_text()
+    page = template.replace("{{groups}}", "\n".join(map(group_html, groups)))
+    (ROOT / "index.html").write_text(page)
+    print(f"{len(groups)} groups, {sum(map(len, groups))} words")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,802 @@
+[
+  [
+    {
+      "word": "to",
+      "meaning": "towards it",
+      "example": "I am going to the shop.",
+      "drawing": "drawings/to.svg"
+    },
+    {
+      "word": "two",
+      "meaning": "the number 2",
+      "example": "I have two cats.",
+      "tip": "tw, as in twin and twice",
+      "drawing": "drawings/two.svg"
+    },
+    {
+      "word": "too",
+      "meaning": "also, or more than you want",
+      "example": "The soup is too hot. Can I come too?",
+      "tip": "it has one o too many",
+      "drawing": "drawings/too.svg"
+    }
+  ],
+  [
+    {
+      "word": "there",
+      "meaning": "in that place",
+      "example": "Put it over there.",
+      "tip": "here is hiding in there",
+      "drawing": "drawings/there.svg"
+    },
+    {
+      "word": "their",
+      "meaning": "it belongs to them",
+      "example": "They lost their keys.",
+      "tip": "heir is in it: someone who owns",
+      "drawing": "drawings/their.svg"
+    },
+    {
+      "word": "they're",
+      "meaning": "they are",
+      "example": "They're coming at six.",
+      "tip": "the sign stands for a missing a"
+    }
+  ],
+  [
+    {
+      "word": "reverse",
+      "meaning": "drive backwards",
+      "example": "Reverse the car into the garage.",
+      "drawing": "drawings/reverse.svg"
+    },
+    {
+      "word": "reserve",
+      "meaning": "book it, keep it for you",
+      "example": "Can you reserve a table for two?",
+      "drawing": "drawings/reserve.svg"
+    }
+  ],
+  [
+    {
+      "word": "dairy",
+      "meaning": "milk, cheese and butter",
+      "example": "I can’t eat dairy.",
+      "drawing": "drawings/dairy.svg"
+    },
+    {
+      "word": "diary",
+      "meaning": "a book for your dates",
+      "example": "I wrote it in my diary.",
+      "drawing": "drawings/diary.svg"
+    }
+  ],
+  [
+    {
+      "word": "filled",
+      "meaning": "made full",
+      "example": "She filled the glass.",
+      "drawing": "drawings/filled.svg"
+    },
+    {
+      "word": "filed",
+      "meaning": "put away in a folder",
+      "example": "He filed the papers.",
+      "drawing": "drawings/filed.svg"
+    }
+  ],
+  [
+    {
+      "word": "desert",
+      "meaning": "hot, dry sand",
+      "example": "It never rains in the desert.",
+      "drawing": "drawings/desert.svg"
+    },
+    {
+      "word": "dessert",
+      "meaning": "something sweet after dinner",
+      "example": "We had cake for dessert.",
+      "tip": "two s: you want seconds",
+      "drawing": "drawings/dessert.svg"
+    }
+  ],
+  [
+    {
+      "word": "patients",
+      "meaning": "people a doctor treats",
+      "example": "The doctor has ten patients.",
+      "drawing": "drawings/patients.svg"
+    },
+    {
+      "word": "patience",
+      "meaning": "staying calm while you wait",
+      "example": "Thank you for your patience.",
+      "drawing": "drawings/patience.svg"
+    }
+  ],
+  [
+    {
+      "word": "brake",
+      "meaning": "what stops a car",
+      "example": "Press the brake to stop.",
+      "drawing": "drawings/brake.svg"
+    },
+    {
+      "word": "break",
+      "meaning": "it goes to pieces",
+      "example": "Don’t break the cup.",
+      "drawing": "drawings/break.svg"
+    }
+  ],
+  [
+    {
+      "word": "flour",
+      "meaning": "white powder for baking",
+      "example": "The cake needs more flour.",
+      "drawing": "drawings/flour.svg"
+    },
+    {
+      "word": "flower",
+      "meaning": "it grows in a garden",
+      "example": "She gave me a flower.",
+      "drawing": "drawings/flower.svg"
+    }
+  ],
+  [
+    {
+      "word": "meet",
+      "meaning": "see each other",
+      "example": "Let’s meet at noon.",
+      "drawing": "drawings/meet.svg"
+    },
+    {
+      "word": "meat",
+      "meaning": "food from an animal",
+      "example": "I don’t eat meat.",
+      "drawing": "drawings/meat.svg"
+    }
+  ],
+  [
+    {
+      "word": "week",
+      "meaning": "seven days",
+      "example": "I’ll see you next week.",
+      "drawing": "drawings/week.svg"
+    },
+    {
+      "word": "weak",
+      "meaning": "not strong",
+      "example": "My legs feel weak.",
+      "drawing": "drawings/weak.svg"
+    }
+  ],
+  [
+    {
+      "word": "peace",
+      "meaning": "no war, no fighting",
+      "example": "They want peace, not war.",
+      "drawing": "drawings/peace.svg"
+    },
+    {
+      "word": "piece",
+      "meaning": "a part of something",
+      "example": "I’d like a piece of cake.",
+      "tip": "a piece of pie",
+      "drawing": "drawings/piece.svg"
+    }
+  ],
+  [
+    {
+      "word": "sea",
+      "meaning": "the salt water",
+      "example": "We swam in the sea.",
+      "drawing": "drawings/sea.svg"
+    },
+    {
+      "word": "see",
+      "meaning": "with your eyes",
+      "example": "I can’t see without glasses.",
+      "drawing": "drawings/see.svg"
+    }
+  ],
+  [
+    {
+      "word": "son",
+      "meaning": "somebody’s boy",
+      "example": "Their son is five.",
+      "drawing": "drawings/son.svg"
+    },
+    {
+      "word": "sun",
+      "meaning": "it shines in the sky",
+      "example": "The sun is warm today.",
+      "drawing": "drawings/sun.svg"
+    }
+  ],
+  [
+    {
+      "word": "bored",
+      "meaning": "nothing fun to do",
+      "example": "I’m bored. Let’s go out.",
+      "drawing": "drawings/bored.svg"
+    },
+    {
+      "word": "board",
+      "meaning": "to write or show things on",
+      "example": "Write it on the board.",
+      "drawing": "drawings/board.svg"
+    }
+  ],
+  [
+    {
+      "word": "plane",
+      "meaning": "it flies",
+      "example": "The plane lands at ten.",
+      "drawing": "drawings/plane.svg"
+    },
+    {
+      "word": "plain",
+      "meaning": "simple, nothing on it",
+      "example": "He wore a plain shirt.",
+      "drawing": "drawings/plain.svg"
+    }
+  ],
+  [
+    {
+      "word": "mail",
+      "meaning": "letters and post",
+      "example": "The mail came late.",
+      "drawing": "drawings/mail.svg"
+    },
+    {
+      "word": "male",
+      "meaning": "a man or a boy",
+      "example": "Is the cat male or female?",
+      "drawing": "drawings/male.svg"
+    }
+  ],
+  [
+    {
+      "word": "hear",
+      "meaning": "with your ears",
+      "example": "I can’t hear you.",
+      "tip": "you hear with your ear",
+      "drawing": "drawings/hear.svg"
+    },
+    {
+      "word": "here",
+      "meaning": "in this place",
+      "example": "Come here, please.",
+      "drawing": "drawings/here.svg"
+    }
+  ],
+  [
+    {
+      "word": "write",
+      "meaning": "put words on paper",
+      "example": "Write your name.",
+      "drawing": "drawings/write.svg"
+    },
+    {
+      "word": "right",
+      "meaning": "correct, not wrong",
+      "example": "You got it right.",
+      "drawing": "drawings/right.svg"
+    }
+  ],
+  [
+    {
+      "word": "buy",
+      "meaning": "pay for it in a shop",
+      "example": "I need to buy milk.",
+      "drawing": "drawings/buy.svg"
+    },
+    {
+      "word": "bye",
+      "meaning": "when you leave",
+      "example": "Bye! See you soon.",
+      "drawing": "drawings/bye.svg"
+    }
+  ],
+  [
+    {
+      "word": "wait",
+      "meaning": "stay until it is time",
+      "example": "Wait for me.",
+      "drawing": "drawings/wait.svg"
+    },
+    {
+      "word": "weight",
+      "meaning": "how heavy it is",
+      "example": "What is the weight of the bag?",
+      "drawing": "drawings/weight.svg"
+    }
+  ],
+  [
+    {
+      "word": "coat",
+      "meaning": "warm, to wear outside",
+      "example": "Put on your coat.",
+      "drawing": "drawings/coat.svg"
+    },
+    {
+      "word": "cot",
+      "meaning": "a bed for a baby",
+      "example": "The baby is in the cot.",
+      "drawing": "drawings/cot.svg"
+    }
+  ],
+  [
+    {
+      "word": "angel",
+      "meaning": "with wings, from heaven",
+      "example": "An angel is on top of the tree.",
+      "drawing": "drawings/angel.svg"
+    },
+    {
+      "word": "angle",
+      "meaning": "the corner between two lines",
+      "example": "Measure the angle.",
+      "drawing": "drawings/angle.svg"
+    }
+  ],
+  [
+    {
+      "word": "quiet",
+      "meaning": "with little noise",
+      "example": "Please be quiet.",
+      "drawing": "drawings/quiet.svg"
+    },
+    {
+      "word": "quite",
+      "meaning": "fairly, rather",
+      "example": "It is quite cold."
+    }
+  ],
+  [
+    {
+      "word": "lose",
+      "meaning": "not find it again",
+      "example": "Don’t lose your phone.",
+      "drawing": "drawings/lose.svg"
+    },
+    {
+      "word": "loose",
+      "meaning": "not tight, it may fall off",
+      "example": "The screw is loose.",
+      "drawing": "drawings/loose.svg"
+    }
+  ],
+  [
+    {
+      "word": "knight",
+      "meaning": "a soldier in armour, long ago",
+      "example": "The knight had a sword.",
+      "drawing": "drawings/knight.svg"
+    },
+    {
+      "word": "night",
+      "meaning": "when it is dark",
+      "example": "I slept well last night.",
+      "drawing": "drawings/night.svg"
+    }
+  ],
+  [
+    {
+      "word": "bear",
+      "meaning": "a big animal with fur",
+      "example": "A bear lives in the forest.",
+      "drawing": "drawings/bear.svg"
+    },
+    {
+      "word": "bare",
+      "meaning": "with nothing on",
+      "example": "He walked on bare feet.",
+      "drawing": "drawings/bare.svg"
+    }
+  ],
+  [
+    {
+      "word": "root",
+      "meaning": "the part under the ground",
+      "example": "The tree has a deep root.",
+      "drawing": "drawings/root.svg"
+    },
+    {
+      "word": "route",
+      "meaning": "the way to get there",
+      "example": "This is the fastest route.",
+      "drawing": "drawings/route.svg"
+    }
+  ],
+  [
+    {
+      "word": "tail",
+      "meaning": "a cat has one at the back",
+      "example": "The dog wagged its tail.",
+      "drawing": "drawings/tail.svg"
+    },
+    {
+      "word": "tale",
+      "meaning": "a story",
+      "example": "She told us a tale.",
+      "drawing": "drawings/tale.svg"
+    }
+  ],
+  [
+    {
+      "word": "sale",
+      "meaning": "things cost less",
+      "example": "The shoes are on sale.",
+      "drawing": "drawings/sale.svg"
+    },
+    {
+      "word": "sail",
+      "meaning": "move by the wind",
+      "example": "We sail to the island.",
+      "drawing": "drawings/sail.svg"
+    }
+  ],
+  [
+    {
+      "word": "pear",
+      "meaning": "a green fruit",
+      "example": "I ate a green pear.",
+      "drawing": "drawings/pear.svg"
+    },
+    {
+      "word": "pair",
+      "meaning": "two that go together",
+      "example": "I need a new pair of socks.",
+      "drawing": "drawings/pair.svg"
+    }
+  ],
+  [
+    {
+      "word": "ate",
+      "meaning": "had some food",
+      "example": "We ate at six.",
+      "drawing": "drawings/ate.svg"
+    },
+    {
+      "word": "eight",
+      "meaning": "the number 8",
+      "example": "She is eight years old.",
+      "drawing": "drawings/eight.svg"
+    }
+  ],
+  [
+    {
+      "word": "message",
+      "meaning": "words you send",
+      "example": "Send me a message.",
+      "drawing": "drawings/message.svg"
+    },
+    {
+      "word": "massage",
+      "meaning": "rubbing sore muscles",
+      "example": "My back needs a massage.",
+      "drawing": "drawings/massage.svg"
+    }
+  ],
+  [
+    {
+      "word": "heel",
+      "meaning": "the back of your foot or shoe",
+      "example": "My heel hurts.",
+      "drawing": "drawings/heel.svg"
+    },
+    {
+      "word": "heal",
+      "meaning": "get well again",
+      "example": "The cut will heal soon.",
+      "drawing": "drawings/heal.svg"
+    }
+  ],
+  [
+    {
+      "word": "lunch",
+      "meaning": "the meal in the middle of the day",
+      "example": "What’s for lunch?",
+      "drawing": "drawings/lunch.svg"
+    },
+    {
+      "word": "launch",
+      "meaning": "send it off, start it",
+      "example": "They launch the app on Monday.",
+      "drawing": "drawings/launch.svg"
+    }
+  ],
+  [
+    {
+      "word": "steal",
+      "meaning": "take what is not yours",
+      "example": "Don’t steal.",
+      "drawing": "drawings/steal.svg"
+    },
+    {
+      "word": "steel",
+      "meaning": "a strong metal",
+      "example": "The bridge is made of steel.",
+      "drawing": "drawings/steel.svg"
+    }
+  ],
+  [
+    {
+      "word": "hair",
+      "meaning": "it grows on your head",
+      "example": "I need to wash my hair.",
+      "drawing": "drawings/hair.svg"
+    },
+    {
+      "word": "hare",
+      "meaning": "like a rabbit, long ears",
+      "example": "The hare ran across the field.",
+      "drawing": "drawings/hare.svg"
+    }
+  ],
+  [
+    {
+      "word": "stairs",
+      "meaning": "steps to walk up",
+      "example": "Take the stairs.",
+      "drawing": "drawings/stairs.svg"
+    },
+    {
+      "word": "stares",
+      "meaning": "looks for a long time",
+      "example": "He stares at the screen.",
+      "drawing": "drawings/stares.svg"
+    }
+  ],
+  [
+    {
+      "word": "whale",
+      "meaning": "huge animal in the sea",
+      "example": "We saw a whale from the boat.",
+      "drawing": "drawings/whale.svg"
+    },
+    {
+      "word": "wail",
+      "meaning": "cry very loudly",
+      "example": "I heard the baby wail.",
+      "drawing": "drawings/wail.svg"
+    }
+  ],
+  [
+    {
+      "word": "blew",
+      "meaning": "moved air, like the wind did",
+      "example": "The wind blew all night.",
+      "drawing": "drawings/blew.svg"
+    },
+    {
+      "word": "blue",
+      "meaning": "the colour of the sky",
+      "example": "The door is blue.",
+      "drawing": "drawings/blue.svg"
+    }
+  ],
+  [
+    {
+      "word": "hole",
+      "meaning": "a gap dug in the ground",
+      "example": "There is a hole in my sock.",
+      "drawing": "drawings/hole.svg"
+    },
+    {
+      "word": "whole",
+      "meaning": "all of it, nothing missing",
+      "example": "I ate the whole pizza.",
+      "drawing": "drawings/whole.svg"
+    }
+  ],
+  [
+    {
+      "word": "nose",
+      "meaning": "you smell with it",
+      "example": "My nose is cold.",
+      "drawing": "drawings/nose.svg"
+    },
+    {
+      "word": "knows",
+      "meaning": "is sure of it",
+      "example": "She knows the answer.",
+      "drawing": "drawings/knows.svg"
+    }
+  ],
+  [
+    {
+      "word": "rain",
+      "meaning": "water falling from clouds",
+      "example": "Take a coat, it may rain.",
+      "drawing": "drawings/rain.svg"
+    },
+    {
+      "word": "reign",
+      "meaning": "rule as king or queen",
+      "example": "The king’s reign was long.",
+      "drawing": "drawings/reign.svg"
+    }
+  ],
+  [
+    {
+      "word": "road",
+      "meaning": "cars drive on it",
+      "example": "Look before you cross the road.",
+      "drawing": "drawings/road.svg"
+    },
+    {
+      "word": "rode",
+      "meaning": "went by bike or horse",
+      "example": "I rode my bike to work.",
+      "drawing": "drawings/rode.svg"
+    }
+  ],
+  [
+    {
+      "word": "cell",
+      "meaning": "a small locked room",
+      "example": "He sat in a prison cell.",
+      "drawing": "drawings/cell.svg"
+    },
+    {
+      "word": "sell",
+      "meaning": "trade it for money",
+      "example": "They sell fresh bread.",
+      "drawing": "drawings/sell.svg"
+    }
+  ],
+  [
+    {
+      "word": "cereal",
+      "meaning": "breakfast in a bowl",
+      "example": "I have cereal for breakfast.",
+      "drawing": "drawings/cereal.svg"
+    },
+    {
+      "word": "serial",
+      "meaning": "one after another",
+      "example": "Type in the serial number.",
+      "drawing": "drawings/serial.svg"
+    }
+  ],
+  [
+    {
+      "word": "waist",
+      "meaning": "middle of your body",
+      "example": "The belt goes round your waist.",
+      "drawing": "drawings/waist.svg"
+    },
+    {
+      "word": "waste",
+      "meaning": "rubbish thrown away",
+      "example": "Don’t waste food.",
+      "drawing": "drawings/waste.svg"
+    }
+  ],
+  [
+    {
+      "word": "medal",
+      "meaning": "a prize you wear",
+      "example": "She won a gold medal.",
+      "drawing": "drawings/medal.svg"
+    },
+    {
+      "word": "meddle",
+      "meaning": "get into other people’s business",
+      "example": "Don’t meddle in my life."
+    }
+  ],
+  [
+    {
+      "word": "principal",
+      "meaning": "head of a school",
+      "example": "The principal runs the school.",
+      "tip": "the principal is your pal",
+      "drawing": "drawings/principal.svg"
+    },
+    {
+      "word": "principle",
+      "meaning": "a rule you live by",
+      "example": "I never lie, on principle."
+    }
+  ],
+  [
+    {
+      "word": "stationary",
+      "meaning": "standing still, not moving",
+      "example": "The train was stationary.",
+      "drawing": "drawings/stationary.svg"
+    },
+    {
+      "word": "stationery",
+      "meaning": "paper, pens and such",
+      "example": "Pens are in the stationery shop.",
+      "tip": "e for envelope",
+      "drawing": "drawings/stationery.svg"
+    }
+  ],
+  [
+    {
+      "word": "advice",
+      "meaning": "a helpful tip",
+      "example": "Can you give me some advice?",
+      "drawing": "drawings/advice.svg"
+    },
+    {
+      "word": "advise",
+      "meaning": "tell someone what to do",
+      "example": "I advise you to rest.",
+      "drawing": "drawings/advise.svg"
+    }
+  ],
+  [
+    {
+      "word": "accept",
+      "meaning": "take it, say yes",
+      "example": "I accept your offer.",
+      "drawing": "drawings/accept.svg"
+    },
+    {
+      "word": "except",
+      "meaning": "all but this one",
+      "example": "Everyone came except Tom.",
+      "drawing": "drawings/except.svg"
+    }
+  ],
+  [
+    {
+      "word": "affect",
+      "meaning": "make a change to it",
+      "example": "Will the rain affect the game?"
+    },
+    {
+      "word": "effect",
+      "meaning": "what happens because of it",
+      "example": "The pill had no effect.",
+      "drawing": "drawings/effect.svg"
+    }
+  ],
+  [
+    {
+      "word": "breath",
+      "meaning": "the air you puff out",
+      "example": "Take a deep breath.",
+      "drawing": "drawings/breath.svg"
+    },
+    {
+      "word": "breathe",
+      "meaning": "take air in and out",
+      "example": "I can’t breathe in here.",
+      "drawing": "drawings/breathe.svg"
+    }
+  ],
+  [
+    {
+      "word": "clothes",
+      "meaning": "things you wear",
+      "example": "Wash your clothes.",
+      "drawing": "drawings/clothes.svg"
+    },
+    {
+      "word": "cloths",
+      "meaning": "rags for wiping and cleaning",
+      "example": "Use clean cloths to dry it.",
+      "drawing": "drawings/cloths.svg"
+    }
+  ],
+  [
+    {
+      "word": "county",
+      "meaning": "one part of a country",
+      "example": "Each county has its own council."
+    },
+    {
+      "word": "country",
+      "meaning": "like Norway or France",
+      "example": "Which country are you from?",
+      "drawing": "drawings/country.svg"
+    }
+  ]
+]
