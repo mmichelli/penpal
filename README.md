@@ -2,7 +2,7 @@
 
 To, two or too? There, their or they're?
 
-Drawings, short meanings and example sentences for 374 English words that look or sound alike. Made with people with dyslexia in mind, and free for anyone to use.
+Drawings, short meanings and example sentences for 376 English words that look or sound alike. Made with people with dyslexia in mind, and free for anyone to use.
 
 | <img src="drawings/dairy.svg" width="84" alt=""> | <img src="drawings/diary.svg" width="84" alt=""> |
 |---|---|
@@ -54,6 +54,6 @@ The meanings and examples were made for this list.
 
 The words, meanings, examples, page and the other drawings are [CC0](LICENSE): no rights reserved. Use them for anything, without asking.
 
-205 of the 374 drawings are, or contain, icons from [Tabler Icons](https://tabler.io/icons) by Paweł Kuna. They are just as free to use, change and sell, under the [MIT licence](LICENSE-TABLER), as long as you keep its text with them:
+205 of the 376 drawings are, or contain, icons from [Tabler Icons](https://tabler.io/icons) by Paweł Kuna. They are just as free to use, change and sell, under the [MIT licence](LICENSE-TABLER), as long as you keep its text with them:
 
 accept, advise, affect, allowed, aloud, altar, alter, and, any, are, ate, bad, ball, bawl, be, bed, been, beg, best, bit, blew, bought, brought, bury, but, by, came, can, cane, cent, cereal, certain, chance, change, choose, chose, cloths, collage, come, complement, cot, country, custom, dad, dairy, desert, devise, dig, diner, draft, draught, fall, far, farm, father, fell, felt, fill, for, fur, further, grate, groan, guessed, guest, heal, heard, heart, hes-short, hi, high, his, hole, hoping, horse, hot, hour, house, how, hurt, isle, its, its-short, knew, know, knows, last, led, left, life, lift, lightening, lightning, lunch, made, maid, main, many, massage, may, meat, meddle, meet, missed, mist, mourning, new, next, night, not, now, of, off, on, own, pan, patience, patients, personal, picture, plan, poor, principal, principle, profit, put, quit, quite, ran, read, reign, reserve, reverse, rode, root, run, safe, sale, same, sat, save, saw, scent, sell, serial, ship, shop, sight, sleep, slip, so, some, sow, stake, stars, steal, sum, tale, them, then, theyre-short, thing, think, though, three, threw, too, tow, trail, tree, tried, under, vein, very, walk, wall, wander, want, wary, weather, week, weigh, went, were, were-short, wet, when, whether, while, whole, whos-short, whose, will, woke, woman, women, won, wonder, wont-short, word, work, world, would, your, youre-short.

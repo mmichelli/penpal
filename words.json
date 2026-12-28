@@ -160,6 +160,22 @@
   ],
   [
     {
+      "word": "with",
+      "meaning": "together, or having it",
+      "example": "I want a cake with a candle.",
+      "tip": "wi*th* *th*em",
+      "drawing": "drawings/with.svg"
+    },
+    {
+      "word": "whit",
+      "meaning": "a tiny bit (an old word)",
+      "example": "There is not a whit of cake left.",
+      "tip": "w*hit*",
+      "drawing": "drawings/whit.svg"
+    }
+  ],
+  [
+    {
       "word": "no",
       "meaning": "not yes",
       "example": "No, thank you.",
