@@ -111,7 +111,7 @@ fn opener(mut v: web.View<EditorMsg>, s: Editor, name: str, path: str, panel: Pa
         v.aria_label(name)
         v.title_attr(name)
         v.aria("expanded", if s.panel == panel { "true" } else { "false" })
-        v.on_click(.Open(panel))
+        v.on_click(if panel == .Find { .Find } else { .Open(panel) })
         v.svg_el("svg", { v =>
             v.attr("viewBox", "0 0 24 24")
             v.aria_hidden()
@@ -551,7 +551,7 @@ pub fn editor_draw(s: Editor, mut v: web.View<EditorMsg>) {
                     }
                 }
                 v.span { v => v.class("grow") }
-                icon(mut v, "", "Find", FIND, .Find)
+                opener(mut v, s, "Find", FIND, .Find)
                 if s.voice { icon(mut v, "speak", if s.speaking { "Stop reading" } else { "Read aloud" }, if s.speaking { HUSH } else { SPEAK }, .Speak) }
                 opener(mut v, s, "How it looks", LOOKS, .Look)
                 opener(mut v, s, "More", MORE, .More)

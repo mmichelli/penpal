@@ -98,6 +98,10 @@ test "only one thing is open over the text: find or a panel, never both" {
     does(mut w, .Find)
     does(mut w, .Close)
     assert w.page.panel == .None
+    // Its button closes it too, as the others do.
+    does(mut w, .Find)
+    does(mut w, .Find)
+    assert w.page.panel == .None
 }
 
 test "replace takes them one by one, also when the new word has the old one in it" {

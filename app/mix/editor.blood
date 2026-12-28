@@ -1100,7 +1100,7 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
             save_notes(s, mut cmds)
         }
         .Search => s.search = ev.value.clone()
-        .Find => find_open(mut s, false, mut cmds)
+        .Find => if s.panel == .Find { find_close(mut s, mut cmds) } else { find_open(mut s, false, mut cmds) }
         .Seek => {
             s.find.what = ev.value.clone()
             // From the caret on each time, so "ca", "cat" stays in one place.
