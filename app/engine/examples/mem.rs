@@ -33,7 +33,7 @@ fn main() {
         say("rules");
     }
     let (l, t, w) = (read("layers.onnx"), read("table.bin"), read("words.json"));
-    e.open(&l, t, &w).unwrap();
+    e.open(&l, t, &w, std::env::var_os("FAST").is_none()).unwrap();
     drop((l, w));
     say("opened");
     println!("{}", e.check(text, true).len());

@@ -1,6 +1,6 @@
 // The full checker, away from the page so that typing never waits for it. Everything is fetched from the folder this is
 // in, once, and kept in the browser. The text comes from the page and goes nowhere else.
-const FILES = ["checker-engine-cbb6a57525.gz","checker-layers-835c977b2a.gz","checker-table-488130e9c2.gz","checker-words-85d0ae9592.gz"];
+const FILES = ["checker-engine-972965b2e9.gz","checker-layers-835c977b2a.gz","checker-table-488130e9c2.gz","checker-words-85d0ae9592.gz"];
 let engine;
 
 async function file(name) {
@@ -45,7 +45,7 @@ async function start() {
   say('help', 'rules');
   try {
     const [layers, table, words] = await Promise.all(FILES.slice(1).map(file));
-    const wrong = take(engine.open(...give(layers), ...give(table), ...give(words)));
+    const wrong = take(engine.open(...give(layers), ...give(table), ...give(words), globalThis.location?.hash === '#light'));
     say('help', wrong ? 'part' : 'all');
   } catch {
     say('help', 'part');

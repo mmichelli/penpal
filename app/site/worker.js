@@ -45,7 +45,7 @@ async function start() {
   say('help', 'rules');
   try {
     const [layers, table, words] = await Promise.all(FILES.slice(1).map(file));
-    const wrong = take(engine.open(...give(layers), ...give(table), ...give(words)));
+    const wrong = take(engine.open(...give(layers), ...give(table), ...give(words), globalThis.location?.hash === '#light'));
     say('help', wrong ? 'part' : 'all');
   } catch {
     say('help', 'part');

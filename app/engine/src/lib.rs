@@ -23,8 +23,9 @@ pub struct Engine {
 }
 
 impl Engine {
-    pub fn open(&mut self, layers: &[u8], table: Vec<u8>, words: &[u8]) -> Result<(), String> {
-        self.typing = Some(Typing::of(layers, table, words)?);
+    /// Small takes about 200 MB less memory. In a browser it is more than twice as slow.
+    pub fn open(&mut self, layers: &[u8], table: Vec<u8>, words: &[u8], small: bool) -> Result<(), String> {
+        self.typing = Some(Typing::of_size(layers, table, words, small)?);
         Ok(())
     }
 
@@ -39,8 +40,10 @@ impl Engine {
     /// apostrophe was all that was missing. Else it is only one of the things that are offered.
     pub fn check(&mut self, text: &str, model: bool) -> Vec<Found> {
         let mut found = self.look(text, model);
+        its_before_a_number(text, &mut found);
         let bare = apostrophe::missing(text, &self.names);
         if bare.is_empty() {
+            found.sort_by_key(|f| f.start);
             return found;
         }
         let mut whole = String::with_capacity(text.len() + bare.len());
@@ -114,6 +117,24 @@ impl Engine {
 }
 
 /// As the Erle on a phone and on a laptop says it (`crates/phone`, `crates/service`).
+/// "Like its 1999": before a number, "its" is nearly always "it's". It can be right ("its 1999 budget"),
+/// so it is asked and not changed.
+fn its_before_a_number(text: &str, found: &mut Vec<Found>) {
+    let letters: Vec<char> = text.chars().collect();
+    let word = |at: usize| at == 0 || !letters[at - 1].is_alphanumeric() && letters[at - 1] != '\'' && letters[at - 1] != '’';
+    for start in 0..letters.len().saturating_sub(4) {
+        let its = letters[start..start + 3].iter().collect::<String>();
+        if !its.eq_ignore_ascii_case("its") || !word(start) || letters[start + 3] != ' ' || !letters[start + 4].is_ascii_digit() {
+            continue;
+        }
+        if found.iter().any(|f| f.start < start + 3 && f.end > start) {
+            continue;
+        }
+        let to = format!("{}'s", &its[..2]);
+        found.push(Found { start, end: start + 3, kind: Kind::Marks, why: "Apostrophe".into(), offers: vec![to], sure: false });
+    }
+}
+
 /// The words a question begins with. A title or a line of a list has no full stop either, and the
 /// model takes those for questions too.
 const ASKING: &[&str] = &[
@@ -184,9 +205,9 @@ pub unsafe extern "C" fn done(at: *mut u8, long: usize) {
 /// Each place came from `room`, with that length.
 // Outside a browser, "open" is a name of the system's own.
 #[cfg_attr(target_arch = "wasm32", no_mangle)]
-pub unsafe extern "C" fn open(layers: *mut u8, a: usize, table: *mut u8, b: usize, words: *mut u8, c: usize) -> *mut u8 {
+pub unsafe extern "C" fn open(layers: *mut u8, a: usize, table: *mut u8, b: usize, words: *mut u8, c: usize, small: bool) -> *mut u8 {
     let (layers, table, words) = (taken(layers, a), taken(table, b), taken(words, c));
-    given(ENGINE.with_borrow_mut(|e| e.open(&layers, table, &words)).err().unwrap_or_default())
+    given(ENGINE.with_borrow_mut(|e| e.open(&layers, table, &words, small)).err().unwrap_or_default())
 }
 
 /// # Safety
@@ -228,6 +249,14 @@ mod tests {
     fn a_missing_apostrophe_is_offered_first() {
         assert_eq!(told("OK, hows it going with you?"), [("hows".into(), "how's".into())]);
         assert_eq!(told("🫐 Wheres teh dog?"), [("Wheres", "Where's"), ("teh", "the")].map(|(a, b)| (a.into(), b.into())));
+    }
+
+    #[test]
+    fn its_before_a_number_is_asked_about() {
+        let mut found = Vec::new();
+        its_before_a_number("Party like its 1999. Its 5 now, and bits 4, and its budget.", &mut found);
+        let at: Vec<(usize, String, bool)> = found.iter().map(|f| (f.start, f.offers[0].clone(), f.sure)).collect();
+        assert_eq!(at, [(11, "it's".to_string(), false), (21, "It's".to_string(), false)]);
     }
 
     #[test]

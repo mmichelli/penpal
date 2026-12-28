@@ -13,7 +13,9 @@ pub struct Note { id: u64, name: str, first: str }
 /// What "Undo" would take back.
 pub enum Back { None, Put { start: u64, long: u64, old: str }, Text { note: Note, at: u64, body: str } }
 
-@derive(Copy, Eq) pub enum Panel { None, Texts, Look, More, Keys }
+/// What is open over the text. Only one thing can be: find is one of them, so that it and a panel
+/// can never both be there.
+@derive(Copy, Eq) pub enum Panel { None, Texts, Look, More, Keys, Find }
 
 /// How the page looks: each a step from the smallest.
 @derive(Copy, Eq) pub struct Look { size: u64 = 1, space: u64 = 1, wide: u64 = 1, light: u64 = 0, focus: u64 = 0 }
@@ -29,7 +31,6 @@ fn has_rules(s: Editor) -> bool { s.help == .Rules || s.help == .On || s.help ==
 fn better_soon(s: Editor) -> bool { s.help == .Rules || s.help == .On }
 
 pub struct Finding {
-    open: bool = false
     replacing: bool = false
     what: str = ""
     with: str = ""
@@ -491,13 +492,13 @@ fn go(mut s: Editor, place: u64, back: bool, mut cmds: web.Cmds<EditorMsg>) -> b
     s.open_at = at
     s.by_key = true
     s.choice = 0
-    s.panel = .None
+    shut(mut s)
     true
 }
 
 fn close(mut s: Editor, mut cmds: web.Cmds<EditorMsg>) {
     s.open_line = NONE
-    s.panel = .None
+    shut(mut s)
     s.renaming = 0
     cmds.port("text", "focus")
 }
@@ -580,7 +581,7 @@ fn change_all(mut s: Editor, which: Which, mut cmds: web.Cmds<EditorMsg>) -> boo
     }
     if many == 0 { return false }
     s.open_line = NONE
-    s.panel = .None
+    shut(mut s)
     s.back = Back.Put { start: from, long: units(new), old: s.text[from_byte..to_byte].clone() }
     s.says = if many == 1 { "1 change" } else { "$many changes" }
     s.next = from
@@ -638,7 +639,7 @@ pub fn seek(mut s: Editor, go_to: u8, mut cmds: web.Cmds<EditorMsg>) {
     let start: u64 = 0
     let all = Vec.new<Hit>()
     for i in 0..s.lines.len() {
-        let hits = if s.find.open { places(s.lines[i].text, s.find.what, s.find.whole, s.find.caps) } else { Vec.new<Hit>() }
+        let hits = if (s.panel == .Find) { places(s.lines[i].text, s.find.what, s.find.whole, s.find.caps) } else { Vec.new<Hit>() }
         for h in hits { all.push(Hit { start: start + h.start, end: start + h.end }) }
         if !hits.is_empty() || !s.lines[i].hits.is_empty() {
             s.lines[i].hits = move hits
@@ -670,14 +671,16 @@ pub fn seek(mut s: Editor, go_to: u8, mut cmds: web.Cmds<EditorMsg>) {
     if go_to != 3 { cmds.port("text", "hit\n${s.find.start} ${s.find.end}") }
 }
 
+/// Closes a panel. Find stays: it is closed with its own cross, or with Esc.
+fn shut(mut s: Editor) { if s.panel != .Find { s.panel = .None } }
+
 fn find_open(mut s: Editor, replacing: bool, mut cmds: web.Cmds<EditorMsg>) {
     let chosen = if s.until > s.caret && s.until - s.caret < 100 { cut(s.text, s.caret, s.until) } else { "" }
     if !chosen.is_empty() && !chosen.contains("\n") { s.find.what = move chosen }
-    s.find.open = true
+    s.panel = .Find
     if replacing { s.find.replacing = true }
     s.find.at = 0
     s.open_line = NONE
-    s.panel = .None
     seek(mut s, 3, mut cmds)
     cmds.port("text", "field\n#find\n${s.find.what}")
 }
@@ -685,7 +688,7 @@ fn find_open(mut s: Editor, replacing: bool, mut cmds: web.Cmds<EditorMsg>) {
 /// The caret goes to what was found, as in Erle.
 fn find_close(mut s: Editor, mut cmds: web.Cmds<EditorMsg>) {
     let at = s.find.at
-    s.find.open = false
+    s.panel = .None
     let (a, b) = (s.find.start, s.find.end)
     seek(mut s, 3, mut cmds)
     s.find.at = 0
@@ -761,19 +764,38 @@ fn key(mut s: Editor, ev: web.Event, mut cmds: web.Cmds<EditorMsg>) -> bool {
     }
     if ctrl && !alt && (k.key == "f" || k.key == "h") {
         // Once more, and the browser's own comes.
-        if s.find.open && k.key == "f" && ev_in_find(s) { return false }
+        if (s.panel == .Find) && k.key == "f" && ev_in_find(s) { return false }
         cmds.prevent_default()
         find_open(mut s, k.key == "h", mut cmds)
         return true
     }
-    if ctrl && !alt && !shift && k.key == "p" {
+    // The keys of VS Code, where a browser lets a page have them.
+    if ctrl && !alt && (k.key == "p" || k.key == "P" || k.key == "s" || k.key == "o" || k.key == ",") {
         cmds.prevent_default()
-        s.panel = .None
-        s.paper = true
-        cmds.port("text", "print")
-        return true
+        if k.key == "s" { return editor_on(mut s, .Save, ev, mut cmds) }
+        if k.key == "o" { return editor_on(mut s, .Load, ev, mut cmds) }
+        let panel: Panel = if k.key == "," { .Look } else if shift { .More } else { .Texts }
+        if s.panel != panel {
+            let drawn = editor_on(mut s, .Open(panel), ev, mut cmds)
+            if panel == .Texts { cmds.focus_sel("#search") }
+            return drawn
+        }
+        return false
     }
-    if s.find.open && k.key == "F3" {
+    if k.key == "F1" {
+        cmds.prevent_default()
+        return editor_on(mut s, .Open(.More), ev, mut cmds)
+    }
+    if s.panel == .Find && alt && !ctrl && (k.code == "KeyW" || k.code == "KeyC") {
+        cmds.prevent_default()
+        return editor_on(mut s, if k.code == "KeyW" { .Whole } else { .Caps }, ev, mut cmds)
+    }
+    if s.panel == .Find && ctrl && alt && k.key == "Enter" {
+        cmds.prevent_default()
+        return editor_on(mut s, .ReplaceAll, ev, mut cmds)
+    }
+    if s.in_text && !open && whole_line(mut s, k.key, ctrl, alt, shift, mut cmds) { return true }
+    if (s.panel == .Find) && k.key == "F3" {
         cmds.prevent_default()
         seek(mut s, if shift { 2 } else { 1 }, mut cmds)
         return true
@@ -785,9 +807,9 @@ fn key(mut s: Editor, ev: web.Event, mut cmds: web.Cmds<EditorMsg>) -> bool {
     if k.key == "Escape" {
         if s.speaking {
             stop(mut s, mut cmds)
-        } else if open || s.panel != .None {
+        } else if open || (s.panel != .None && s.panel != .Find) {
             close(mut s, mut cmds)
-        } else if s.find.open {
+        } else if s.panel == .Find {
             find_close(mut s, mut cmds)
         } else {
             return false
@@ -804,6 +826,57 @@ fn key(mut s: Editor, ev: web.Event, mut cmds: web.Cmds<EditorMsg>) -> bool {
     s.choice = if on { (s.choice + 1) % many } else { (s.choice + many - 1) % many }
     cmds.focus_sel("#choice-${s.choice}")
     false
+}
+
+/// What VS Code does with a whole line: move it, copy it, delete it, begin one beside it, choose it.
+fn whole_line(mut s: Editor, key: str, ctrl: bool, alt: bool, shift: bool, mut cmds: web.Cmds<EditorMsg>) -> bool {
+    let up = key == "ArrowUp"
+    let moves = alt && !ctrl && (up || key == "ArrowDown")
+    let deletes = ctrl && shift && !alt && (key == "K" || key == "k")
+    let begins = ctrl && !alt && key == "Enter"
+    let chooses = ctrl && !alt && !shift && key == "l"
+    if !moves && !deletes && !begins && !chooses { return false }
+    let start: u64 = 0
+    let at: u64 = 0
+    for i in 0..s.lines.len() {
+        at = i
+        if s.caret <= start + s.lines[i].long || i + 1 == s.lines.len() { break }
+        start += s.lines[i].long + 1
+    }
+    let (long, text) = (s.lines[at].long, s.lines[at].text.clone())
+    let (end, last) = (start + long, at + 1 == s.lines.len())
+    let inside = s.caret - start
+    cmds.prevent_default()
+    let caret = s.caret
+    if chooses {
+        cmds.port("text", "choose\n$start ${if last { end } else { end + 1 }}")
+        return false
+    }
+    if deletes {
+        if !last { put_one(mut s, mut cmds, start, end + 1, "") } else if at > 0 { put_one(mut s, mut cmds, start - 1, end, "") } else { put_one(mut s, mut cmds, start, end, "") }
+        caret = if last && at > 0 { start - 1 } else { start }
+    } else if begins {
+        put_one(mut s, mut cmds, if shift { start } else { end }, if shift { start } else { end }, "\n")
+        caret = if shift { start } else { end + 1 }
+    } else if shift {
+        put_one(mut s, mut cmds, end, end, "\n$text")
+        caret = if up { caret } else { caret + long + 1 }
+    } else if up {
+        if at == 0 { return false }
+        let other = s.lines[at - 1].text.clone()
+        let from = start - s.lines[at - 1].long - 1
+        put_one(mut s, mut cmds, from, end, "$text\n$other")
+        caret = from + inside
+    } else {
+        if last { return false }
+        let other = s.lines[at + 1].text.clone()
+        let next = s.lines[at + 1].long
+        put_one(mut s, mut cmds, start, end + 1 + next, "$other\n$text")
+        caret = start + next + 1 + inside
+    }
+    s.putting = false
+    cmds.port("text", "choose\n$caret $caret")
+    true
 }
 
 /// Enter in a list begins the next item, and on an empty item it ends the list.
@@ -882,7 +955,7 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
         .Take(pick) => return take(mut s, pick, mut cmds)
         .Leave => return leave(mut s, false, mut cmds)
         .Own => return leave(mut s, true, mut cmds)
-        .Close => close(mut s, mut cmds)
+        .Close => if s.panel == .Find { find_close(mut s, mut cmds) } else { close(mut s, mut cmds) }
         .Next => {
             settle(mut s)
             return go(mut s, if s.next != NONE { s.next } else { s.caret }, false, mut cmds)
@@ -891,6 +964,7 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
         .Undo => return undo(mut s, mut cmds)
         .Open(panel) => {
             s.panel = if s.panel == panel { .None } else { panel }
+            s.find.at = 0
             s.open_line = NONE
             s.renaming = 0
             s.wiping = false
@@ -913,20 +987,20 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
             cmds.clipboard_write(s.text)
             s.back = Back.None
             s.says = "Copied"
-            s.panel = .None
+            shut(mut s)
         }
         .Save => {
             cmds.port("text", "file\n${file_name(s)}\n${s.text}")
-            s.panel = .None
+            shut(mut s)
         }
         .Load => cmds.port("text", "pick")
         .Print => {
-            s.panel = .None
+            shut(mut s)
             s.paper = true
             cmds.port("text", "print")
         }
         .Full => {
-            s.panel = .None
+            shut(mut s)
             cmds.port("text", "full")
         }
         .Forget(n) => {
@@ -954,7 +1028,7 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
                 s.say_at = s.caret
                 s.say_to = if s.until > s.caret { s.until } else { NONE }
                 if s.caret >= units(s.text) { s.say_at = 0 }
-                s.panel = .None
+                shut(mut s)
                 speak_on(mut s, mut cmds)
             }
         }
@@ -966,7 +1040,7 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
             save_notes(s, mut cmds)
             cmds.storage_set("write.text.${id + 1}", "")
             cmds.storage_set("write.place.${id + 1}", "0 0")
-            s.panel = .None
+            shut(mut s)
             s.back = Back.None
             s.says = ""
             turn_to(mut s, id + 1, mut cmds)
@@ -975,7 +1049,7 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
         .GoTo(id) => {
             save(mut s, mut cmds)
             save_place(s, mut cmds)
-            s.panel = .None
+            shut(mut s)
             s.back = Back.None
             s.says = ""
             turn_to(mut s, id, mut cmds)
@@ -997,7 +1071,7 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
             cmds.storage_set("write.text.$id", "")
             if s.notes.is_empty() { s.notes.push(Note { id: id + 1, name: "", first: "" }) }
             save_notes(s, mut cmds)
-            s.panel = .None
+            shut(mut s)
             if id == s.note {
                 let next = s.notes[0].id
                 turn_to(mut s, next, mut cmds)
@@ -1072,7 +1146,7 @@ pub fn editor_hear(mut s: Editor, move event: web.HostEvent, mut cmds: web.Cmds<
                 let all = units(s.text)
                 s.back = Back.Put { start: 0, long, old: s.text.clone() }
                 s.says = "Opened"
-                s.panel = .None
+                shut(mut s)
                 put(mut s, mut cmds, 0, all, "0 $all 0", p.data)
                 true
             }
@@ -1131,7 +1205,7 @@ pub fn editor_hear(mut s: Editor, move event: web.HostEvent, mut cmds: web.Cmds<
             if id != s.keys || !s.busy && !s.typing { return false }
             settle(mut s)
             save(mut s, mut cmds)
-            if s.find.open { seek(mut s, 3, mut cmds) }
+            if (s.panel == .Find) { seek(mut s, 3, mut cmds) }
             read_on(mut s, mut cmds)
             true
         }
@@ -1165,11 +1239,11 @@ fn typed(mut s: Editor, data: str, mut cmds: web.Cmds<EditorMsg>) -> bool {
         s.typing = false
         settle(mut s)
         save(mut s, mut cmds)
-        if s.find.open { seek(mut s, if s.find.at > 0 { 0 } else { 3 }, mut cmds) }
+        if (s.panel == .Find) { seek(mut s, if s.find.at > 0 { 0 } else { 3 }, mut cmds) }
         read_on(mut s, mut cmds)
         return true
     }
-    s.panel = .None
+    shut(mut s)
     s.back = Back.None
     s.says = ""
     s.next = NONE
@@ -1216,7 +1290,7 @@ fn moved(mut s: Editor, data: str, tap: bool, mut cmds: web.Cmds<EditorMsg>) -> 
     if !tap { return changed }
     let before = (s.open_line, s.open_at, s.panel)
     s.open_line = NONE
-    s.panel = .None
+    shut(mut s)
     if s.until <= s.caret {
         let start: u64 = 0
         for line in s.lines {

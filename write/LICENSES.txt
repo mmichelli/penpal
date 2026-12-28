@@ -222,14 +222,14 @@ The source of each is on https://crates.io/crates/<name>, at the version named h
 - thiserror-impl 2.0.24: MIT OR Apache-2.0 https://github.com/dtolnay/thiserror
 - tiny-keccak 2.0.2: CC0-1.0
 - tinystr 0.8.5: Unicode-3.0 https://github.com/unicode-org/icu4x
-- tract-core 0.23.11: MIT OR Apache-2.0 https://github.com/sonos/tract
-- tract-data 0.23.11: MIT OR Apache-2.0 https://github.com/sonos/tract
-- tract-extra 0.23.11: MIT OR Apache-2.0 https://github.com/sonos/tract
-- tract-hir 0.23.11: MIT OR Apache-2.0 https://github.com/sonos/tract
-- tract-linalg 0.23.11: MIT OR Apache-2.0 https://github.com/sonos/tract
-- tract-nnef 0.23.11: MIT OR Apache-2.0 https://github.com/sonos/tract
-- tract-onnx 0.23.11: MIT OR Apache-2.0 https://github.com/sonos/tract
-- tract-onnx-opl 0.23.11: MIT OR Apache-2.0 https://github.com/sonos/tract
+- tract-core 0.23.12: MIT OR Apache-2.0 https://github.com/sonos/tract
+- tract-data 0.23.12: MIT OR Apache-2.0 https://github.com/sonos/tract
+- tract-extra 0.23.12: MIT OR Apache-2.0 https://github.com/sonos/tract
+- tract-hir 0.23.12: MIT OR Apache-2.0 https://github.com/sonos/tract
+- tract-linalg 0.23.12: MIT OR Apache-2.0 https://github.com/sonos/tract
+- tract-nnef 0.23.12: MIT OR Apache-2.0 https://github.com/sonos/tract
+- tract-onnx 0.23.12: MIT OR Apache-2.0 https://github.com/sonos/tract
+- tract-onnx-opl 0.23.12: MIT OR Apache-2.0 https://github.com/sonos/tract
 - transpose 0.2.3: MIT OR Apache-2.0 https://github.com/ejmahler/transpose
 - trie-rs 0.4.2: MIT OR Apache-2.0 https://github.com/laysakura/trie-rs
 - twox-hash 2.1.5: MIT https://github.com/shepmaster/twox-hash
@@ -249,6 +249,7 @@ The source of each is on https://crates.io/crates/<name>, at the version named h
 - utf_types 1.0.0: Apache-2.0 OR MIT https://github.com/hsivonen/utf_types
 - uuid 1.30.0: Apache-2.0 OR MIT https://github.com/uuid-rs/uuid
 - walkdir 2.5.1: Unlicense/MIT https://github.com/BurntSushi/walkdir
+- walkdir 3.1.1: Unlicense OR MIT https://github.com/BurntSushi/walkdir
 - wasm-bindgen 0.2.131: MIT OR Apache-2.0 https://github.com/wasm-bindgen/wasm-bindgen
 - wasm-bindgen-futures 0.4.81: MIT OR Apache-2.0 https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/futures
 - wasm-bindgen-macro 0.2.131: MIT OR Apache-2.0 https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/macro

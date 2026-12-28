@@ -83,6 +83,23 @@ test "find begins at the caret and goes round, and replace all keeps capitals" {
     assert w.box == "Cat dog cat DOG CAT"
 }
 
+test "only one thing is open over the text: find or a panel, never both" {
+    let w = world()
+    write_all(mut w, "a cat")
+    does(mut w, .Find)
+    assert w.page.panel == .Find
+    does(mut w, .Open(.Look))
+    assert w.page.panel == .Look
+    does(mut w, .Find)
+    assert w.page.panel == .Find
+    does(mut w, .Open(.More))
+    does(mut w, .Open(.More))
+    assert w.page.panel == .None
+    does(mut w, .Find)
+    does(mut w, .Close)
+    assert w.page.panel == .None
+}
+
 test "replace takes them one by one, also when the new word has the old one in it" {
     let w = world()
     write_all(mut w, "a a a")
@@ -94,6 +111,29 @@ test "replace takes them one by one, also when the new word has the old one in i
     assert w.box == "aa a a"
     does(mut w, .Replace)
     assert w.box == "aa aa a"
+}
+
+fn line_key(mut w: World, text: str, caret: u64, key: str, ctrl: bool, alt: bool, shift: bool) -> str {
+    write(mut w, text, caret)
+    let cmds = web.Cmds.new<EditorMsg>()
+    let _ = whole_line(mut w.page, key, ctrl, alt, shift, mut cmds)
+    obey(mut w, move cmds)
+    w.box.clone()
+}
+
+test "a whole line is moved, copied, deleted and begun, as in VS Code" {
+    let w = world()
+    assert line_key(mut w, "one\ntwo\nthree", 5, "ArrowUp", false, true, false) == "two\none\nthree"
+    assert line_key(mut w, "one\ntwo\nthree", 5, "ArrowDown", false, true, false) == "one\nthree\ntwo"
+    assert line_key(mut w, "one\ntwo\nthree", 1, "ArrowUp", false, true, false) == "one\ntwo\nthree"
+    assert line_key(mut w, "one\ntwo\nthree", 12, "ArrowDown", false, true, false) == "one\ntwo\nthree"
+    assert line_key(mut w, "one\ntwo", 5, "ArrowDown", false, true, true) == "one\ntwo\ntwo"
+    assert line_key(mut w, "one\ntwo\nthree", 5, "K", true, false, true) == "one\nthree"
+    assert line_key(mut w, "one\ntwo", 5, "K", true, false, true) == "one"
+    assert line_key(mut w, "one", 1, "K", true, false, true) == ""
+    assert line_key(mut w, "one\ntwo", 1, "Enter", true, false, false) == "one\n\ntwo"
+    assert line_key(mut w, "one\ntwo", 5, "Enter", true, false, true) == "one\n\ntwo"
+    assert line_key(mut w, "one\ntwo", 4, "a", false, false, false) == "one\ntwo"
 }
 
 test "Enter goes on with a list, and ends it on an empty item" {

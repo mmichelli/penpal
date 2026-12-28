@@ -253,7 +253,10 @@ function startChecker(all) {
   clearTimeout(late);
   clearTimeout(slow);
   if (location.protocol === 'file:') return tell('help', 'file');
-  checker = new Worker(!all && navigator.deviceMemory <= 2 ? 'worker.js#small' : 'worker.js');
+  // A phone or tablet has little memory for a page: there the model is kept small, which is slower.
+  // An iPad says that it is a Mac, but a Mac has no touch screen.
+  const light = /Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent)) || navigator.deviceMemory <= 4;
+  checker = new Worker(!all && navigator.deviceMemory <= 2 ? 'worker.js#small' : light ? 'worker.js#light' : 'worker.js');
   checker.onerror = () => tell('help', 'failed');
   checker.onmessage = event => {
     clearTimeout(late);

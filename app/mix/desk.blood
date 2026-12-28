@@ -60,6 +60,15 @@ fn switch(mut v: web.View<EditorMsg>, name: str, on: bool, msg: EditorMsg) {
     }
 }
 
+/// A small drawing beside words.
+fn drawing(mut v: web.View<EditorMsg>, path: str) {
+    v.svg_el("svg", { v =>
+        v.attr("viewBox", "0 0 24 24")
+        v.aria_hidden()
+        v.svg_el("path", { v => v.attr("d", path) })
+    })
+}
+
 fn icon(mut v: web.View<EditorMsg>, id: str, name: str, path: str, msg: EditorMsg) {
     v.button { v =>
         v.type_attr("button")
@@ -95,12 +104,13 @@ fn opener(mut v: web.View<EditorMsg>, s: Editor, name: str, path: str, panel: Pa
 const TEXTS: str = "M5 4h9l5 5v11H5zM14 4v5h5M8.5 13h7M8.5 16.5h5"
 const FIND: str = "M10.5 4.5a6 6 0 1 0 0 12a6 6 0 1 0 0-12M15 15l5 5"
 const SPEAK: str = "M4 9.5v5h4l5 4v-13l-5 4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"
-const HUSH: str = "M7 7h10v10H7z"
+const HUSH: str = "M8 5.5h8a2.5 2.5 0 0 1 2.5 2.5v8a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 16V8A2.5 2.5 0 0 1 8 5.5z"
 const LOOKS: str = "M2 18.5L7 5.5l5 13M3.7 14h6.6M22 11.5v7M22 15a3.25 3.5 0 1 1-6.5 0a3.25 3.5 0 1 1 6.5 0"
 const MORE: str = "M5 12h.01M12 12h.01M19 12h.01"
 const UP: str = "M6 15l6-6l6 6"
 const DOWN: str = "M6 9l6 6l6-6"
 const CROSS: str = "M6 6l12 12M18 6L6 18"
+const BIN: str = "M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7M10 10.5v6M14 10.5v6"
 
 fn choices_of(mut v: web.View<EditorMsg>, name: str, names: Vec<str>, now: u64, msg: (u64) -> EditorMsg) {
     v.div { v =>
@@ -144,15 +154,10 @@ fn look_panel(mut v: web.View<EditorMsg>, s: Editor) {
 }
 
 fn texts_panel(mut v: web.View<EditorMsg>, s: Editor) {
-    v.div { v =>
-        v.class("row")
-        v.button { v =>
-            v.type_attr("button")
-            v.class("strong")
-            v.on_click(.NewText)
-            v.text("New text")
-        }
-        if s.notes.len() > 1 {
+    if s.notes.len() > 1 {
+        v.label { v =>
+            v.class("field")
+            drawing(mut v, FIND)
             v.input { v =>
                 v.id("search")
                 v.type_attr("search")
@@ -162,6 +167,12 @@ fn texts_panel(mut v: web.View<EditorMsg>, s: Editor) {
                 v.on_input(.Search)
             }
         }
+    }
+    v.button { v =>
+        v.type_attr("button")
+        v.class("strong add")
+        v.on_click(.NewText)
+        v.text("New text")
     }
     let any = false
     v.ul { v =>
@@ -188,34 +199,29 @@ fn texts_panel(mut v: web.View<EditorMsg>, s: Editor) {
                     v.button { v =>
                         v.type_attr("button")
                         v.class("open")
-                        if n.id == s.note { v.aria("current", "true") }
-                        v.on_click(.GoTo(n.id))
+                        // The text that is open is renamed with a tap on its name.
+                        if n.id == s.note {
+                            v.aria("current", "true")
+                            v.title_attr("Rename")
+                            v.on_click(.Rename(n.id))
+                        } else {
+                            v.on_click(.GoTo(n.id))
+                        }
                         v.span { v => v.text(name_of(n)) }
                         if !line.is_empty() { v.el("small", { v => v.text(line) }) }
                     }
-                    v.button { v =>
-                        v.type_attr("button")
-                        v.aria_label("Rename ${name_of(n)}")
-                        v.on_click(.Rename(n.id))
-                        v.text("Rename")
-                    }
-                    v.button { v =>
-                        v.type_attr("button")
-                        v.aria_label("Delete ${name_of(n)}")
-                        v.on_click(.Drop(n.id))
-                        v.text("Delete")
-                    }
+                    icon(mut v, "", "Delete ${name_of(n)}", BIN, .Drop(n.id))
                 }
             }
         }
     }
     if !any { v.p { v => v.text("None") } }
     v.p { v =>
-        v.class("quiet")
+        v.class("quiet foot")
         v.text("Your texts are only on this device, in this browser. Others who use this browser can read them. If you clear the browser’s data, they are gone.")
     }
     v.div { v =>
-        v.class("row")
+        v.class("row small")
         if s.wiping {
             v.p { v =>
                 v.id("sure")
@@ -287,7 +293,10 @@ fn keys_panel(mut v: web.View<EditorMsg>) {
         for one in [
             "F8|The next word to look at", "Shift F8|The one before", "Ctrl .|Open it, or take what is suggested"
             "Ctrl Shift .|Leave it as it is", "Arrows, Enter|Choose in the help", "Esc|Back to the text"
-            "Ctrl F|Find", "Ctrl P|Print or save as PDF", "Ctrl H|Find and replace", "F3, Shift F3|Next and previous", "Ctrl Z, Ctrl Shift Z|Undo and redo"
+            "Ctrl F|Find", "Ctrl H|Find and replace", "F3, Shift F3|Next and previous", "Alt W, Alt C|Whole word, same capitals"
+            "Ctrl Alt Enter|Replace all", "Ctrl P|Your texts", "Ctrl S, Ctrl O|Save as a file, open a file", "Ctrl ,|How it looks"
+            "Ctrl Shift P, F1|More", "Alt ↑, Alt ↓|Move the line", "Shift Alt ↑, Shift Alt ↓|Copy the line", "Ctrl Shift K|Delete the line"
+            "Ctrl Enter|A new line below", "Ctrl L|Choose the line", "Ctrl Z, Ctrl Shift Z|Undo and redo"
         ] {
             let part = one.split("|")
             v.tr { v =>
@@ -342,10 +351,12 @@ fn find_bar(mut v: web.View<EditorMsg>, s: Editor) {
                     v.on_keydown(.WithKey)
                 }
                 button(mut v, "Replace", .Replace)
-                button(mut v, "Replace all", .ReplaceAll)
-            } else {
-                button(mut v, "Replace…", .Replacing)
+                button(mut v, "All", .ReplaceAll)
             }
+        }
+        v.div { v =>
+            v.class("row small")
+            if !s.find.replacing { button(mut v, "Replace…", .Replacing) }
             switch(mut v, "Whole word", s.find.whole, .Whole)
             switch(mut v, "Same capitals", s.find.caps, .Caps)
         }
@@ -447,7 +458,7 @@ pub fn editor_draw(s: Editor, mut v: web.View<EditorMsg>) {
     let look = s.look
     v.div { v =>
         v.id("desk")
-        v.class("size-${look.size} space-${look.space} wide-${look.wide} light-${look.light}${if s.busy { " busy" } else { "" }}${if look.focus == 1 { " focus" } else { "" }}${if s.find.open { " finding" } else { "" }}")
+        v.class("size-${look.size} space-${look.space} wide-${look.wide} light-${look.light}${if s.busy { " busy" } else { "" }}${if look.focus == 1 { " focus" } else { "" }}${if s.panel == .Find { " finding" } else { "" }}")
         v.h1 { v =>
             v.class("off")
             v.text("Write")
@@ -490,7 +501,7 @@ pub fn editor_draw(s: Editor, mut v: web.View<EditorMsg>) {
                 opener(mut v, s, "How it looks", LOOKS, .Look)
                 opener(mut v, s, "More", MORE, .More)
             }
-            if s.panel != .None {
+            if s.panel != .None && s.panel != .Find {
                 v.div { v =>
                     v.id("panel")
                     v.class(if s.panel == .Texts { "panel left" } else { "panel" })
@@ -500,10 +511,11 @@ pub fn editor_draw(s: Editor, mut v: web.View<EditorMsg>) {
                         .More => more_panel(mut v, s)
                         .Keys => keys_panel(mut v)
                         .None => ()
+                        .Find => ()
                     }
                 }
             }
-            if s.find.open { find_bar(mut v, s) }
+            if s.panel == .Find { find_bar(mut v, s) }
         })
         v.div { v =>
             v.id("sheet")
