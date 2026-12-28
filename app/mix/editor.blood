@@ -84,6 +84,9 @@ pub struct Editor {
     asked: u64 = NONE
     asked_rev: u64 = 0
     asked_all: bool = false
+    /// The first line that can be seen, and how many can.
+    seen: u64 = NONE
+    seen_many: u64 = 0
     saved: u64 = 0
     began: bool = false
     /// Something was typed before the text was here.
@@ -279,7 +282,8 @@ fn read_short(mut s: Editor) {
     }
 }
 
-/// Sends the next line to the checker: from the caret on, and then what is above it. The quick rules first, and then all of it.
+/// Sends the next line to the checker: the one that is written, then what is on the screen, and then the rest from the caret
+/// on and round. The quick rules first, and then all of it.
 /// The rules do not wait for the model: a line they have not read goes before one that the model is at, which is asked again after.
 fn read_on(mut s: Editor, mut cmds: web.Cmds<EditorMsg>) {
     if (s.asked != NONE && !s.asked_all) || !has_rules(s) || s.busy { return }
@@ -289,11 +293,14 @@ fn read_on(mut s: Editor, mut cmds: web.Cmds<EditorMsg>) {
         at += s.lines[here].long + 1
         here += 1
     }
+    let top: u64 = 0
+    while top < s.lines.len() && s.lines[top].id != s.seen { top += 1 }
+    let many: u64 = if top == s.lines.len() || s.seen_many > s.lines.len() { 0 } else { s.seen_many }
     let most = if s.help == .On && s.asked == NONE { ALL } else { RULES }
     for want in [RULES, ALL] {
         if want > most { break }
-        for n in 0..s.lines.len() {
-            let i = (here + n) % s.lines.len()
+        for n in 0..(1 + many + s.lines.len()) {
+            let i = (if n == 0 { here } else if n <= many { top + n - 1 } else { here + n - many }) % s.lines.len()
             if s.lines[i].read >= want || s.lines[i].text.trim().is_empty() { continue }
             s.asked = s.lines[i].id
             s.asked_rev = s.lines[i].wrote
@@ -1139,6 +1146,15 @@ pub fn editor_hear(mut s: Editor, move event: web.HostEvent, mut cmds: web.Cmds<
             "typed" => typed(mut s, p.data, mut cmds)
             "at" => moved(mut s, p.data, false, mut cmds)
             "tap" => moved(mut s, p.data, true, mut cmds)
+            "seen" => {
+                let part = p.data.split(" ")
+                if part.len() == 2 {
+                    s.seen = number(part[0], NONE)
+                    s.seen_many = number(part[1], 0)
+                }
+                // Nothing looks any different.
+                return false
+            }
             "file" => {
                 let long = units(p.data)
                 let all = units(s.text)

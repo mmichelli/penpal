@@ -35,4 +35,3 @@ strip = false
 
 [patch.crates-io]
 harper-core = { path = "parts/harper-core" }
-tract-linalg = { path = "parts/tract-linalg" }

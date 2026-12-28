@@ -1,7 +1,6 @@
 #!/bin/sh
-# Gets the two libraries that the checker needs changed, at the versions it uses, and changes them (harper.patch, tract.patch).
-#   harper-core   kept its dictionary twice, and 64 MB more after the first word that is like no other
-#   tract-linalg  had no quick way to unpack small weights in a browser
+# Gets the library that the checker needs changed, at the version it uses, and changes it (harper.patch): it kept its
+# dictionary twice, and 64 MB more after the first word that is like no other.
 set -e
 cd "$(dirname "$0")"
 rm -rf parts && mkdir parts
@@ -13,4 +12,3 @@ get() {
   [ "$5" = plain ] || patch -s -p1 -d "parts/$1" < "$4"
 }
 get harper-core 3.2.0 e297ce4ebe1d64b3dc938cf02e7b6b692634c069dc4c67549941bd5cf7b85754 harper.patch "$1"
-get tract-linalg 0.23.12 4a005c6646c170ecee8dd1669f8e4ebddffd0d4f13dc9f0a7109a8a89b331bc8 tract.patch "$1"

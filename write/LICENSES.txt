@@ -226,7 +226,7 @@ The source of each is on https://crates.io/crates/<name>, at the version named h
 - tract-data 0.23.12: MIT OR Apache-2.0 https://github.com/sonos/tract
 - tract-extra 0.23.12: MIT OR Apache-2.0 https://github.com/sonos/tract
 - tract-hir 0.23.12: MIT OR Apache-2.0 https://github.com/sonos/tract
-- tract-linalg 0.23.12: MIT OR Apache-2.0 https://github.com/sonos/tract (changed here: see app/engine/get-parts.sh)
+- tract-linalg 0.23.12: MIT OR Apache-2.0 https://github.com/sonos/tract
 - tract-nnef 0.23.12: MIT OR Apache-2.0 https://github.com/sonos/tract
 - tract-onnx 0.23.12: MIT OR Apache-2.0 https://github.com/sonos/tract
 - tract-onnx-opl 0.23.12: MIT OR Apache-2.0 https://github.com/sonos/tract

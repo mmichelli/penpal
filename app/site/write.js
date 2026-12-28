@@ -123,6 +123,20 @@ function tellPlace(box, what = 'at') {
   told = place;
   tell(what, place);
 }
+// Which lines can be seen: they are read before the rest. Halving finds them, also among thousands.
+function tellSeen() {
+  const lines = at('under').children, room = free();
+  const firstBelow = height => {
+    let low = 0, high = lines.length;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (lines[middle].getBoundingClientRect().bottom > height) high = middle; else low = middle + 1;
+    }
+    return low;
+  };
+  const first = firstBelow(room.top), last = Math.min(firstBelow(room.bottom), lines.length - 1);
+  if (lines[first]) tell('seen', `${lines[first].id.slice(5)} ${last - first + 1}`);
+}
 function tellText(box) {
   told = `${box.selectionStart} ${box.selectionEnd} ${Math.round(scrollY)} text`;
   lightOnly('now');
@@ -156,7 +170,7 @@ const orders = {
     if (!touch.matches && (document.activeElement === document.body || document.activeElement === box)) box.focus({ preventScroll: true });
     box.setSelectionRange(caret, caret);
     resting = 0;
-    requestAnimationFrame(() => { scrollTo(0, top); tellPlace(box); });
+    requestAnimationFrame(() => { scrollTo(0, top); tellPlace(box); tellSeen(); });
   },
   caret(box, [where]) {
     const [id, place, write] = where.split(' ');
@@ -298,7 +312,7 @@ window.__bw_hooks = {
       box.addEventListener('blur', () => { if (!putting) tellPlace(box); });
       document.addEventListener('selectionchange', () => { if (!putting && document.activeElement === box) tellPlace(box); });
       let still = 0;
-      document.addEventListener('scroll', () => { clearTimeout(still); still = setTimeout(() => tellPlace(box), 300); });
+      document.addEventListener('scroll', () => { clearTimeout(still); still = setTimeout(() => { tellPlace(box); tellSeen(); }, 300); });
       document.addEventListener('pointermove', event => {
         if ((event.movementX || event.movementY) && at('desk').classList.contains('busy')) tell('moved', '');
       });

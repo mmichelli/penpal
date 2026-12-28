@@ -135,6 +135,27 @@ test "a new line gets its quick look while the model is still at another" {
     for line in w.page.lines { assert line.read == ALL && line.found.len() == 1 }
 }
 
+test "the line that is written is read first, then what is on the screen, and then the rest" {
+    let w = with_checker()
+    write_all(mut w, "one\ntwo\nthree\nfour\nfive")
+    let (third, all) = (w.page.lines[2].id, Vec.new<str>())
+    hear(mut w, "at", "1 1 0 text")
+    // The third line and one more can be seen.
+    hear(mut w, "seen", "$third 2")
+    pause(mut w)
+    while !w.waits.is_empty() {
+        if !w.waits[0].all { all.push(w.waits[0].text.clone()) }
+        answer(mut w)
+    }
+    assert all == ["one", "three", "four", "two", "five"]
+    // A line that is gone, or nothing that can be read, changes nothing.
+    hear(mut w, "seen", "999999 3")
+    hear(mut w, "seen", "x")
+    write_all(mut w, "six\nseven")
+    rest(mut w)
+    for line in w.page.lines { assert line.read == ALL }
+}
+
 test "a whole line is moved, copied, deleted and begun, as in VS Code" {
     let w = world()
     assert line_key(mut w, "one\ntwo\nthree", 5, "ArrowUp", false, true, false) == "two\none\nthree"
