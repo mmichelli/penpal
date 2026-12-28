@@ -30,8 +30,10 @@ SOFTWARE.
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Words that are easy to mix up</title>
 <meta name="description" content="To, two or too? Drawings, short meanings and example sentences for words that look or sound alike.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:">
 <style>
+@font-face { font-family: Inter; font-weight: 400 600; src: url(data:font/woff2;base64,{{inter}}) format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 700; src: url(data:font/woff2;base64,{{space-grotesk-700}}) format("woff2"); }
 :root {
   color-scheme: light dark;
   --ground: light-dark(#F5F6F3, #12161E);
@@ -88,6 +90,7 @@ button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke
   .word { padding: 10px; }
   .drawing, .drawing svg { height: 56px; width: 56px; }
 }
+body:not(.can-read-aloud) .word button { display: none; }
 </style>
 </head>
 <body>
@@ -115,11 +118,27 @@ button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke
     none.hidden = groups.some(group => !group.hidden);
   });
 
+  // Only a voice on the device itself: the others send the words to a company.
+  function deviceVoice() {
+    const voices = speechSynthesis.getVoices().filter(voice => voice.localService && voice.lang.startsWith('en'));
+    return voices.find(voice => voice.lang.replace('_', '-') === 'en-GB') || voices[0];
+  }
+
+  function showReadAloud() {
+    document.body.classList.toggle('can-read-aloud', Boolean(deviceVoice()));
+  }
+
+  if ('speechSynthesis' in window) {
+    showReadAloud();
+    speechSynthesis.addEventListener('voiceschanged', showReadAloud);
+  }
+
   document.getElementById('groups').addEventListener('click', event => {
     const button = event.target.closest('button');
-    if (!button || !('speechSynthesis' in window)) return;
+    if (!button) return;
     const speech = new SpeechSynthesisUtterance(button.dataset.say);
-    speech.lang = 'en-GB';
+    speech.voice = deviceVoice();
+    speech.lang = speech.voice.lang;
     speech.rate = 0.9;
     speechSynthesis.cancel();
     speechSynthesis.speak(speech);

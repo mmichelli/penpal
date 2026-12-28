@@ -51,6 +51,10 @@ Only 14% of the pairs they found sound the same. Most are close words, such as f
 
 The meanings and examples were made for this list.
 
+## Privacy
+
+The page collects nothing: no cookies, no counting of visitors, and nothing is fetched from other companies. What you type in the search box stays in your browser, and words are read aloud only by a voice on your own device. The website is on GitHub Pages, and [GitHub logs visitors’ IP addresses](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection). To avoid that, save `index.html` and open it from your own computer or server: it is the whole page in one file.
+
 ## Licence
 
 The words, meanings, examples, page and the other drawings are [CC0](LICENSE): no rights reserved. Use them for anything, without asking.
@@ -58,3 +62,5 @@ The words, meanings, examples, page and the other drawings are [CC0](LICENSE): n
 252 of the 453 drawings are, or contain, icons from [Tabler Icons](https://tabler.io/icons) by Paweł Kuna. They are just as free to use, change and sell, under the [MIT licence](LICENSE-TABLER), as long as you keep its text with them:
 
 accept, advise, affect, allowed, aloud, altar, alter, and, any, are, ate, back, bad, bake, ball, bawl, be, bed, been, beg, best, bit, blew, bought, brought, bury, but, butt, by, calm, came, can, cane, cent, cereal, certain, chance, change, cheap, choose, chose, cloths, collage, come, complement, cot, country, custom, dad, dairy, desert, devise, dig, diner, draft, draught, excited, exited, eyes, fall, far, farm, father, fell, felt, fill, find, fine, for, fur, further, god, good, grate, groan, guessed, guest, have, he, heal, heard, heart, hes-short, hi, high, his, hole, hoping, horse, hot, hour, hours, house, how, hurt, in, inn, isle, its, its-short, knew, know, knows, last, laying, led, left, life, lift, lightening, lightning, lock, lunch, lying, made, maid, main, many, massage, may, meat, meddle, meet, missed, mist, mourning, new, next, night, not, noting, now, of, off, on, or, ore, ours, own, pan, patience, patients, personal, picture, plan, poor, price, principal, principle, prize, profit, put, quit, quite, raise, ran, read, reign, reserve, reverse, rise, rode, root, run, sacred, sad, safe, said, sale, same, sat, save, saw, scared, scent, seat, seek, sell, serial, ship, shop, sight, sleep, slip, so, some, sow, stake, stars, steal, sum, suppose, supposed, sure, tale, tank, the, them, then, theyre-short, thin, thing, think, though, three, threw, too, tow, trail, tree, tried, under, use, vein, very, vet, vine, walk, wall, wander, want, warm, wary, weather, week, weigh, went, were, were-short, west, wet, when, whether, while, whole, whos-short, whose, will, wine, woke, woman, women, won, wonder, wont-short, word, work, world, would, yet, your, youre-short.
+
+The page's letters are [Inter](https://github.com/rsms/inter) and [Space Grotesk](https://github.com/floriankarsten/space-grotesk), under the [SIL Open Font License](LICENSE-FONTS).

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check words.json and build index.html from it."""
 
+import base64
 import json
 import re
 from html import escape
@@ -82,6 +83,8 @@ def main() -> None:
     check(groups)
     template = (ROOT / "template.html").read_text()
     page = template.replace("{{groups}}", "\n".join(map(group_html, groups)))
+    for font in (ROOT / "fonts").glob("*.woff2"):
+        page = page.replace(f"{{{{{font.stem}}}}}", base64.b64encode(font.read_bytes()).decode())
     (ROOT / "index.html").write_text(page)
     words = {entry["word"] for group in groups for entry in group}
     print(f"{len(groups)} groups, {len(words)} words")
