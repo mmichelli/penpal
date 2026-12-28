@@ -64,7 +64,10 @@ h2 { font: 600 23px/30px Inter, system-ui, sans-serif; margin: 0; overflow-wrap:
 .word .meaning { color: var(--soft); line-height: 23px; }
 .word .example { margin-top: 10px; }
 .example b { font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.word .tip { margin-top: 8px; color: var(--soft); font-size: 15px; line-height: 21px; }
+.word .tip { margin-top: 10px; font-size: 20px; line-height: 28px; }
+.tip mark, .tip s { print-color-adjust: exact; }
+.tip mark { background: #FFDD66; color: #18233A; border-radius: 4px; padding: 1px 2px; }
+.tip s { background: linear-gradient(to top right, #0000 45%, #D92D2D 45% 55%, #0000 55%), #FFC9C4; color: #18233A; border-radius: 4px; padding: 1px 6px; margin: 0 2px; text-decoration: none; }
 button { position: absolute; top: 8px; right: 8px; width: 48px; height: 48px; display: grid; place-items: center; background: none; border: 0; border-radius: 24px; color: inherit; cursor: pointer; }
 button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 760px) {

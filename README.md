@@ -25,7 +25,7 @@ Drawings, short meanings and example sentences for 374 English words that look o
 }
 ```
 
-Some words also have a `tip` for remembering them. Words like "of" can't be drawn, so their drawing shows the example instead: a cup of tea.
+Some words also have a `tip` for remembering them, that shows more than it tells: `*letters*` to notice are marked, as in `h*ear*`, and `[letters]` that go away are crossed out, as in `we [a]re → we're`. Words like "of" can't be drawn, so their drawing shows the example instead: a cup of tea.
 
 ## Add a word
 

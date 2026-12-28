@@ -10,14 +10,14 @@
       "word": "two",
       "meaning": "the number 2",
       "example": "I have two cats.",
-      "tip": "tw, as in twin and twice",
+      "tip": "*tw*o, *tw*in, *tw*ice",
       "drawing": "drawings/two.svg"
     },
     {
       "word": "too",
       "meaning": "also, or more than you want",
       "example": "Can I come too? The soup is too hot.",
-      "tip": "it has one o too many",
+      "tip": "t*oo* has an extra *o*",
       "drawing": "drawings/too.svg"
     }
   ],
@@ -26,21 +26,20 @@
       "word": "there",
       "meaning": "in that place",
       "example": "Put it over there.",
-      "tip": "here is hiding in there",
+      "tip": "t*here*",
       "drawing": "drawings/there.svg"
     },
     {
       "word": "their",
       "meaning": "it belongs to them",
       "example": "They lost their keys.",
-      "tip": "heir is in it: someone who owns",
       "drawing": "drawings/their.svg"
     },
     {
       "word": "they're",
       "meaning": "they are",
       "example": "They're in love.",
-      "tip": "the sign stands for a missing a",
+      "tip": "they [a]re → they're",
       "drawing": "drawings/theyre-short.svg"
     }
   ],
@@ -69,7 +68,7 @@
       "word": "it's",
       "meaning": "it is",
       "example": "It’s raining.",
-      "tip": "the sign stands for a missing i",
+      "tip": "it [i]s → it's",
       "drawing": "drawings/its-short.svg"
     }
   ],
@@ -84,7 +83,7 @@
       "word": "you're",
       "meaning": "you are",
       "example": "You're a star!",
-      "tip": "the sign stands for a missing a",
+      "tip": "you [a]re → you're",
       "drawing": "drawings/youre-short.svg"
     }
   ],
@@ -127,21 +126,21 @@
       "word": "where",
       "meaning": "in what place",
       "example": "Where is my phone?",
-      "tip": "here is hiding in where",
+      "tip": "w*here*",
       "drawing": "drawings/where.svg"
     },
     {
       "word": "wear",
       "meaning": "have clothes on",
       "example": "I wear a hat in winter.",
-      "tip": "you wear earrings in your ear",
+      "tip": "you w*ear* *ear*rings",
       "drawing": "drawings/wear.svg"
     },
     {
       "word": "we're",
       "meaning": "we are",
       "example": "We're having a baby.",
-      "tip": "the sign stands for a missing a",
+      "tip": "we [a]re → we're",
       "drawing": "drawings/were-short.svg"
     }
   ],
@@ -212,7 +211,7 @@
       "word": "heard",
       "meaning": "took in with your ears",
       "example": "I heard the bell ring.",
-      "tip": "the word ear is in it",
+      "tip": "h*ear*d",
       "drawing": "drawings/heard.svg"
     },
     {
@@ -233,7 +232,7 @@
       "word": "he's",
       "meaning": "he is",
       "example": "He's a chef.",
-      "tip": "the sign stands for a missing i",
+      "tip": "he [i]s → he's",
       "drawing": "drawings/hes-short.svg"
     }
   ],
@@ -604,7 +603,7 @@
       "word": "hear",
       "meaning": "with your ears",
       "example": "I can’t hear you.",
-      "tip": "you hear with your ear",
+      "tip": "h*ear*",
       "drawing": "drawings/hear.svg"
     },
     {
@@ -699,7 +698,7 @@
       "word": "who's",
       "meaning": "who is",
       "example": "Who's at the door?",
-      "tip": "the sign stands for a missing i",
+      "tip": "who [i]s → who's",
       "drawing": "drawings/whos-short.svg"
     }
   ],
@@ -728,7 +727,7 @@
       "word": "aloud",
       "meaning": "so that others can hear",
       "example": "Read it aloud.",
-      "tip": "loud is in it",
+      "tip": "a*loud*",
       "drawing": "drawings/aloud.svg"
     }
   ],
@@ -847,7 +846,7 @@
       "word": "dessert",
       "meaning": "something sweet after dinner",
       "example": "We had cake for dessert.",
-      "tip": "two s: you want seconds",
+      "tip": "de*ss*ert is *s*uper *s*weet",
       "drawing": "drawings/dessert.svg"
     }
   ],
@@ -1394,7 +1393,7 @@
       "word": "piece",
       "meaning": "a part of something",
       "example": "I’d like a piece of cake.",
-      "tip": "a piece of pie",
+      "tip": "a *pie*ce of *pie*",
       "drawing": "drawings/piece.svg"
     }
   ],
@@ -1865,7 +1864,7 @@
       "word": "principal",
       "meaning": "head of a school",
       "example": "The principal runs the school.",
-      "tip": "the principal is your pal",
+      "tip": "the princi*pal* is your *pal*",
       "drawing": "drawings/principal.svg"
     },
     {
@@ -1886,7 +1885,7 @@
       "word": "stationery",
       "meaning": "paper, pens and such",
       "example": "Pens are in the stationery shop.",
-      "tip": "e for envelope",
+      "tip": "station*e*ry, *e*nvelope",
       "drawing": "drawings/stationery.svg"
     }
   ],

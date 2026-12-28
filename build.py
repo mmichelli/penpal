@@ -42,11 +42,18 @@ def drawing_html(entry: dict) -> str:
     return f'<div class="drawing">{svg}</div>'
 
 
+def tip_html(tip: str) -> str:
+    """*Letters* to notice are marked, and [letters] that go away are crossed out."""
+    html = escape(curly(tip))
+    html = re.sub(r"\*(.+?)\*", r"<mark>\1</mark>", html)
+    return re.sub(r"\[(.+?)\]", r"<s>\1</s>", html)
+
+
 def word_html(entry: dict, drawing: str) -> str:
     word = curly(entry["word"])
     example = curly(entry["example"])
     marked = whole_word(word).sub(lambda match: f"<b>{match[0]}</b>", escape(example))
-    tip = f'<p class="tip">{escape(curly(entry["tip"]))}</p>' if "tip" in entry else ""
+    tip = f'<p class="tip">{tip_html(entry["tip"])}</p>' if "tip" in entry else ""
     return (
         f'<div class="word">{drawing}<h2>{word}</h2>'
         f'<p class="meaning">{escape(curly(entry["meaning"]))}</p>'
