@@ -16,9 +16,15 @@ for (const [name, wide, high, phone, dark] of [['phone', 412, 860, true, true], 
   else check(`${name}: it is among the tools`, bottom <= tools[3]);
   await b.run('at("next").click()');
   await sleep(500);
-  const help = await box('help');
+  const list = await box('review');
   if (pictures) await b.shot(`${pictures}/checks-${name.replace(' ', '-')}-open.png`);
-  if (wide > 1300) check(`${name}: the help is under it`, help[1] >= bottom && help[0] === left && help[2] <= wide, `${help}`);
+  check(`${name}: it opens the list, all of it on the screen`, list && list[0] >= 0 && list[2] <= wide && list[3] <= high, `${list}`);
+  if (wide > 1300) check(`${name}: the list is in the margin`, list[0] >= sheet[2]);
+  await b.key('Escape');
+  await b.key('F8');
+  await sleep(500);
+  const help = await box('help');
+  if (wide > 1300) check(`${name}: the box beside a word is under it`, help && help[1] >= bottom && help[0] === left && help[2] <= wide, `${help}`);
   await b.run('at("choice-0").click()');
   await sleep(300);
 }

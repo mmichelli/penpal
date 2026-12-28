@@ -15,7 +15,7 @@ pub enum Back { None, Put { start: u64, long: u64, old: str }, Text { note: Note
 
 /// What is open over the text. Only one thing can be: find is one of them, so that it and a panel
 /// can never both be there.
-@derive(Copy, Eq) pub enum Panel { None, Texts, Look, More, Keys, Past, Find }
+@derive(Copy, Eq) pub enum Panel { None, Texts, Look, More, Keys, Past, Review, Find }
 
 /// How the page looks: each a step from the smallest.
 @derive(Copy, Eq) pub struct Look { size: u64 = 1, space: u64 = 1, wide: u64 = 1, light: u64 = 0, focus: u64 = 0 }
@@ -136,7 +136,7 @@ pub struct PastPart { sign: str, text: str }
 pub const NONE: u64 = 0xffffffff
 
 @derive(Copy, Eq) pub enum EditorMsg {
-    Take(u64), Leave, Own, Close, Undo, FixAll, Next, Before, Unfix(u64), ToFix(u64)
+    Take(u64), Leave, Own, Close, Undo, FixAll, Next, Before, Unfix(u64), ToFix(u64), Review, See(u64)
     Open(Panel), Size(u64), Space(u64), Wide(u64), Light(u64), Focus
     Copy, Save, Load, Print, Full, Forget(u64), Again, Speak
     NewText, GoTo(u64), Drop(u64), Rename(u64), Renamed, Search, AskWipe, Wipe
@@ -550,7 +550,8 @@ fn go(mut s: Editor, place: u64, back: bool, mut cmds: web.Cmds<EditorMsg>) -> b
     s.open_at = at
     s.by_key = true
     s.choice = 0
-    shut(mut s)
+    // In the list of all of them it opens there, and else beside its word.
+    if s.panel != .Review { shut(mut s) }
     true
 }
 
@@ -599,7 +600,7 @@ fn go_on(mut s: Editor, place: u64, mut cmds: web.Cmds<EditorMsg>) {
     let _ = go(mut s, place, false, mut cmds)
     s.by_key = by_key
     // Its box has an Undo of its own, so nothing needs to be said.
-    if s.open_line != NONE { s.says = "" }
+    if s.open_line != NONE { s.says = "" } else if s.panel == .Review { s.panel = .None }
 }
 
 /// The word that was taken back is marked again: it opens.
@@ -1064,6 +1065,23 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
             settle(mut s)
             let from = if open_mark(s).is_some() { open_place(s) + 1 } else if s.next != NONE { s.next } else { s.caret }
             return go(mut s, from, false, mut cmds)
+        }
+        .Review => {
+            if s.panel == .Review {
+                close(mut s, mut cmds)
+                return true
+            }
+            settle(mut s)
+            s.panel = .Review
+            s.find.at = 0
+            s.by_key = false
+            cmds.port("text", "rest")
+            let place = if s.next != NONE { s.next } else { s.caret }
+            go_on(mut s, place, mut cmds)
+        }
+        .See(place) => {
+            s.by_key = false
+            go_on(mut s, place, mut cmds)
         }
         .Before => {
             let place = if open_mark(s).is_some() { open_place(s) } else { s.caret }

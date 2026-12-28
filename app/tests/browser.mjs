@@ -18,7 +18,7 @@ export async function browser(port){
 }
 export function serve(port,dirs){const s=http.createServer((q,r)=>{q.url=q.url.split('?')[0];for(const[k,d]of Object.entries(dirs))if(q.url.startsWith(k))try{const f=(q.url.slice(k.length)+(q.url.endsWith('/')?'index.html':''));const b=readFileSync(d+'/'+f);r.setHeader('content-type',f.endsWith('html')?'text/html':f.endsWith('js')?'text/javascript':'application/octet-stream');return r.end(b)}catch{}r.statusCode=404;r.end()});return new Promise(k=>s.listen(port,'127.0.0.1',()=>k(s)))}
 // Tests that run side by side each take ports of their own.
-const SIDE=+(process.env.SIDE||0)
+export const SIDE=+(process.env.SIDE||0)
 export const U=`http://127.0.0.1:${8932+SIDE}/easy-to-mix-up/write/`
 export async function begin(){const s=await serve(8932+SIDE,{'/easy-to-mix-up/':fileURLToPath(new URL('../..',import.meta.url))}),b=await browser(9332+SIDE)
  const V={Enter:13,Escape:27,F8:119,F3:114,Tab:9,Home:36,End:35,ArrowLeft:37,ArrowUp:38,ArrowRight:39,ArrowDown:40,Backspace:8,Delete:46}

@@ -140,6 +140,25 @@ function placeHelp() {
   if (y === under && under + high > room.bottom) scrollBy(0, under + high - room.bottom);
 }
 
+// The list of all that was found: the open one is at its top, and the text shows the same place.
+function placeReview() {
+  const list = at('review'), { line: id, start, end, hue } = list.dataset, line = id && at(`line-${id}`);
+  if (!line) return closeWord();
+  openWord(line, start, end);
+  at('under').style.setProperty('--open', `var(--${hue})`);
+  placeFoot();
+  const word = `${id} ${start}`;
+  if (list.open === word) return;
+  list.open = word;
+  const now = list.querySelector('.now'), all = list.querySelector('ol');
+  if (now) all.scrollTo({ top: now.offsetTop - all.offsetTop, behavior: smooth.matches ? 'smooth' : 'auto' });
+  const rect = rectOf(line, start, end), room = free();
+  // On a small window the list is at the foot, and the text is read above it.
+  const foot = list.getBoundingClientRect(), low = foot.width > innerWidth / 2;
+  if (low) room.bottom = foot.top - 12;
+  if (rect.top < room.top || rect.bottom > room.bottom) scrollBy({ top: rect.top - (room.top + room.bottom) / 2, behavior: smooth.matches ? 'smooth' : 'auto' });
+}
+
 // Where the caret was once the changed parts are as long as they are now.
 function moved(caret, moves) {
   let shift = 0;
@@ -225,6 +244,8 @@ const orders = {
     if (writing && write) follow(writing, +place);
     dim();
   },
+  // The keyboard of a phone goes away: there is something to read.
+  rest(box) { if (touch.matches) box.blur(); },
   focus(box) { lightOnly('now'); box.focus({ preventScroll: true }); },
   choose(box, [where]) {
     const [start, end] = where.split(' ').map(Number);
@@ -369,6 +390,7 @@ window.__bw_hooks = {
     updated: placeHelp,
     destroyed: closeWord,
   },
+  review: { mounted: placeReview, updated: placeReview, destroyed: closeWord },
   text: {
     mounted(box, blood) {
       tell = (what, text) => blood.push(what, text);
