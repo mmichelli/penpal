@@ -45,6 +45,400 @@
   ],
   [
     {
+      "word": "form",
+      "meaning": "a paper with boxes to fill in",
+      "example": "Please fill in the form.",
+      "drawing": "drawings/form.svg"
+    },
+    {
+      "word": "from",
+      "meaning": "where it starts",
+      "example": "I come from Norway.",
+      "drawing": "drawings/from.svg"
+    }
+  ],
+  [
+    {
+      "word": "its",
+      "meaning": "belongs to it",
+      "example": "The dog hurt its leg."
+    },
+    {
+      "word": "it's",
+      "meaning": "it is",
+      "example": "It’s raining.",
+      "tip": "the sign stands for a missing i"
+    }
+  ],
+  [
+    {
+      "word": "your",
+      "meaning": "belongs to you",
+      "example": "Is this your bag?"
+    },
+    {
+      "word": "you're",
+      "meaning": "you are",
+      "example": "You’re late.",
+      "tip": "the sign stands for a missing a"
+    }
+  ],
+  [
+    {
+      "word": "weather",
+      "meaning": "sun, rain, wind or snow",
+      "example": "The weather is bad today.",
+      "drawing": "drawings/weather.svg"
+    },
+    {
+      "word": "whether",
+      "meaning": "if",
+      "example": "I don’t know whether to go."
+    }
+  ],
+  [
+    {
+      "word": "college",
+      "meaning": "a school for adults",
+      "example": "She goes to college.",
+      "drawing": "drawings/college.svg"
+    },
+    {
+      "word": "collage",
+      "meaning": "a picture made of glued pieces",
+      "example": "We made a collage from old photos.",
+      "drawing": "drawings/collage.svg"
+    }
+  ],
+  [
+    {
+      "word": "were",
+      "meaning": "are, but in the past",
+      "example": "They were happy."
+    },
+    {
+      "word": "where",
+      "meaning": "in what place",
+      "example": "Where is my phone?",
+      "tip": "here is hiding in where",
+      "drawing": "drawings/where.svg"
+    },
+    {
+      "word": "wear",
+      "meaning": "have clothes on",
+      "example": "I wear a hat in winter.",
+      "tip": "you wear earrings in your ear",
+      "drawing": "drawings/wear.svg"
+    },
+    {
+      "word": "we're",
+      "meaning": "we are",
+      "example": "We’re going home.",
+      "tip": "the sign stands for a missing a"
+    }
+  ],
+  [
+    {
+      "word": "of",
+      "meaning": "what is in it, or whose it is",
+      "example": "I’d like a cup of tea."
+    },
+    {
+      "word": "off",
+      "meaning": "not on",
+      "example": "Turn off the light.",
+      "drawing": "drawings/off.svg"
+    }
+  ],
+  [
+    {
+      "word": "no",
+      "meaning": "not yes",
+      "example": "No, thank you.",
+      "drawing": "drawings/no.svg"
+    },
+    {
+      "word": "know",
+      "meaning": "be sure of it",
+      "example": "I know the answer."
+    },
+    {
+      "word": "now",
+      "meaning": "at this moment",
+      "example": "Come here now."
+    }
+  ],
+  [
+    {
+      "word": "than",
+      "meaning": "when you compare",
+      "example": "She is taller than me.",
+      "drawing": "drawings/than.svg"
+    },
+    {
+      "word": "then",
+      "meaning": "after that, or at that time",
+      "example": "We ate, then we left."
+    }
+  ],
+  [
+    {
+      "word": "which",
+      "meaning": "what one",
+      "example": "Which one do you want?",
+      "drawing": "drawings/which.svg"
+    },
+    {
+      "word": "witch",
+      "meaning": "a woman who does magic",
+      "example": "The witch flew on a broom.",
+      "drawing": "drawings/witch.svg"
+    }
+  ],
+  [
+    {
+      "word": "heard",
+      "meaning": "took in with your ears",
+      "example": "I heard a noise.",
+      "tip": "the word ear is in it"
+    },
+    {
+      "word": "herd",
+      "meaning": "a group of cows or sheep",
+      "example": "A herd of cows crossed the road.",
+      "drawing": "drawings/herd.svg"
+    }
+  ],
+  [
+    {
+      "word": "his",
+      "meaning": "belongs to him",
+      "example": "That is his coat."
+    },
+    {
+      "word": "he's",
+      "meaning": "he is",
+      "example": "He’s my brother.",
+      "tip": "the sign stands for a missing i"
+    }
+  ],
+  [
+    {
+      "word": "thing",
+      "meaning": "an object",
+      "example": "What is that thing?"
+    },
+    {
+      "word": "think",
+      "meaning": "use your head",
+      "example": "I think so.",
+      "drawing": "drawings/think.svg"
+    }
+  ],
+  [
+    {
+      "word": "want",
+      "meaning": "wish for",
+      "example": "I want a new bike.",
+      "drawing": "drawings/want.svg"
+    },
+    {
+      "word": "went",
+      "meaning": "did go",
+      "example": "We went home."
+    },
+    {
+      "word": "won't",
+      "meaning": "will not",
+      "example": "I won’t be late."
+    }
+  ],
+  [
+    {
+      "word": "hear",
+      "meaning": "with your ears",
+      "example": "I can’t hear you.",
+      "tip": "you hear with your ear",
+      "drawing": "drawings/hear.svg"
+    },
+    {
+      "word": "here",
+      "meaning": "in this place",
+      "example": "Come here, please.",
+      "drawing": "drawings/here.svg"
+    },
+    {
+      "word": "her",
+      "meaning": "belongs to a woman or girl",
+      "example": "I like her hat."
+    }
+  ],
+  [
+    {
+      "word": "buy",
+      "meaning": "pay for it in a shop",
+      "example": "I need to buy milk.",
+      "drawing": "drawings/buy.svg"
+    },
+    {
+      "word": "bye",
+      "meaning": "when you leave",
+      "example": "Bye! See you soon.",
+      "drawing": "drawings/bye.svg"
+    },
+    {
+      "word": "by",
+      "meaning": "next to, or who made it",
+      "example": "The house is by the sea."
+    }
+  ],
+  [
+    {
+      "word": "quiet",
+      "meaning": "with little noise",
+      "example": "Please be quiet.",
+      "drawing": "drawings/quiet.svg"
+    },
+    {
+      "word": "quite",
+      "meaning": "fairly, rather",
+      "example": "It is quite cold."
+    },
+    {
+      "word": "quit",
+      "meaning": "stop doing it",
+      "example": "He quit his job."
+    }
+  ],
+  [
+    {
+      "word": "one",
+      "meaning": "the number 1",
+      "example": "I have one sister.",
+      "drawing": "drawings/one.svg"
+    },
+    {
+      "word": "won",
+      "meaning": "came first",
+      "example": "We won the game!",
+      "drawing": "drawings/won.svg"
+    }
+  ],
+  [
+    {
+      "word": "for",
+      "meaning": "to give to, or to help",
+      "example": "This gift is for you.",
+      "drawing": "drawings/for.svg"
+    },
+    {
+      "word": "four",
+      "meaning": "the number 4",
+      "example": "A dog has four legs.",
+      "drawing": "drawings/four.svg"
+    }
+  ],
+  [
+    {
+      "word": "whose",
+      "meaning": "belongs to what person",
+      "example": "Whose jacket is this?"
+    },
+    {
+      "word": "who's",
+      "meaning": "who is",
+      "example": "Who’s coming tonight?",
+      "tip": "the sign stands for a missing i"
+    }
+  ],
+  [
+    {
+      "word": "past",
+      "meaning": "the time before now, or by",
+      "example": "We drove past the school.",
+      "drawing": "drawings/past.svg"
+    },
+    {
+      "word": "passed",
+      "meaning": "went by, or did well",
+      "example": "She passed the test.",
+      "drawing": "drawings/passed.svg"
+    }
+  ],
+  [
+    {
+      "word": "allowed",
+      "meaning": "you may do it",
+      "example": "Dogs are not allowed here.",
+      "drawing": "drawings/allowed.svg"
+    },
+    {
+      "word": "aloud",
+      "meaning": "so that others can hear",
+      "example": "Read it aloud.",
+      "tip": "loud is in it",
+      "drawing": "drawings/aloud.svg"
+    }
+  ],
+  [
+    {
+      "word": "our",
+      "meaning": "belongs to us",
+      "example": "This is our house."
+    },
+    {
+      "word": "hour",
+      "meaning": "sixty minutes",
+      "example": "I’ll be back in an hour.",
+      "drawing": "drawings/hour.svg"
+    },
+    {
+      "word": "are",
+      "meaning": "you do this with we, you or they",
+      "example": "We are ready."
+    }
+  ],
+  [
+    {
+      "word": "through",
+      "meaning": "in one side, out the other",
+      "example": "We walked through the tunnel.",
+      "drawing": "drawings/through.svg"
+    },
+    {
+      "word": "threw",
+      "meaning": "made it fly from your hand",
+      "example": "He threw the ball.",
+      "drawing": "drawings/threw.svg"
+    }
+  ],
+  [
+    {
+      "word": "though",
+      "meaning": "but, even so",
+      "example": "It was cold, though sunny."
+    },
+    {
+      "word": "thought",
+      "meaning": "had an idea in your head",
+      "example": "I thought about it all day.",
+      "drawing": "drawings/thought.svg"
+    }
+  ],
+  [
+    {
+      "word": "was",
+      "meaning": "is, but in the past",
+      "example": "It was cold yesterday."
+    },
+    {
+      "word": "saw",
+      "meaning": "did see",
+      "example": "I saw a bird."
+    }
+  ],
+  [
+    {
       "word": "reverse",
       "meaning": "drive backwards",
       "example": "Reverse the car into the garage.",
@@ -257,21 +651,6 @@
   ],
   [
     {
-      "word": "hear",
-      "meaning": "with your ears",
-      "example": "I can’t hear you.",
-      "tip": "you hear with your ear",
-      "drawing": "drawings/hear.svg"
-    },
-    {
-      "word": "here",
-      "meaning": "in this place",
-      "example": "Come here, please.",
-      "drawing": "drawings/here.svg"
-    }
-  ],
-  [
-    {
       "word": "write",
       "meaning": "put words on paper",
       "example": "Write your name.",
@@ -282,20 +661,6 @@
       "meaning": "correct, not wrong",
       "example": "You got it right.",
       "drawing": "drawings/right.svg"
-    }
-  ],
-  [
-    {
-      "word": "buy",
-      "meaning": "pay for it in a shop",
-      "example": "I need to buy milk.",
-      "drawing": "drawings/buy.svg"
-    },
-    {
-      "word": "bye",
-      "meaning": "when you leave",
-      "example": "Bye! See you soon.",
-      "drawing": "drawings/bye.svg"
     }
   ],
   [
@@ -338,19 +703,6 @@
       "meaning": "the corner between two lines",
       "example": "Measure the angle.",
       "drawing": "drawings/angle.svg"
-    }
-  ],
-  [
-    {
-      "word": "quiet",
-      "meaning": "with little noise",
-      "example": "Please be quiet.",
-      "drawing": "drawings/quiet.svg"
-    },
-    {
-      "word": "quite",
-      "meaning": "fairly, rather",
-      "example": "It is quite cold."
     }
   ],
   [
@@ -475,8 +827,7 @@
     {
       "word": "massage",
       "meaning": "rubbing sore muscles",
-      "example": "My back needs a massage.",
-      "drawing": "drawings/massage.svg"
+      "example": "My back needs a massage."
     }
   ],
   [
@@ -637,8 +988,7 @@
     {
       "word": "cell",
       "meaning": "a small locked room",
-      "example": "He sat in a prison cell.",
-      "drawing": "drawings/cell.svg"
+      "example": "He sat in a prison cell."
     },
     {
       "word": "sell",
@@ -665,8 +1015,7 @@
     {
       "word": "waist",
       "meaning": "middle of your body",
-      "example": "The belt goes round your waist.",
-      "drawing": "drawings/waist.svg"
+      "example": "The belt goes round your waist."
     },
     {
       "word": "waste",
@@ -735,8 +1084,7 @@
     {
       "word": "accept",
       "meaning": "take it, say yes",
-      "example": "I accept your offer.",
-      "drawing": "drawings/accept.svg"
+      "example": "I accept your offer."
     },
     {
       "word": "except",
@@ -797,6 +1145,743 @@
       "meaning": "like Norway or France",
       "example": "Which country are you from?",
       "drawing": "drawings/country.svg"
+    }
+  ],
+  [
+    {
+      "word": "how",
+      "meaning": "in what way",
+      "example": "How do you do that?"
+    },
+    {
+      "word": "who",
+      "meaning": "what person",
+      "example": "Who is that?",
+      "drawing": "drawings/who.svg"
+    }
+  ],
+  [
+    {
+      "word": "month",
+      "meaning": "about thirty days",
+      "example": "We move next month.",
+      "drawing": "drawings/month.svg"
+    },
+    {
+      "word": "mouth",
+      "meaning": "you eat and speak with it",
+      "example": "Open your mouth.",
+      "drawing": "drawings/mouth.svg"
+    }
+  ],
+  [
+    {
+      "word": "new",
+      "meaning": "not old",
+      "example": "I got a new phone.",
+      "drawing": "drawings/new.svg"
+    },
+    {
+      "word": "knew",
+      "meaning": "was sure of it",
+      "example": "I knew the answer."
+    }
+  ],
+  [
+    {
+      "word": "choose",
+      "meaning": "pick one, now",
+      "example": "You can choose one.",
+      "drawing": "drawings/choose.svg"
+    },
+    {
+      "word": "chose",
+      "meaning": "picked one, before",
+      "example": "Yesterday I chose the red one."
+    }
+  ],
+  [
+    {
+      "word": "live",
+      "meaning": "have your home",
+      "example": "I live in a small town.",
+      "drawing": "drawings/live.svg"
+    },
+    {
+      "word": "leave",
+      "meaning": "go away",
+      "example": "We leave at six.",
+      "drawing": "drawings/leave.svg"
+    }
+  ],
+  [
+    {
+      "word": "feel",
+      "meaning": "have in your body or heart",
+      "example": "I feel tired.",
+      "drawing": "drawings/feel.svg"
+    },
+    {
+      "word": "fell",
+      "meaning": "went down by accident",
+      "example": "She fell on the ice."
+    }
+  ],
+  [
+    {
+      "word": "fall",
+      "meaning": "drop down, or go down",
+      "example": "Don’t fall!",
+      "drawing": "drawings/fall.svg"
+    },
+    {
+      "word": "full",
+      "meaning": "no more room in it",
+      "example": "The glass is full.",
+      "drawing": "drawings/full.svg"
+    }
+  ],
+  [
+    {
+      "word": "sweet",
+      "meaning": "tastes like sugar",
+      "example": "This cake is very sweet.",
+      "drawing": "drawings/sweet.svg"
+    },
+    {
+      "word": "sweat",
+      "meaning": "water on your skin when hot",
+      "example": "I sweat when I run."
+    }
+  ],
+  [
+    {
+      "word": "chicken",
+      "meaning": "a bird that lays eggs",
+      "example": "We had chicken for dinner.",
+      "drawing": "drawings/chicken.svg"
+    },
+    {
+      "word": "kitchen",
+      "meaning": "the room where you cook",
+      "example": "She is in the kitchen.",
+      "drawing": "drawings/kitchen.svg"
+    }
+  ],
+  [
+    {
+      "word": "dinner",
+      "meaning": "the big meal of the day",
+      "example": "What’s for dinner?",
+      "drawing": "drawings/dinner.svg"
+    },
+    {
+      "word": "diner",
+      "meaning": "a small place to eat",
+      "example": "We stopped at a diner by the road.",
+      "drawing": "drawings/diner.svg"
+    }
+  ],
+  [
+    {
+      "word": "trail",
+      "meaning": "a path to walk on",
+      "example": "The trail goes up the hill.",
+      "drawing": "drawings/trail.svg"
+    },
+    {
+      "word": "trial",
+      "meaning": "a test, or a case in court",
+      "example": "The trial lasts a week.",
+      "drawing": "drawings/trial.svg"
+    }
+  ],
+  [
+    {
+      "word": "great",
+      "meaning": "very good, or very big",
+      "example": "That’s a great idea!",
+      "drawing": "drawings/great.svg"
+    },
+    {
+      "word": "grate",
+      "meaning": "cut into tiny bits, like cheese",
+      "example": "Grate some cheese on top.",
+      "drawing": "drawings/grate.svg"
+    }
+  ],
+  [
+    {
+      "word": "would",
+      "meaning": "if you could, or to be polite",
+      "example": "Would you like some tea?"
+    },
+    {
+      "word": "wood",
+      "meaning": "from trees",
+      "example": "The table is made of wood.",
+      "drawing": "drawings/wood.svg"
+    }
+  ],
+  [
+    {
+      "word": "some",
+      "meaning": "a few, or a little",
+      "example": "I need some help."
+    },
+    {
+      "word": "sum",
+      "meaning": "what you get when you add",
+      "example": "The sum of two and two is four.",
+      "drawing": "drawings/sum.svg"
+    }
+  ],
+  [
+    {
+      "word": "be",
+      "meaning": "am, is or are",
+      "example": "I will be there."
+    },
+    {
+      "word": "bee",
+      "meaning": "it makes honey",
+      "example": "A bee landed on the flower.",
+      "drawing": "drawings/bee.svg"
+    }
+  ],
+  [
+    {
+      "word": "been",
+      "meaning": "was there, or has happened",
+      "example": "I have been to Italy."
+    },
+    {
+      "word": "bean",
+      "meaning": "a small thing you eat",
+      "example": "A coffee bean is brown.",
+      "drawing": "drawings/bean.svg"
+    }
+  ],
+  [
+    {
+      "word": "red",
+      "meaning": "the colour of blood",
+      "example": "The light is red."
+    },
+    {
+      "word": "read",
+      "meaning": "look at words and take them in",
+      "example": "I read before bed."
+    }
+  ],
+  [
+    {
+      "word": "poor",
+      "meaning": "with little money",
+      "example": "They were too poor to eat out."
+    },
+    {
+      "word": "pour",
+      "meaning": "make it flow from a jug",
+      "example": "Pour the milk.",
+      "drawing": "drawings/pour.svg"
+    },
+    {
+      "word": "paw",
+      "meaning": "a cat's or dog's foot",
+      "example": "The cat licked its paw.",
+      "drawing": "drawings/paw.svg"
+    }
+  ],
+  [
+    {
+      "word": "not",
+      "meaning": "makes it a no",
+      "example": "I’m not hungry."
+    },
+    {
+      "word": "knot",
+      "meaning": "where a rope is tied",
+      "example": "There is a knot in my lace."
+    }
+  ],
+  [
+    {
+      "word": "seen",
+      "meaning": "looked at",
+      "example": "Have you seen my keys?",
+      "drawing": "drawings/seen.svg"
+    },
+    {
+      "word": "scene",
+      "meaning": "a part of a film or play",
+      "example": "I cried at the last scene.",
+      "drawing": "drawings/scene.svg"
+    }
+  ],
+  [
+    {
+      "word": "made",
+      "meaning": "did make",
+      "example": "She made a cake."
+    },
+    {
+      "word": "maid",
+      "meaning": "cleans rooms as a job",
+      "example": "The hotel maid cleaned our room.",
+      "drawing": "drawings/maid.svg"
+    }
+  ],
+  [
+    {
+      "word": "missed",
+      "meaning": "did not catch or get",
+      "example": "I missed the bus.",
+      "drawing": "drawings/missed.svg"
+    },
+    {
+      "word": "mist",
+      "meaning": "thin fog",
+      "example": "I can’t see the hill in the mist."
+    }
+  ],
+  [
+    {
+      "word": "fair",
+      "meaning": "the same for all",
+      "example": "That’s not fair!",
+      "drawing": "drawings/fair.svg"
+    },
+    {
+      "word": "fare",
+      "meaning": "what a trip costs",
+      "example": "The bus fare went up.",
+      "drawing": "drawings/fare.svg"
+    }
+  ],
+  [
+    {
+      "word": "berry",
+      "meaning": "a tiny fruit",
+      "example": "I ate one berry.",
+      "drawing": "drawings/berry.svg"
+    },
+    {
+      "word": "bury",
+      "meaning": "put under the ground",
+      "example": "Dogs bury bones.",
+      "drawing": "drawings/bury.svg"
+    }
+  ],
+  [
+    {
+      "word": "main",
+      "meaning": "the most important",
+      "example": "The main road is closed."
+    },
+    {
+      "word": "mane",
+      "meaning": "long hair on a horse or lion",
+      "example": "The lion shook its mane.",
+      "drawing": "drawings/mane.svg"
+    }
+  ],
+  [
+    {
+      "word": "ball",
+      "meaning": "round, to throw or kick",
+      "example": "Kick the ball.",
+      "drawing": "drawings/ball.svg"
+    },
+    {
+      "word": "bawl",
+      "meaning": "cry very loudly",
+      "example": "Babies bawl when they are hungry.",
+      "drawing": "drawings/bawl.svg"
+    }
+  ],
+  [
+    {
+      "word": "grown",
+      "meaning": "got bigger",
+      "example": "You have grown a lot!",
+      "drawing": "drawings/grown.svg"
+    },
+    {
+      "word": "groan",
+      "meaning": "a low sound of pain",
+      "example": "I heard him groan."
+    }
+  ],
+  [
+    {
+      "word": "sent",
+      "meaning": "made it go to somebody",
+      "example": "I sent you a letter.",
+      "drawing": "drawings/sent.svg"
+    },
+    {
+      "word": "scent",
+      "meaning": "a nice smell",
+      "example": "I love the scent of roses.",
+      "drawing": "drawings/scent.svg"
+    },
+    {
+      "word": "cent",
+      "meaning": "a very small coin",
+      "example": "It didn’t cost a cent."
+    }
+  ],
+  [
+    {
+      "word": "so",
+      "meaning": "for that reason, or very",
+      "example": "I was tired, so I slept."
+    },
+    {
+      "word": "sew",
+      "meaning": "join cloth with a needle",
+      "example": "Can you sew on a button?"
+    },
+    {
+      "word": "sow",
+      "meaning": "put seeds in the ground",
+      "example": "We sow the seeds in spring."
+    }
+  ],
+  [
+    {
+      "word": "steak",
+      "meaning": "a thick piece of beef",
+      "example": "I’d like my steak well done.",
+      "drawing": "drawings/steak.svg"
+    },
+    {
+      "word": "stake",
+      "meaning": "a stick with a sharp end",
+      "example": "Tie the plant to a stake."
+    }
+  ],
+  [
+    {
+      "word": "tide",
+      "meaning": "how the sea comes and goes",
+      "example": "The tide is out.",
+      "drawing": "drawings/tide.svg"
+    },
+    {
+      "word": "tied",
+      "meaning": "made a knot",
+      "example": "He tied his shoes.",
+      "drawing": "drawings/tied.svg"
+    }
+  ],
+  [
+    {
+      "word": "toe",
+      "meaning": "you have ten on your feet",
+      "example": "I hurt my big toe.",
+      "drawing": "drawings/toe.svg"
+    },
+    {
+      "word": "tow",
+      "meaning": "pull behind a car",
+      "example": "They had to tow the car.",
+      "drawing": "drawings/tow.svg"
+    }
+  ],
+  [
+    {
+      "word": "high",
+      "meaning": "far up",
+      "example": "The shelf is too high.",
+      "drawing": "drawings/high.svg"
+    },
+    {
+      "word": "hi",
+      "meaning": "a short hello",
+      "example": "Hi, how are you?",
+      "drawing": "drawings/hi.svg"
+    }
+  ],
+  [
+    {
+      "word": "way",
+      "meaning": "the road, or how you do it",
+      "example": "Do you know the way?",
+      "drawing": "drawings/way.svg"
+    },
+    {
+      "word": "weigh",
+      "meaning": "find out how heavy it is",
+      "example": "Weigh the flour first.",
+      "drawing": "drawings/weigh.svg"
+    }
+  ],
+  [
+    {
+      "word": "site",
+      "meaning": "a place, or a page online",
+      "example": "This is a building site.",
+      "drawing": "drawings/site.svg"
+    },
+    {
+      "word": "sight",
+      "meaning": "what you can see",
+      "example": "He lost his sight.",
+      "drawing": "drawings/sight.svg"
+    }
+  ],
+  [
+    {
+      "word": "roll",
+      "meaning": "turn over and over, or bread",
+      "example": "Roll the ball to me.",
+      "drawing": "drawings/roll.svg"
+    },
+    {
+      "word": "role",
+      "meaning": "a part you play",
+      "example": "She has the main role in the film.",
+      "drawing": "drawings/role.svg"
+    }
+  ],
+  [
+    {
+      "word": "source",
+      "meaning": "where it comes from",
+      "example": "What is the source of this story?"
+    },
+    {
+      "word": "sauce",
+      "meaning": "you pour it on food",
+      "example": "I want more sauce on my pasta."
+    }
+  ],
+  [
+    {
+      "word": "wander",
+      "meaning": "walk with no plan",
+      "example": "We like to wander in the woods.",
+      "drawing": "drawings/wander.svg"
+    },
+    {
+      "word": "wonder",
+      "meaning": "ask yourself",
+      "example": "I wonder what time it is.",
+      "drawing": "drawings/wonder.svg"
+    }
+  ],
+  [
+    {
+      "word": "vein",
+      "meaning": "blood runs in it",
+      "example": "You can see a vein in my hand."
+    },
+    {
+      "word": "vain",
+      "meaning": "too proud of your looks",
+      "example": "He is vain about his hair."
+    }
+  ],
+  [
+    {
+      "word": "guest",
+      "meaning": "someone who visits",
+      "example": "We have a guest tonight.",
+      "drawing": "drawings/guest.svg"
+    },
+    {
+      "word": "guessed",
+      "meaning": "gave an answer without being sure",
+      "example": "I guessed the right number.",
+      "drawing": "drawings/guessed.svg"
+    }
+  ],
+  [
+    {
+      "word": "morning",
+      "meaning": "the start of the day",
+      "example": "Good morning!",
+      "drawing": "drawings/morning.svg"
+    },
+    {
+      "word": "mourning",
+      "meaning": "being sad after someone dies",
+      "example": "The family is in mourning.",
+      "drawing": "drawings/mourning.svg"
+    }
+  ],
+  [
+    {
+      "word": "led",
+      "meaning": "went first, and others followed",
+      "example": "She led us home.",
+      "drawing": "drawings/led.svg"
+    },
+    {
+      "word": "lead",
+      "meaning": "a heavy grey metal",
+      "example": "Old pipes were made of lead."
+    }
+  ],
+  [
+    {
+      "word": "father",
+      "meaning": "dad",
+      "example": "My father is a teacher.",
+      "drawing": "drawings/father.svg"
+    },
+    {
+      "word": "further",
+      "meaning": "more, or a longer way",
+      "example": "We can’t walk any further."
+    }
+  ],
+  [
+    {
+      "word": "device",
+      "meaning": "a tool or machine",
+      "example": "This device charges your phone.",
+      "drawing": "drawings/device.svg"
+    },
+    {
+      "word": "devise",
+      "meaning": "think out a plan",
+      "example": "We must devise a plan."
+    }
+  ],
+  [
+    {
+      "word": "profit",
+      "meaning": "money you make",
+      "example": "The shop made a profit.",
+      "drawing": "drawings/profit.svg"
+    },
+    {
+      "word": "prophet",
+      "meaning": "says what God wants people to know",
+      "example": "The prophet spoke to the people."
+    }
+  ],
+  [
+    {
+      "word": "lightning",
+      "meaning": "the flash in a storm",
+      "example": "Lightning hit the tree.",
+      "drawing": "drawings/lightning.svg"
+    },
+    {
+      "word": "lightening",
+      "meaning": "making less dark",
+      "example": "She is lightening her hair."
+    }
+  ],
+  [
+    {
+      "word": "personal",
+      "meaning": "private, just for you",
+      "example": "That is a personal question."
+    },
+    {
+      "word": "personnel",
+      "meaning": "the people who work there",
+      "example": "All personnel must wear a badge.",
+      "drawing": "drawings/personnel.svg"
+    }
+  ],
+  [
+    {
+      "word": "compliment",
+      "meaning": "something nice you say",
+      "example": "Thanks for the compliment!",
+      "drawing": "drawings/compliment.svg"
+    },
+    {
+      "word": "complement",
+      "meaning": "goes well together with",
+      "example": "The wine will complement the food.",
+      "drawing": "drawings/complement.svg"
+    }
+  ],
+  [
+    {
+      "word": "aisle",
+      "meaning": "the path between rows",
+      "example": "I’d like a seat by the aisle.",
+      "drawing": "drawings/aisle.svg"
+    },
+    {
+      "word": "isle",
+      "meaning": "a small island",
+      "example": "They live on a tiny isle.",
+      "drawing": "drawings/isle.svg"
+    }
+  ],
+  [
+    {
+      "word": "alter",
+      "meaning": "change",
+      "example": "We had to alter the plan.",
+      "drawing": "drawings/alter.svg"
+    },
+    {
+      "word": "altar",
+      "meaning": "a table in a church",
+      "example": "The couple stood at the altar.",
+      "drawing": "drawings/altar.svg"
+    }
+  ],
+  [
+    {
+      "word": "draft",
+      "meaning": "a first try at writing",
+      "example": "This is only a draft.",
+      "drawing": "drawings/draft.svg"
+    },
+    {
+      "word": "draught",
+      "meaning": "cold air through a room",
+      "example": "I feel a draught from the door.",
+      "drawing": "drawings/draught.svg"
+    }
+  ],
+  [
+    {
+      "word": "weary",
+      "meaning": "very tired",
+      "example": "I was weary after the long trip.",
+      "drawing": "drawings/weary.svg"
+    },
+    {
+      "word": "wary",
+      "meaning": "careful, in case of danger",
+      "example": "Be wary of the dog."
+    }
+  ],
+  [
+    {
+      "word": "hoping",
+      "meaning": "wishing it will happen",
+      "example": "I’m hoping for snow.",
+      "drawing": "drawings/hoping.svg"
+    },
+    {
+      "word": "hopping",
+      "meaning": "jumping on one foot",
+      "example": "He was hopping on one leg."
+    }
+  ],
+  [
+    {
+      "word": "custom",
+      "meaning": "what people usually do",
+      "example": "It’s a custom to shake hands."
+    },
+    {
+      "word": "costume",
+      "meaning": "clothes for a play or party",
+      "example": "I need a pirate costume."
     }
   ]
 ]

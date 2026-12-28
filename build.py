@@ -35,17 +35,21 @@ def check(groups: list) -> None:
                 raise SystemExit(f"{word}: {entry['drawing']} is missing")
 
 
-def word_html(entry: dict) -> str:
-    word = curly(entry["word"])
-    example = curly(entry["example"])
-    drawing = ""
+def drawing_html(entry: dict) -> str:
+    svg = ""
     if "drawing" in entry:
         svg = (ROOT / entry["drawing"]).read_text().strip()
-        drawing = svg.replace("<svg ", '<svg aria-hidden="true" ', 1)
+        svg = svg.replace("<svg ", '<svg aria-hidden="true" ', 1)
+    return f'<div class="drawing">{svg}</div>'
+
+
+def word_html(entry: dict, drawing: str) -> str:
+    word = curly(entry["word"])
+    example = curly(entry["example"])
     marked = whole_word(word).sub(lambda match: f"<b>{match[0]}</b>", escape(example))
     tip = f'<p class="tip">{escape(curly(entry["tip"]))}</p>' if "tip" in entry else ""
     return (
-        f'<div class="word"><div class="drawing">{drawing}</div><h2>{word}</h2>'
+        f'<div class="word">{drawing}<h2>{word}</h2>'
         f'<p class="meaning">{escape(curly(entry["meaning"]))}</p>'
         f'<p class="example">{marked}</p>{tip}'
         f'<button data-say="{escape(f"{word}. {example}")}" aria-label="Read {word} aloud">'
@@ -56,9 +60,13 @@ def word_html(entry: dict) -> str:
 def group_html(group: list) -> str:
     size = "three" if len(group) > 2 else "two"
     words = escape(" ".join(entry["word"] for entry in group))
+    has_drawings = any("drawing" in entry for entry in group)
     return (
         f'<section class="group {size}" data-words="{words}">'
-        + "".join(map(word_html, group))
+        + "".join(
+            word_html(entry, drawing_html(entry) if has_drawings else "")
+            for entry in group
+        )
         + "</section>"
     )
 
