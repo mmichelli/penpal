@@ -1,21 +1,49 @@
 diff --git i/crates/core/src/check.rs w/crates/core/src/check.rs
-index 28b404d..40e76fd 100644
+index 28b404d..226ab99 100644
 --- i/crates/core/src/check.rs
 +++ w/crates/core/src/check.rs
-@@ -121,6 +121,13 @@ impl Default for Checker {
+@@ -121,6 +121,18 @@ impl Default for Checker {
  }
  
  impl Checker {
-+    /// For what somebody writes, not says: there "too my room" is a slip of the pen, and this rule is right about it.
++    /// For what somebody writes, not says: there "too my room" and "class room" are slips of the pen, and those rules
++    /// are right about them. Some rules print what they read, so this is only for a place that keeps no log.
 +    pub fn for_writing() -> Self {
 +        let mut checker = Self::default();
-+        checker.rules.config.set_rule_enabled("ToTwoToo", true);
++        for rule in ["ToTwoToo", "CompoundNouns"].iter().chain(PRINTS) {
++            checker.rules.config.set_rule_enabled(*rule, true);
++        }
++        // This one is a matter of taste after all.
++        checker.rules.config.set_rule_enabled("ExpandIme", false);
 +        checker
 +    }
 +
      /// Parts remembered before starting again: more than any document has.
      const MOST: usize = 5000;
  
+@@ -200,6 +212,10 @@ impl Checker {
+                 return None;
+             }
+             let was = &chars[lint.span.start..lint.span.end];
++            // "The bath room" is a bathroom, and a red bird is not a redbird.
++            if lint.message.contains("closed compound noun") && was.split(|c| c.is_whitespace()).next().is_some_and(a_colour) {
++                return None;
++            }
+             let offers = lint.suggestions.iter().take(3).map(|s| match s {
+                 Suggestion::ReplaceWith(to) => to.iter().collect(),
+                 Suggestion::InsertAfter(more) => was.iter().chain(more.iter()).collect(),
+@@ -227,6 +243,11 @@ impl Checker {
+     }
+ }
+ 
++fn a_colour(word: &[char]) -> bool {
++    const COLOURS: &[&str] = &["red", "blue", "black", "white", "green", "grey", "gray", "yellow", "brown", "pink"];
++    COLOURS.contains(&&word.iter().collect::<String>().to_lowercase()[..])
++}
++
+ /// Two slips Harper's own rules are not to be trusted with: "their is", and "looking forward to
+ /// see you".
+ fn slips(text: &[char]) -> Vec<Found> {
 diff --git i/crates/tidy/Cargo.toml w/crates/tidy/Cargo.toml
 index 09a79da..b3dad2a 100644
 --- i/crates/tidy/Cargo.toml

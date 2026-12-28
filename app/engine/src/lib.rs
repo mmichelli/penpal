@@ -102,6 +102,10 @@ impl Engine {
             let fixes = fixes.into_iter().filter(|f| !matches!(f.slip, Slip::Ask) || asks(text, f.start));
             found = checker.with_typing(text, found, fixes.map(as_found).collect(), &self.names);
         }
+        found.iter_mut().filter(|f| beside_it(text, f)).for_each(|f| (f.kind, f.sure, f.why) = (Kind::Marks, true, "Apostrophe".into()));
+        // The rules can also stumble over the letter that is left after it.
+        let whole: Vec<(usize, usize)> = found.iter().filter(|f| beside_it(text, f)).map(|f| (f.start, f.end)).collect();
+        found.retain(|f| whole.iter().all(|&(start, end)| (f.start, f.end) == (start, end) || f.end <= start || f.start >= end));
         found.iter_mut().filter(|f| f.kind == Kind::Spelling).for_each(|f| f.why = "Spelling".into());
         found
     }
@@ -145,6 +149,12 @@ fn its_before_a_number(text: &str, found: &mut Vec<Found>) {
         let to = format!("{}'s", &its[..2]);
         found.push(Found { start, end: start + 3, kind: Kind::Marks, why: "Apostrophe".into(), offers: vec![to], sure: false });
     }
+}
+
+/// "That;s": the key beside the apostrophe. A semicolon never stands inside a word, so this is sure.
+fn beside_it(text: &str, found: &Found) -> bool {
+    let was: String = text.chars().skip(found.start).take(found.end - found.start).collect();
+    was.contains(';') && found.offers.first().is_some_and(|to| to.replace('’', "'") == was.replace(';', "'"))
 }
 
 /// The words a question begins with. A title or a line of a list has no full stop either, and the
@@ -361,6 +371,27 @@ mod tests {
     #[test]
     fn to_and_too_are_told_apart_in_writing() {
         assert_eq!(told("He goes too the restroom."), [("too".to_string(), "to".to_string())]);
+    }
+
+    #[test]
+    fn a_semicolon_in_a_word_is_an_apostrophe() {
+        for (text, to) in [("I don;t know.", "don't"), ("It;s a nice day.", "It's")] {
+            let found = Engine::default().check(text, None);
+            assert_eq!(found.iter().map(|f| (&f.offers[0][..], f.sure)).collect::<Vec<_>>(), [(to, true)], "{text}");
+        }
+        assert!(Engine::default().check("He came; we left.", None).is_empty());
+    }
+
+    #[test]
+    fn a_word_that_was_split_is_put_together() {
+        for (text, was, to) in [
+            ("We heard something from the bath room.", "bath room", "bathroom"),
+            ("It is the biggest class room at school.", "class room", "classroom"),
+            ("I have to do my home work.", "home work", "homework"),
+        ] {
+            assert_eq!(told(text), [(was.to_string(), to.to_string())], "{text}");
+        }
+        assert_eq!(told("I can see a red bird in a cage."), []);
     }
 
     #[test]

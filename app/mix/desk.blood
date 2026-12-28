@@ -141,6 +141,10 @@ const FULL: str = "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"
 const KEYS: str = "M3 6.5h18v11H3zM7 10h.01M10.3 10h.01M13.6 10h.01M17 10h.01M8 14h8"
 const PICTURE: str = "M4 5h16v14H4zM4 16.5l5-5l4 4l3-3l4 4M15.5 9h.01"
 const HOST: str = "M4 4.5h16v6.5H4zM4 13h16v6.5H4zM7.5 7.75h.01M7.5 16.25h.01"
+const IGNORE: str = "M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16M6.4 6.4l11.2 11.2"
+const BOOK: str = "M12 20H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11v8M5 18a2 2 0 0 1 2-2h5M18 15v6M15 18h6"
+const ON: str = "M5 12h14M13 6l6 6l-6 6"
+const TICK: str = "M5 12.5l4.5 4.5L19 7.5"
 const BIN: str = "M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7M10 10.5v6M14 10.5v6"
 
 fn choices_of(mut v: web.View<EditorMsg>, name: str, names: Vec<str>, now: u64, msg: (u64) -> EditorMsg) {
@@ -259,7 +263,7 @@ fn texts_panel(mut v: web.View<EditorMsg>, s: Editor) {
             v.p { v =>
                 v.id("sure")
                 v.role("alert")
-                v.text("Delete ${if s.notes.len() == 1 { "your text" } else { "all ${s.notes.len()} texts" }}, your own words and how it looks? This cannot be undone.")
+                v.text("Delete ${if s.notes.len() == 1 { "your text" } else { "all ${s.notes.len()} texts" }}, your dictionary and how it looks? This cannot be undone.")
             }
             v.button { v =>
                 v.type_attr("button")
@@ -313,13 +317,13 @@ fn more_panel(mut v: web.View<EditorMsg>, s: Editor) {
         way_out(mut v, HOST, "Host it yourself", "../host.html")
     }
     if !s.own.is_empty() {
-        heading(mut v, "Your own words", "")
+        heading(mut v, "Your dictionary", "")
         v.div { v =>
             v.class("own")
             for i in 0..s.own.len() {
                 v.button { v =>
                     v.type_attr("button")
-                    v.aria_label("Forget ${s.own[i]}")
+                    v.aria_label("Take ${s.own[i]} out of your dictionary")
                     v.on_click(.Forget(i))
                     v.text("${s.own[i]} ×")
                 }
@@ -335,7 +339,7 @@ fn more_panel(mut v: web.View<EditorMsg>, s: Editor) {
 /// Each group of keys is a heading and then its lines.
 fn keys_panel(mut v: web.View<EditorMsg>) {
     for group in [
-        "Mistakes\nF8|The next word to look at\nShift F8|The one before\nCtrl .|Open it, or take what is suggested\nCtrl Shift .|Leave it as it is\nEsc|Back to the text"
+        "Mistakes\nF8|The next word to look at\nShift F8|The one before\nCtrl .|Open it, or take what is suggested\nCtrl Shift .|Ignore it\nEsc|Back to the text"
         "Writing\nCtrl Z|Undo\nCtrl Shift Z|Redo\nAlt ↑ ↓|Move the line\nShift Alt ↑ ↓|Copy the line\nCtrl Enter|A new line below\nCtrl L|Choose the line\nCtrl Shift K|Delete the line"
         "Finding\nCtrl F|Find\nCtrl H|Find and replace\nF3|The next\nShift F3|The one before\nAlt W|Whole word\nAlt C|Same capitals\nCtrl Alt Enter|Replace all"
         "Going places\nCtrl P|Your texts\nCtrl S|Save as a file\nCtrl O|Open a file\nCtrl ,|How it looks\nF1|More"
@@ -450,13 +454,26 @@ fn help_box(mut v: web.View<EditorMsg>, s: Editor, line: Line, m: Mark) {
         if s.by_key { v.attr("data-key", "") }
         v.hook("help")
         v.on_keydown(.Key)
-        v.h2 { v =>
-            v.id("why")
-            v.text(if cards { "Which one?" } else { m.why })
-            // Whoever listens does not see which word is lit.
-            v.span { v =>
-                v.class("off")
-                v.text(" You wrote: ${m.was}")
+        v.div { v =>
+            v.class("top")
+            v.h2 { v =>
+                v.id("why")
+                v.text(if cards { "Which one?" } else { m.why })
+                // Whoever listens does not see which word is lit.
+                v.span { v =>
+                    v.class("off")
+                    v.text(" You wrote: ${m.was}")
+                }
+            }
+            // To the next word, and nothing happens to this one.
+            if s.left > 1 || s.some {
+                v.button { v =>
+                    v.type_attr("button")
+                    v.id("on")
+                    v.on_click(.Next)
+                    v.text("Next")
+                    drawing(mut v, ON)
+                }
             }
         }
         // Some reasons are whole sentences of grammar. The drawings and meanings say it better.
@@ -469,23 +486,21 @@ fn help_box(mut v: web.View<EditorMsg>, s: Editor, line: Line, m: Mark) {
         }
         v.div { v =>
             v.class("row")
-            if !cards {
-                v.button { v =>
-                    v.type_attr("button")
-                    v.id("choice-$n")
-                    v.on_click(.Leave)
-                    v.text("Leave it")
-                }
-            }
-            if m.kind == "spelling" {
-                v.button { v =>
-                    v.type_attr("button")
-                    v.id("choice-${n + 1}")
-                    v.on_click(.Own)
-                    v.text("It is a word")
-                }
-            }
+            if !cards { other(mut v, "choice-$n", IGNORE, "Ignore", .Leave) }
+            if m.kind == "spelling" { other(mut v, "choice-${n + 1}", BOOK, "Add to dictionary", .Own) }
         }
+    }
+}
+
+/// What else can be done with a word than changing it.
+fn other(mut v: web.View<EditorMsg>, id: str, path: str, name: str, msg: EditorMsg) {
+    v.button { v =>
+        v.type_attr("button")
+        v.id(id)
+        v.class("item")
+        v.on_click(msg)
+        drawing(mut v, path)
+        v.text(name)
     }
 }
 
@@ -513,6 +528,34 @@ fn state_words(s: Editor) -> str {
     }
 }
 
+/// What was found, in one piece: how many, which leads to the next of them, and what can be put right at once.
+fn checks(mut v: web.View<EditorMsg>, s: Editor) {
+    v.div { v =>
+        v.id("checks")
+        v.role("group")
+        v.aria_label("What was found")
+        v.button { v =>
+            v.type_attr("button")
+            v.id("next")
+            v.title_attr("The next one (F8)")
+            v.on_click(.Next)
+            v.text(left_words(s))
+            drawing(mut v, ON)
+        }
+        if s.sure > 0 {
+            v.button { v =>
+                v.type_attr("button")
+                v.id("fix")
+                v.title_attr("Put right what is sure")
+                v.on_click(.FixAll)
+                drawing(mut v, TICK)
+                // Not all of them, when some are for the writer to choose.
+                v.text(if s.some || s.sure == s.left { "Fix all" } else { "Fix ${s.sure}" })
+            }
+        }
+    }
+}
+
 pub fn editor_draw(s: Editor, mut v: web.View<EditorMsg>) {
     let look = s.look
     v.div { v =>
@@ -529,31 +572,7 @@ pub fn editor_draw(s: Editor, mut v: web.View<EditorMsg>) {
                 v.class("bar")
                 opener(mut v, s, "Your texts", TEXTS, .Texts)
                 v.span { v => v.class("grow") }
-                if s.left > 0 || s.some {
-                    v.button { v =>
-                        v.type_attr("button")
-                        v.id("next")
-                        v.title_attr("F8")
-                        v.on_click(.Next)
-                        v.aria_label(left_words(s))
-                        v.span { v =>
-                            v.class("long")
-                            v.text(left_words(s))
-                        }
-                        v.span { v =>
-                            v.class("short")
-                            v.text("Next")
-                        }
-                    }
-                }
-                if s.sure > 0 {
-                    v.button { v =>
-                        v.type_attr("button")
-                        v.id("fix")
-                        v.on_click(.FixAll)
-                        v.text(if s.some { "Fix all" } else if s.sure == 1 { "Fix 1" } else { "Fix all ${s.sure}" })
-                    }
-                }
+                if s.left > 0 || s.some { checks(mut v, s) }
                 v.span { v => v.class("grow") }
                 opener(mut v, s, "Find", FIND, .Find)
                 if s.voice { icon(mut v, "speak", if s.speaking { "Stop reading" } else { "Read aloud" }, if s.speaking { HUSH } else { SPEAK }, .Speak) }

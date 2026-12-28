@@ -5,7 +5,7 @@ const T='Yesterday I went too the shop. I dont no were it is 🫐 blåbær.'
 await b.type(T); let marks=0; for(let i=0;i<60;i++){await sleep(250);marks=await b.run('["spelling","grammar","marks"].reduce((all,name)=>all+CSS.highlights.get(name).size,0)');if(marks>=4)break}
 ok('Erle finds them',marks>=4,marks)
 ok('typed text is as typed',await b.text()===T)
-const fix=await b.run(`(()=>{const e=[...document.querySelectorAll('button')].find(e=>/^Fix all/.test(e.textContent.trim()));if(!e)return'';e.click();return e.textContent})()`); await sleep(400)
+const fix=await b.run(`(()=>{const e=[...document.querySelectorAll('button')].find(e=>e.id=="fix");if(!e)return'';e.click();return e.textContent})()`); await sleep(400)
 const F=await b.text(); ok('fix all',F!==T,fix,'->',F)
 await b.key('z',2); await sleep(300); ok('one Ctrl+Z takes it all back',await b.text()===T,await b.text()===T?'':await b.text())
 await b.key('z',10); await sleep(300); ok('redo',await b.text()===F)

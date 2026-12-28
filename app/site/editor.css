@@ -61,12 +61,15 @@ svg { display: block; }
 #tools { position: fixed; inset: 0 0 auto; z-index: 3; }
 .bar { display: flex; align-items: center; gap: 4px; padding: 6px max(8px, env(safe-area-inset-right)) 6px max(8px, env(safe-area-inset-left)); background: var(--paper); }
 .grow { flex: 1; }
-#next, #fix { white-space: nowrap; }
-#next { color: var(--soft); }
-.short { display: none; }
-#fix, .strong { font-weight: 600; color: var(--sure); }
-#fix { min-height: 36px; padding: 4px 14px; border-radius: 999px; background: color-mix(in srgb, var(--sure) 12%, transparent); }
-#fix:hover { background: color-mix(in srgb, var(--sure) 20%, transparent); }
+/* What was found, in one piece. On a phone it lies at the foot, by the thumb and over the keyboard. */
+#checks { display: flex; align-items: center; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+#checks button { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 14px; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#checks svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#next svg { color: var(--soft); }
+[data-side] #checks { position: fixed; left: var(--side); top: 68px; }
+.strong { font-weight: 600; }
+#fix { font-weight: 600; color: var(--ask); background: color-mix(in srgb, var(--ask) 14%, transparent); }
+#fix:hover { background: color-mix(in srgb, var(--ask) 22%, transparent); }
 .strong { color: var(--ask); }
 .row { display: flex; flex-wrap: wrap; align-items: center; }
 .row > span:first-child { width: 96px; color: var(--soft); }
@@ -127,7 +130,10 @@ td { padding: 6px 0; }
 
 /* The help beside a word. */
 .help { position: absolute; z-index: 2; width: 312px; padding: 12px; font-size: 17px; line-height: 1.4; }
-.help h2 { font: 600 17px/1.4 Inter, system-ui, sans-serif; margin: 0 2px 8px; }
+.help .top { display: flex; align-items: center; justify-content: space-between; margin: -4px 0 6px 2px; }
+.help h2 { font: 600 17px/1.4 Inter, system-ui, sans-serif; margin: 0; }
+#on { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 8px; font-size: 15px; color: var(--soft); }
+#on svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .help p { margin: -4px 2px 8px; color: var(--soft); }
 .choices { display: grid; gap: 6px; }
 .choice { display: grid; justify-items: start; text-align: left; padding: 10px 14px; border: 1px solid var(--line); overflow-wrap: anywhere; }
@@ -135,6 +141,7 @@ td { padding: 6px 0; }
 .choice .meaning { color: var(--soft); }
 .first { border: 2px solid var(--ask); }
 .help > .row { margin-top: 6px; }
+.help .item { width: auto; grid-template-columns: 20px auto; column-gap: 8px; padding-inline: 10px; font-size: 16px; }
 .cards .choice { grid-template: auto auto 1fr / 76px 1fr; column-gap: 12px; }
 .cards .choice > * { grid-column: 2; }
 .cards .drawing { grid-column: 1; grid-row: 1 / 4; align-self: center; }
@@ -144,7 +151,7 @@ td { padding: 6px 0; }
 [data-low].cards .choice { grid-template-columns: 56px 1fr; padding: 8px 10px; line-height: 1.3; }
 [data-low] .drawing svg { width: 56px; height: 56px; }
 
-#toast { position: fixed; z-index: 3; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 18px; min-height: 56px; max-width: calc(100vw - 20px); }
+#toast { position: fixed; z-index: 3; left: 50%; bottom: calc(var(--foot, 0px) + 20px); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 18px; min-height: 56px; max-width: calc(100vw - 20px); }
 #toast button { font-weight: 600; color: var(--ask); }
 #toast span:last-child { padding-right: 10px; }
 #desk:has(.help[data-low]) #toast { display: none; }
@@ -156,12 +163,10 @@ td { padding: 6px 0; }
   #under, #text { padding: 76px 20px 55vh; }
   #state { display: flex; align-items: center; }
   .bar { gap: 0; }
-  #next { padding: 8px; }
-  #fix { padding: 4px 12px; }
-}
-@media (max-width: 480px) {
-  .bar:has(#fix) .long { display: none; }
-  .bar:has(#fix) .short { display: inline; }
+  #checks { position: fixed; left: 50%; bottom: calc(var(--foot, 0px) + max(12px, env(safe-area-inset-bottom))); transform: translateX(-50%); box-shadow: 0 6px 20px light-dark(#4a3b2022, #0007); }
+  #checks button { min-height: 44px; }
+  #desk:has(.panel, .help[data-low], #toast) #checks { display: none; }
+  #desk:has(#checks) #state:not(.loud) { bottom: 76px; }
 }
 @media (max-height: 520px) { #under, #text { padding-top: 64px; } }
 @media (prefers-reduced-motion: no-preference) {

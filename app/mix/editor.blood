@@ -920,7 +920,7 @@ fn open_place(s: Editor) -> u64 {
     }
 }
 
-/// How many buttons the help has: the offers, "Leave it", and for a word nobody knows, "It is a word".
+/// How many buttons the help has: the offers, "Ignore", and for a word nobody knows, "Add to dictionary".
 fn answers(s: Editor) -> u64 {
     match open_mark(s) {
         .Some(m) => {
@@ -963,7 +963,8 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
         .Close => if s.panel == .Find { find_close(mut s, mut cmds) } else { close(mut s, mut cmds) }
         .Next => {
             settle(mut s)
-            return go(mut s, if s.next != NONE { s.next } else { s.caret }, false, mut cmds)
+            let from = if open_mark(s).is_some() { open_place(s) + 1 } else if s.next != NONE { s.next } else { s.caret }
+            return go(mut s, from, false, mut cmds)
         }
         .FixAll => return change_all(mut s, .Sure, mut cmds)
         .Undo => return undo(mut s, mut cmds)

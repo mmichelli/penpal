@@ -64,8 +64,24 @@ function lineAt(place) {
 }
 // The part of the screen that is free: not under the keyboard, and not under the tools.
 function free() {
-  const view = visualViewport, bar = at('tools').getBoundingClientRect();
-  return { top: Math.max(view.offsetTop, bar.bottom) + 8, bottom: view.offsetTop + view.height - 8, height: view.height };
+  const view = visualViewport, bar = at('tools').getBoundingClientRect(), checks = at('checks')?.getBoundingClientRect();
+  // At the top the checks are part of the tools, and at the foot they lie over the text.
+  const over = checks?.top > innerHeight / 2 ? checks.height + 12 : 0;
+  return { top: Math.max(view.offsetTop, bar.bottom) + 8, bottom: view.offsetTop + view.height - 8 - over, height: view.height };
+}
+// What was found stands in the margin where there is one, with the help under it.
+function placeSide() {
+  const sheet = at('sheet').getBoundingClientRect(), side = document.documentElement.clientWidth - sheet.right;
+  document.documentElement.toggleAttribute('data-side', side >= MARGIN);
+  document.documentElement.style.setProperty('--side', `${Math.round(sheet.right + 14)}px`);
+  return side;
+}
+const MARGIN = 308;
+// How much of the page is behind the keyboard.
+function placeFoot() {
+  const view = visualViewport, foot = Math.max(0, document.documentElement.clientHeight - view.offsetTop - view.height);
+  document.documentElement.style.setProperty('--foot', `${foot}px`);
+  return foot;
 }
 function bringIn(rect) {
   const room = free();
@@ -76,7 +92,7 @@ function bringIn(rect) {
 let resting = 0;
 function follow(line, place) {
   const rect = rectOf(line, place, place), height = visualViewport.height;
-  const most = Math.min(height * 0.85, Math.max(height * 0.62, resting));
+  const most = Math.min(height * 0.85, free().bottom - visualViewport.offsetTop, Math.max(height * 0.62, resting));
   if (rect.bottom > most) scrollBy(0, rect.bottom - most);
   else if (rect.top < free().top) scrollBy(0, rect.top - free().top);
 }
@@ -100,7 +116,7 @@ function placeHelp() {
   help.style.cssText = '';
   if (low) {
     help.style.maxHeight = `${view.height * 0.6}px`;
-    help.style.bottom = `${Math.max(0, document.documentElement.clientHeight - view.offsetTop - view.height)}px`;
+    help.style.bottom = `${placeFoot()}px`;
     const word = rectOf(line, start, end), top = help.getBoundingClientRect().top - 12;
     if (word.bottom > top) scrollBy(0, word.bottom - top);
     else if (word.top < free().top) scrollBy(0, word.top - free().top);
@@ -108,10 +124,13 @@ function placeHelp() {
   }
   bringIn(rectOf(line, start, end));
   const word = rectOf(line, start, end), room = free(), top = at('sheet').getBoundingClientRect().top;
-  const high = help.offsetHeight, wide = help.offsetWidth, side = document.documentElement.clientWidth - sheet.right;
-  if (side >= wide + 32) {
-    help.style.left = `${sheet.width + 16}px`;
-    help.style.top = `${Math.max(room.top, Math.min(word.top - 12, room.bottom - high)) - top}px`;
+  const side = placeSide();
+  if (side >= MARGIN) help.style.width = `${Math.min(312, side - 28)}px`;
+  const high = help.offsetHeight, wide = help.offsetWidth;
+  if (side >= MARGIN) {
+    const under = at('checks')?.getBoundingClientRect().bottom + 12 || 0;
+    help.style.left = `${sheet.width + 14}px`;
+    help.style.top = `${Math.max(room.top, under, Math.min(word.top - 12, room.bottom - high)) - top}px`;
     return;
   }
   const under = word.bottom + 12, over = word.top - 12 - high;
@@ -341,8 +360,8 @@ window.__bw_hooks = {
         if (event.target.closest('#help, #tools, #toast') && !event.target.closest('input')) event.preventDefault();
       });
       window.addEventListener('storage', event => { if (event.key?.startsWith('write.')) tell('elsewhere', `${event.key}\n${event.newValue ?? ''}`); });
-      new ResizeObserver(() => { placeHelp(); dim(); }).observe(at('under'));
-      for (const change of ['resize', 'scroll']) visualViewport.addEventListener(change, placeHelp);
+      new ResizeObserver(() => { placeSide(); placeHelp(); dim(); }).observe(at('under'));
+      for (const change of ['resize', 'scroll']) visualViewport.addEventListener(change, () => { placeFoot(); placeHelp(); });
       const tellVoice = () => tell('voice', speaks && deviceVoice() ? 'yes' : 'no');
       if (speaks) speechSynthesis.addEventListener('voiceschanged', tellVoice);
       tellVoice();
