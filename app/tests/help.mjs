@@ -1,5 +1,5 @@
 // The box beside a word: the arrows only go on, and every answer opens the next word by itself.
-import { begin, sleep, check, done } from './browser.mjs';
+import { begin, sleep, check, done, U } from './browser.mjs';
 const pictures = process.argv[2];
 const b = await begin();
 await b.fresh(412, 860, true, true, 2);
@@ -57,4 +57,27 @@ await b.name('More'); await sleep(250); await b.name('Change history'); await sl
 await b.run(`document.querySelector('.fixes .icon').click()`);
 await sleep(500);
 check('and one of them can be taken back', (await fixes()).length === had.length - 1 && await b.text() !== text, await b.text());
+await b.key('Escape');
+// What somebody changes by hand is in the list as well, and all of it is there the next time.
+await b.run(`(() => { const box = at('text'); box.focus(); const at_ = box.value.indexOf('dog'); box.setSelectionRange(at_, at_ + 3); document.execCommand('insertText', false, 'horse'); })()`);
+await sleep(1000);
+await b.run('at("text").setSelectionRange(0, 0)');
+await b.key('F8'); await sleep(400);
+await b.run('at("choice-0").click()'); await sleep(1000);
+const history = async () => { await b.name('More'); await sleep(250); await b.name('Change history'); await sleep(400); return fixes(); };
+const last = await history();
+check('a change by hand is in the list', last.length === 2 && last.some(one => one.includes('doghorse') || one.includes('dog horse')), last.join(' | '));
+if (pictures) await b.shot(`${pictures}/help-own.png`);
+await b.go(U);
+await sleep(400);
+check('the list is there after the page was closed', JSON.stringify(await history()) === JSON.stringify(last), JSON.stringify(await fixes()));
+await b.key('Escape');
+// A long heading leaves the arrows where they are.
+await b.run(`at("text").focus(); at("text").select(); document.execCommand("insertText", false, "We go tommorow becuase it is sunny.")`);
+for (let i = 0; i < 100 && await marks() < 2; i++) await sleep(100);
+await sleep(900);
+await b.run('at("text").setSelectionRange(0, 0)');
+await b.key('F8'); await sleep(400);
+const fits = await b.run(`(() => { at('why').textContent = 'A very long reason that takes more than one line on any phone'; return at('on').getBoundingClientRect().right <= innerWidth; })()`);
+check('the arrows stay on the screen', fits);
 await done(b);

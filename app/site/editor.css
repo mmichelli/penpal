@@ -141,8 +141,8 @@ td { padding: 6px 0; }
 .help { position: absolute; z-index: 2; width: 312px; padding: 12px; font-size: 17px; line-height: 1.4; }
 .help .top { display: flex; align-items: center; justify-content: space-between; margin: -4px 0 6px 2px; }
 .help h2 { font: 600 17px/1.4 Inter, system-ui, sans-serif; margin: 0; }
-.ways { display: flex; color: var(--soft); }
-.ways .icon { min-height: 40px; min-width: 40px; padding: 8px; }
+.ways { display: flex; flex: none; margin-right: -6px; color: var(--soft); }
+.ways .icon { width: 44px; min-height: 40px; padding: 8px; }
 .ways svg { width: 22px; height: 22px; }
 .help p { margin: -4px 2px 8px; color: var(--soft); }
 .choices { display: grid; gap: 6px; }

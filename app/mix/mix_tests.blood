@@ -362,10 +362,10 @@ test "a fix goes on to the next word, and can be taken back from the list" {
     assert w.page.fixes[1].start == 16
     does(mut w, .Unfix(1))
     assert w.box == "We saw the dog, teh cat and teh cow."
-    assert w.page.fixes.len() == 1
+    assert changes(w.page) == "[teh>the][Saw>We saw]"
     // Written over: that one is gone.
     write_all(mut w, "We saw a dog.")
-    assert w.page.fixes.len() == 0
+    assert last_fix(w.page) == NONE
 }
 
 test "all that was fixed at once is in the list one by one" {
@@ -378,4 +378,106 @@ test "all that was fixed at once is in the list one by one" {
     assert w.box == "Saw teh dog\nand the cat."
     does(mut w, .Unfix(0))
     assert w.box == "Saw teh dog\nand teh cat."
+}
+
+fn why(was: str, right: str) -> str {
+    let .Some(c) = cause(was, right) else { return "" }
+    let out = "${c.why}:"
+    for at in c.lit { out.push(cut(right, at, at + 1)) }
+    move out
+}
+
+test "a misspelling has a reason, and the letters it is about" {
+    assert why("freind", "friend") == "Two letters swapped:ie"
+    assert why("abuot", "about") == "Two letters swapped:ou"
+    assert why("ned", "need") == "Double e:ee"
+    assert why("tomorow", "tomorrow") == "Double r:rr"
+    assert why("verry", "very") == "Only one r:r"
+    assert why("nife", "knife") == "Silent k:k"
+    assert why("shoud", "should") == "Silent l:l"
+    assert why("shoul", "should") == "Missing d:d"
+    assert why("frend", "friend") == "Missing i:i"
+    assert why("bog", "dog") == "b and d mixed up:d"
+    assert why("seperate", "separate") == "a, not e:a"
+    assert why("becos", "because") == "Written as it sounds:aue"
+    assert why("thort", "thought") == "Written as it sounds:ugh"
+    assert why("fotograf", "photograph") == "Written as it sounds:phph"
+    assert why("Freind", "Friend") == "Two letters swapped:ie"
+    assert why("dont", "don't") == "Apostrophe:'"
+    assert why("alot", "a lot") == "Two words:"
+    assert why("definately", "definitely") == "i, not a:i"
+    assert why("nesesary", "necessary") == "Written as it sounds:cs"
+    // Nearly, but it does not sound like that.
+    for pair in ["sharp shape", "they there", "consaption conception", "learf laugh", "larcer leisure"] {
+        let part = pair.split(" ")
+        assert !why(part[0], part[1]).contains("sounds")
+    }
+    // Another word altogether says nothing.
+    assert why("blorfy", "bloody") == "Spelling:od"
+}
+
+test "what was fixed is still in the list the next time the text is opened" {
+    let w = with_checker()
+    write_all(mut w, "Saw teh dog, and teh cat.")
+    rest(mut w)
+    does(mut w, .FixAll)
+    write(mut w, "We saw the dog, and the cat.", 6)
+    pause(mut w)
+    does(mut w, .NewText)
+    assert w.page.fixes.is_empty()
+    write_all(mut w, "Another.")
+    pause(mut w)
+    does(mut w, .GoTo(1))
+    assert changes(w.page) == "[teh>the][teh>the][Saw>We saw]"
+    assert w.page.fixes[1].start == 20
+    does(mut w, .Unfix(1))
+    assert w.box == "We saw the dog, and teh cat."
+}
+
+fn changes(s: Editor) -> str {
+    let out = ""
+    for one in s.fixes { out.push("[${one.was}>${one.is}]") }
+    move out
+}
+
+test "what somebody changes is in the list too, and writing on is one change" {
+    let w = with_checker()
+    write_all(mut w, "The cat sat on the mat.")
+    rest(mut w)
+    assert changes(w.page) == ""
+    write(mut w, "The dog sat on the mat.", 7)
+    rest(mut w)
+    assert changes(w.page) == "[cat>dog]"
+    // On in the same place.
+    write(mut w, "The dog and a sat on the mat.", 13)
+    rest(mut w)
+    write(mut w, "The dog and a bird sat on the mat.", 18)
+    rest(mut w)
+    assert changes(w.page) == "[cat>dog and a bird]"
+    // Somewhere else.
+    write(mut w, "The dog and a bird sat on the rug.", 33)
+    rest(mut w)
+    assert changes(w.page) == "[cat>dog and a bird][mat>rug]"
+    does(mut w, .Unfix(0))
+    assert w.box == "The cat sat on the rug."
+    assert changes(w.page) == "[mat>rug]"
+    // Taken out.
+    write(mut w, "The cat sat.", 11)
+    rest(mut w)
+    assert changes(w.page).contains("on the")
+}
+
+test "a fix and a change by hand stand in one list" {
+    let w = with_checker()
+    write_all(mut w, "Saw teh dog and a cat.")
+    rest(mut w)
+    does(mut w, .FixAll)
+    write(mut w, "Saw the dog and a cow.", 21)
+    rest(mut w)
+    assert changes(w.page) == "[teh>the][cat>cow]"
+    assert last_fix(w.page) == 0
+    // Undo of the browser itself.
+    write(mut w, "Saw the dog and a cat.", 21)
+    rest(mut w)
+    assert changes(w.page) == "[teh>the]"
 }

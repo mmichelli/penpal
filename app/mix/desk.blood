@@ -359,6 +359,22 @@ fn before(text: str, at: u64, most: u64) -> str {
     "…${line[space + 1..line.len()]}"
 }
 
+/// The words of the line just after a place in it, at most so many letters.
+fn behind(text: str, at: u64, most: u64) -> str {
+    let part = cut(text, at, at + most + 1)
+    let line = part.split("\n")[0].clone()
+    if units(line) <= most { return line }
+    while line.len() > 0 && line.byte(line.len() - 1) != 32 { line = line[0..line.len() - 1].clone() }
+    if line.is_empty() { "…" } else { "${line[0..line.len() - 1]}…" }
+}
+
+/// The beginning and the end of what is long.
+fn shortly(text: str) -> str {
+    let line = text.replace("\n", " ")
+    let long = units(line)
+    if long <= 70 { line } else { "${cut(line, 0, 40)}…${cut(line, long - 25, long)}" }
+}
+
 /// What was changed in this text and its older versions, or one of them as it was.
 fn past_panel(mut v: web.View<EditorMsg>, s: Editor) {
     if s.past_at < s.past.len() {
@@ -386,7 +402,7 @@ fn past_panel(mut v: web.View<EditorMsg>, s: Editor) {
     }
     item(mut v, BACK, "Menu", .Open(.More))
     if !s.fixes.is_empty() {
-        heading(mut v, "Fixed since you opened it", "${s.fixes.len()}")
+        heading(mut v, "Changes", "${s.fixes.len()}")
         v.ul { v =>
             v.class("texts fixes")
             for back in 0..s.fixes.len() {
@@ -394,16 +410,15 @@ fn past_panel(mut v: web.View<EditorMsg>, s: Editor) {
                 let one = s.fixes[n]
                 v.li { v =>
                     let end = one.start + units(one.is)
-                    let after = cut(s.text, end, end + 24)
                     v.button { v =>
                         v.type_attr("button")
                         v.title_attr("Show it in the text")
                         v.on_click(.ToFix(n))
                         v.text(before(s.text, one.start, 24))
-                        v.el("s", { v => v.text(one.was) })
-                        v.text(" ")
-                        v.el("b", { v => v.text(one.is) })
-                        v.text(after.split("\n")[0])
+                        if !one.was.is_empty() { v.el("s", { v => v.text(shortly(one.was)) }) }
+                        if !one.was.is_empty() && !one.is.is_empty() { v.text(" ") }
+                        if !one.is.is_empty() { v.el("b", { v => v.text(shortly(one.is)) }) }
+                        v.text(behind(s.text, end, 24))
                     }
                     icon(mut v, "", "Undo ${one.was} to ${one.is}", UNDO, .Unfix(n))
                 }
@@ -553,7 +568,7 @@ fn help_box(mut v: web.View<EditorMsg>, s: Editor, line: Line, m: Mark) {
             v.class("top")
             v.h2 { v =>
                 v.id("why")
-                v.text(if cards { "Which one?" } else if m.why.contains("closed compound noun") { "One word" } else { m.why.clone() })
+                v.text(if cards { "Which one?" } else { reason(m) })
                 // Whoever listens does not see which word is lit.
                 v.span { v =>
                     v.class("off")
@@ -562,7 +577,7 @@ fn help_box(mut v: web.View<EditorMsg>, s: Editor, line: Line, m: Mark) {
             }
             v.div { v =>
                 v.class("ways")
-                if !s.fixes.is_empty() { icon(mut v, "unfix", "Undo the last fix", UNDO, .Unfix(s.fixes.len() - 1)) }
+                if last_fix(s) != NONE { icon(mut v, "unfix", "Undo the last fix", UNDO, .Unfix(last_fix(s))) }
                 // To another word, and nothing happens to this one.
                 if s.left > 1 || s.some {
                     icon(mut v, "before", "The one before", BACK, .Before)
@@ -588,7 +603,7 @@ fn help_box(mut v: web.View<EditorMsg>, s: Editor, line: Line, m: Mark) {
 
 /// The reason in a word or two. Some of them are whole sentences of grammar.
 fn reason(m: Mark) -> str {
-    if m.why.contains("closed compound noun") { return "One word" }
+    if m.why.contains("closed compound") { return "One word" }
     if !m.why.ends_with(".") && !m.why.ends_with("?") { return m.why.clone() }
     if m.kind == "marks" { "Punctuation" } else { "Grammar" }
 }
@@ -617,7 +632,7 @@ fn review(mut v: web.View<EditorMsg>, s: Editor) {
             v.h2 { v => v.text(left_words(s)) }
             v.div { v =>
                 v.class("ways")
-                if !s.fixes.is_empty() { icon(mut v, "unfix", "Undo the last fix", UNDO, .Unfix(s.fixes.len() - 1)) }
+                if last_fix(s) != NONE { icon(mut v, "unfix", "Undo the last fix", UNDO, .Unfix(last_fix(s))) }
                 if s.sure > 1 { button(mut v, fix_words(s), .FixAll) }
                 icon(mut v, "", "Close", CROSS, .Close)
             }

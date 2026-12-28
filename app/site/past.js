@@ -1,6 +1,6 @@
 // Older versions of each text. They are kept apart from the texts, so that they can never take the room of those.
 // `now` has each text as it was last written, and `old` has the versions. A version is made of what was there just
-// before a change: when five minutes were written, when somebody comes back after five, or when much of it goes.
+// before a change: when five minutes were written, when somebody comes back, or when much of it goes.
 const GAP = 5 * 60000, DAY = 24 * 3600000;
 const answered = ask => new Promise((yes, no) => { ask.onsuccess = () => yes(ask.result); ask.onerror = () => no(ask.error); });
 
@@ -85,6 +85,8 @@ function dayAndTime(at) {
 
 const past = (() => {
   let base = null, work = Promise.resolve(), dropped = null;
+  // The texts that were written in since the page was opened.
+  const written = new Set();
   const all = note => IDBKeyRange.bound([note], [note, []]);
   function openBase() {
     const ask = indexedDB.open('write', 1);
@@ -120,8 +122,9 @@ const past = (() => {
       if (was) {
         const last = (await answered(old.openKeyCursor(all(note), 'prev')))?.key[1] ?? was.since;
         const gone = lost(was.text, text);
-        if (was.at - last >= GAP || at - was.at >= GAP || gone >= 200 || (gone > 20 && gone > was.text.length / 2)) await add(old, { note, at: was.at, text: was.text });
+        if (!written.has(note) || was.at - last >= GAP || at - was.at >= GAP || gone >= 200 || (gone > 20 && gone > was.text.length / 2)) await add(old, { note, at: was.at, text: was.text });
       }
+      written.add(note);
       now.put({ note, text, at, since: was?.since ?? at });
     }),
     list: (note, text) => then(async (now, old) => (await newestFirst(old, note)).filter(version => version.text !== text)),
