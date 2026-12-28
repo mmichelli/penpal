@@ -76,7 +76,8 @@ def main() -> None:
     template = (ROOT / "template.html").read_text()
     page = template.replace("{{groups}}", "\n".join(map(group_html, groups)))
     (ROOT / "index.html").write_text(page)
-    print(f"{len(groups)} groups, {len({entry["word"] for group in groups for entry in group})} words")
+    words = {entry["word"] for group in groups for entry in group}
+    print(f"{len(groups)} groups, {len(words)} words")
 
 
 if __name__ == "__main__":
