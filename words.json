@@ -45,6 +45,36 @@
   ],
   [
     {
+      "word": "god",
+      "meaning": "who people pray to",
+      "example": "Thor is the god of thunder.",
+      "drawing": "drawings/god.svg"
+    },
+    {
+      "word": "good",
+      "meaning": "nice, not bad",
+      "example": "This ice cream is good.",
+      "drawing": "drawings/good.svg",
+      "tip": "g*oo*d f*oo*d"
+    }
+  ],
+  [
+    {
+      "word": "sad",
+      "meaning": "not happy",
+      "example": "The film was sad, and I cried.",
+      "drawing": "drawings/sad.svg"
+    },
+    {
+      "word": "said",
+      "meaning": "did say",
+      "example": "“Hello,” he said.",
+      "drawing": "drawings/said.svg",
+      "tip": "s*ai*d, like p*ai*d"
+    }
+  ],
+  [
+    {
       "word": "form",
       "meaning": "a paper with boxes to fill in",
       "example": "Please fill in the form.",
@@ -3134,6 +3164,326 @@
       "meaning": "should",
       "example": "You are supposed to take one pill a day.",
       "drawing": "drawings/supposed.svg"
+    }
+  ],
+  [
+    {
+      "word": "laying",
+      "meaning": "putting down",
+      "example": "He is laying bricks.",
+      "drawing": "drawings/laying.svg"
+    },
+    {
+      "word": "lying",
+      "meaning": "flat, or not telling the truth",
+      "example": "He is lying in bed.",
+      "drawing": "drawings/lying.svg",
+      "tip": "lie → l*y*ing"
+    }
+  ],
+  [
+    {
+      "word": "in",
+      "meaning": "inside",
+      "example": "The fish is in the bowl.",
+      "drawing": "drawings/in.svg"
+    },
+    {
+      "word": "inn",
+      "meaning": "a small hotel",
+      "example": "We slept at an old inn.",
+      "drawing": "drawings/inn.svg"
+    }
+  ],
+  [
+    {
+      "word": "the",
+      "meaning": "the one we mean",
+      "example": "The moon is bright.",
+      "drawing": "drawings/the.svg"
+    },
+    {
+      "word": "they",
+      "meaning": "those people",
+      "example": "They are good friends.",
+      "drawing": "drawings/they.svg"
+    }
+  ],
+  [
+    {
+      "word": "he",
+      "meaning": "that man or boy",
+      "example": "He has a big beard.",
+      "drawing": "drawings/he.svg"
+    },
+    {
+      "word": "hi",
+      "meaning": "a short hello",
+      "example": "Hi, how are you?",
+      "drawing": "drawings/hi.svg"
+    }
+  ],
+  [
+    {
+      "word": "my",
+      "meaning": "it belongs to me",
+      "example": "I ride my skateboard.",
+      "drawing": "drawings/my.svg"
+    },
+    {
+      "word": "may",
+      "meaning": "it could happen, or you are allowed",
+      "example": "It may snow tomorrow.",
+      "drawing": "drawings/may.svg"
+    }
+  ],
+  [
+    {
+      "word": "look",
+      "meaning": "use your eyes",
+      "example": "Look, a rainbow!",
+      "drawing": "drawings/look.svg"
+    },
+    {
+      "word": "lock",
+      "meaning": "it keeps a door shut",
+      "example": "Open the lock with the key.",
+      "drawing": "drawings/lock.svg"
+    }
+  ],
+  [
+    {
+      "word": "house",
+      "meaning": "a building to live in",
+      "example": "They live in a small house.",
+      "drawing": "drawings/house.svg"
+    },
+    {
+      "word": "hose",
+      "meaning": "a long tube for water",
+      "example": "Water the garden with the hose.",
+      "drawing": "drawings/hose.svg"
+    }
+  ],
+  [
+    {
+      "word": "snake",
+      "meaning": "an animal without legs",
+      "example": "The snake hissed at me.",
+      "drawing": "drawings/snake.svg"
+    },
+    {
+      "word": "sneak",
+      "meaning": "go quietly, so nobody sees",
+      "example": "The thieves sneak in at night.",
+      "drawing": "drawings/sneak.svg"
+    }
+  ],
+  [
+    {
+      "word": "or",
+      "meaning": "one of the two",
+      "example": "Do you like cats or dogs?",
+      "drawing": "drawings/or.svg"
+    },
+    {
+      "word": "ore",
+      "meaning": "stone with metal in it",
+      "example": "They dig iron ore from the mine.",
+      "drawing": "drawings/ore.svg"
+    }
+  ],
+  [
+    {
+      "word": "excited",
+      "meaning": "very happy about what comes",
+      "example": "She is excited about the present.",
+      "drawing": "drawings/excited.svg",
+      "tip": "ex*c*ited"
+    },
+    {
+      "word": "exited",
+      "meaning": "went out",
+      "example": "We exited through the fire door.",
+      "drawing": "drawings/exited.svg"
+    }
+  ],
+  [
+    {
+      "word": "hours",
+      "meaning": "60 minutes each",
+      "example": "A day has 24 hours.",
+      "drawing": "drawings/hours.svg",
+      "tip": "*h*ours on the clock"
+    },
+    {
+      "word": "ours",
+      "meaning": "it belongs to us",
+      "example": "That tent is ours.",
+      "drawing": "drawings/ours.svg"
+    }
+  ],
+  [
+    {
+      "word": "but",
+      "meaning": "except, or on the other hand",
+      "example": "It is sunny but cold.",
+      "drawing": "drawings/but.svg"
+    },
+    {
+      "word": "butt",
+      "meaning": "what you sit on",
+      "example": "The nappy covers the baby's butt.",
+      "drawing": "drawings/butt.svg"
+    }
+  ],
+  [
+    {
+      "word": "floor",
+      "meaning": "what you walk on indoors",
+      "example": "Sweep the floor with the broom.",
+      "drawing": "drawings/floor.svg"
+    },
+    {
+      "word": "flour",
+      "meaning": "white powder for baking",
+      "example": "The cake needs more flour.",
+      "drawing": "drawings/flour.svg"
+    }
+  ],
+  [
+    {
+      "word": "nothing",
+      "meaning": "not one thing",
+      "example": "There is nothing in the box.",
+      "drawing": "drawings/nothing.svg",
+      "tip": "no + *thing*"
+    },
+    {
+      "word": "noting",
+      "meaning": "writing down",
+      "example": "She is noting it on her notepad.",
+      "drawing": "drawings/noting.svg"
+    }
+  ],
+  [
+    {
+      "word": "find",
+      "meaning": "see it after looking",
+      "example": "Can you find the bug?",
+      "drawing": "drawings/find.svg",
+      "tip": "fin*d* it"
+    },
+    {
+      "word": "fine",
+      "meaning": "good, or a sum you must pay",
+      "example": "He got a parking fine.",
+      "drawing": "drawings/fine.svg"
+    }
+  ],
+  [
+    {
+      "word": "soon",
+      "meaning": "in a short time",
+      "example": "It will soon be Halloween.",
+      "drawing": "drawings/soon.svg"
+    },
+    {
+      "word": "son",
+      "meaning": "somebody’s boy",
+      "example": "Their son is five.",
+      "drawing": "drawings/son.svg"
+    }
+  ],
+  [
+    {
+      "word": "hair",
+      "meaning": "it grows on your head",
+      "example": "I need to wash my hair.",
+      "drawing": "drawings/hair.svg"
+    },
+    {
+      "word": "hear",
+      "meaning": "with your ears",
+      "example": "I can’t hear you.",
+      "tip": "h*ear*",
+      "drawing": "drawings/hear.svg"
+    }
+  ],
+  [
+    {
+      "word": "very",
+      "meaning": "a lot, really",
+      "example": "The mountain is very high.",
+      "drawing": "drawings/very.svg"
+    },
+    {
+      "word": "wary",
+      "meaning": "careful, in case of danger",
+      "example": "Be wary of sharks.",
+      "drawing": "drawings/wary.svg"
+    }
+  ],
+  [
+    {
+      "word": "clothes",
+      "meaning": "things you wear",
+      "example": "Wash your clothes.",
+      "drawing": "drawings/clothes.svg"
+    },
+    {
+      "word": "close",
+      "meaning": "shut it, or near",
+      "example": "Close the window.",
+      "drawing": "drawings/close.svg"
+    }
+  ],
+  [
+    {
+      "word": "sure",
+      "meaning": "certain, no doubt",
+      "example": "Make sure the iron is off.",
+      "drawing": "drawings/sure.svg"
+    },
+    {
+      "word": "shore",
+      "meaning": "where the sea meets the land",
+      "example": "The lighthouse stands on the shore.",
+      "drawing": "drawings/shore.svg"
+    }
+  ],
+  [
+    {
+      "word": "warm",
+      "meaning": "nice and a bit hot",
+      "example": "The fire keeps us warm.",
+      "drawing": "drawings/warm.svg"
+    },
+    {
+      "word": "worm",
+      "meaning": "a small animal in the soil",
+      "example": "A worm lives in the soil.",
+      "drawing": "drawings/worm.svg"
+    }
+  ],
+  [
+    {
+      "word": "saw",
+      "meaning": "did see",
+      "example": "I saw a spider in the bath.",
+      "drawing": "drawings/saw.svg"
+    },
+    {
+      "word": "so",
+      "meaning": "for that reason, or very",
+      "example": "I was tired, so I slept.",
+      "drawing": "drawings/so.svg"
+    },
+    {
+      "word": "sow",
+      "meaning": "put seeds in the ground",
+      "example": "We sow the seeds in spring.",
+      "drawing": "drawings/sow.svg"
     }
   ]
 ]
