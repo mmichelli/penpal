@@ -2762,5 +2762,378 @@
       "example": "I need a pirate costume.",
       "drawing": "drawings/costume.svg"
     }
+  ],
+  [
+    {
+      "word": "vest",
+      "meaning": "a top without arms",
+      "example": "He wears a vest over his shirt.",
+      "drawing": "drawings/vest.svg"
+    },
+    {
+      "word": "west",
+      "meaning": "where the sun goes down",
+      "example": "The sun sets in the west.",
+      "drawing": "drawings/west.svg"
+    }
+  ],
+  [
+    {
+      "word": "vine",
+      "meaning": "a plant that climbs",
+      "example": "Grapes grow on a vine.",
+      "drawing": "drawings/vine.svg"
+    },
+    {
+      "word": "wine",
+      "meaning": "a drink made from grapes",
+      "example": "We had a glass of red wine.",
+      "drawing": "drawings/wine.svg"
+    }
+  ],
+  [
+    {
+      "word": "vet",
+      "meaning": "a doctor for animals",
+      "example": "The vet looked at our cat.",
+      "drawing": "drawings/vet.svg"
+    },
+    {
+      "word": "wet",
+      "meaning": "with water on it",
+      "example": "Water is wet.",
+      "drawing": "drawings/wet.svg"
+    }
+  ],
+  [
+    {
+      "word": "thin",
+      "meaning": "not thick",
+      "example": "The candle is tall and thin.",
+      "drawing": "drawings/thin.svg"
+    },
+    {
+      "word": "tin",
+      "meaning": "a metal box or can",
+      "example": "Open the tin of beans.",
+      "drawing": "drawings/tin.svg"
+    }
+  ],
+  [
+    {
+      "word": "thank",
+      "meaning": "say you are grateful",
+      "example": "I want to thank you for the flowers.",
+      "drawing": "drawings/thank.svg"
+    },
+    {
+      "word": "tank",
+      "meaning": "a big box for water or fuel",
+      "example": "The fish swim in a tank.",
+      "drawing": "drawings/tank.svg"
+    }
+  ],
+  [
+    {
+      "word": "think",
+      "meaning": "use your head",
+      "example": "I think so.",
+      "drawing": "drawings/think.svg"
+    },
+    {
+      "word": "sink",
+      "meaning": "where you wash your hands or dishes",
+      "example": "Wash your hands in the sink.",
+      "drawing": "drawings/sink.svg"
+    }
+  ],
+  [
+    {
+      "word": "thick",
+      "meaning": "not thin",
+      "example": "This burger is very thick.",
+      "drawing": "drawings/thick.svg"
+    },
+    {
+      "word": "tick",
+      "meaning": "a mark that says yes",
+      "example": "Put a tick in the box.",
+      "drawing": "drawings/tick.svg"
+    }
+  ],
+  [
+    {
+      "word": "cheap",
+      "meaning": "it costs little",
+      "example": "It was cheap, just a few coins.",
+      "drawing": "drawings/cheap.svg"
+    },
+    {
+      "word": "sheep",
+      "meaning": "an animal with wool",
+      "example": "The sheep gives us wool.",
+      "drawing": "drawings/sheep.svg"
+    }
+  ],
+  [
+    {
+      "word": "ship",
+      "meaning": "a big boat",
+      "example": "The ship sails at noon.",
+      "drawing": "drawings/ship.svg"
+    },
+    {
+      "word": "sheep",
+      "meaning": "an animal with wool",
+      "example": "The sheep gives us wool.",
+      "drawing": "drawings/sheep.svg"
+    }
+  ],
+  [
+    {
+      "word": "chair",
+      "meaning": "a seat with a back",
+      "example": "Sit on the chair.",
+      "drawing": "drawings/chair.svg"
+    },
+    {
+      "word": "share",
+      "meaning": "give some to others",
+      "example": "Let's share the pizza.",
+      "drawing": "drawings/share.svg"
+    }
+  ],
+  [
+    {
+      "word": "eyes",
+      "meaning": "you see with them",
+      "example": "She has brown eyes.",
+      "drawing": "drawings/eyes.svg"
+    },
+    {
+      "word": "ice",
+      "meaning": "frozen water",
+      "example": "I'd like ice in my drink.",
+      "drawing": "drawings/ice.svg"
+    }
+  ],
+  [
+    {
+      "word": "price",
+      "meaning": "what it costs",
+      "example": "The price is on the label.",
+      "drawing": "drawings/price.svg",
+      "tip": "pri*c*e: it *c*osts"
+    },
+    {
+      "word": "prize",
+      "meaning": "what you win",
+      "example": "She won first prize.",
+      "drawing": "drawings/prize.svg"
+    }
+  ],
+  [
+    {
+      "word": "jet",
+      "meaning": "a fast plane",
+      "example": "The jet flew over us.",
+      "drawing": "drawings/jet.svg"
+    },
+    {
+      "word": "yet",
+      "meaning": "up to now",
+      "example": "The egg has not hatched yet.",
+      "drawing": "drawings/yet.svg"
+    }
+  ],
+  [
+    {
+      "word": "back",
+      "meaning": "to where you were, or the part behind",
+      "example": "Go back the way you came.",
+      "drawing": "drawings/back.svg"
+    },
+    {
+      "word": "bake",
+      "meaning": "cook in the oven",
+      "example": "I bake bread on Sundays.",
+      "drawing": "drawings/bake.svg"
+    }
+  ],
+  [
+    {
+      "word": "sit",
+      "meaning": "rest on a chair",
+      "example": "Sit on this chair, please.",
+      "drawing": "drawings/sit.svg"
+    },
+    {
+      "word": "seat",
+      "meaning": "what you sit on",
+      "example": "This seat is very soft.",
+      "drawing": "drawings/seat.svg"
+    }
+  ],
+  [
+    {
+      "word": "mad",
+      "meaning": "very angry",
+      "example": "He was so mad that he shouted.",
+      "drawing": "drawings/mad.svg"
+    },
+    {
+      "word": "made",
+      "meaning": "did make",
+      "example": "She made a cake.",
+      "drawing": "drawings/made.svg"
+    }
+  ],
+  [
+    {
+      "word": "sick",
+      "meaning": "not well",
+      "example": "I am sick and have a fever.",
+      "drawing": "drawings/sick.svg"
+    },
+    {
+      "word": "seek",
+      "meaning": "look for",
+      "example": "They seek gold on the island.",
+      "drawing": "drawings/seek.svg"
+    }
+  ],
+  [
+    {
+      "word": "lie",
+      "meaning": "say what is not true",
+      "example": "His nose grows when he tells a lie.",
+      "drawing": "drawings/lie.svg"
+    },
+    {
+      "word": "lay",
+      "meaning": "put down, or make an egg",
+      "example": "Hens lay eggs.",
+      "drawing": "drawings/lay.svg"
+    }
+  ],
+  [
+    {
+      "word": "raise",
+      "meaning": "lift it up",
+      "example": "Raise your hand if you know.",
+      "drawing": "drawings/raise.svg"
+    },
+    {
+      "word": "rise",
+      "meaning": "go up by itself",
+      "example": "The balloons rise into the sky.",
+      "drawing": "drawings/rise.svg"
+    }
+  ],
+  [
+    {
+      "word": "calm",
+      "meaning": "quiet, not upset",
+      "example": "He took a deep breath and felt calm.",
+      "drawing": "drawings/calm.svg"
+    },
+    {
+      "word": "clam",
+      "meaning": "a sea animal in a shell",
+      "example": "I found a clam on the beach.",
+      "drawing": "drawings/clam.svg"
+    }
+  ],
+  [
+    {
+      "word": "scared",
+      "meaning": "afraid",
+      "example": "I am scared of spiders.",
+      "drawing": "drawings/scared.svg"
+    },
+    {
+      "word": "sacred",
+      "meaning": "holy",
+      "example": "The temple is a sacred place.",
+      "drawing": "drawings/sacred.svg"
+    }
+  ],
+  [
+    {
+      "word": "own",
+      "meaning": "have, or it is yours",
+      "example": "I own a car.",
+      "drawing": "drawings/own.svg"
+    },
+    {
+      "word": "won",
+      "meaning": "came first",
+      "example": "We won the game!",
+      "drawing": "drawings/won.svg"
+    }
+  ],
+  [
+    {
+      "word": "a",
+      "meaning": "one of something",
+      "example": "We have a cat.",
+      "drawing": "drawings/a.svg"
+    },
+    {
+      "word": "an",
+      "meaning": "one, before a sound like a, e, i, o, u",
+      "example": "I ate an egg.",
+      "drawing": "drawings/an.svg",
+      "tip": "*a*n *a*pple, *a*n *e*gg"
+    },
+    {
+      "word": "and",
+      "meaning": "also, plus",
+      "example": "I like bread and cheese.",
+      "drawing": "drawings/and.svg"
+    }
+  ],
+  [
+    {
+      "word": "have",
+      "meaning": "own it, or did it already",
+      "example": "I should have locked the door.",
+      "drawing": "drawings/have.svg",
+      "tip": "should *have*, could *have*"
+    },
+    {
+      "word": "of",
+      "meaning": "what is in it, or whose it is",
+      "example": "I’d like a cup of tea.",
+      "drawing": "drawings/of.svg"
+    }
+  ],
+  [
+    {
+      "word": "use",
+      "meaning": "do something with it",
+      "example": "Can I use your scissors?",
+      "drawing": "drawings/use.svg"
+    },
+    {
+      "word": "used",
+      "meaning": "did it before, but not now",
+      "example": "We used to have a phone like this.",
+      "drawing": "drawings/used.svg"
+    }
+  ],
+  [
+    {
+      "word": "suppose",
+      "meaning": "think that it is so",
+      "example": "I suppose the bus is late.",
+      "drawing": "drawings/suppose.svg"
+    },
+    {
+      "word": "supposed",
+      "meaning": "should",
+      "example": "You are supposed to take one pill a day.",
+      "drawing": "drawings/supposed.svg"
+    }
   ]
 ]
