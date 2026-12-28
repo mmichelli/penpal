@@ -17,8 +17,10 @@ export async function browser(port){
   return{send,run,size,shot,go,ev,close}
 }
 export function serve(port,dirs){const s=http.createServer((q,r)=>{q.url=q.url.split('?')[0];for(const[k,d]of Object.entries(dirs))if(q.url.startsWith(k))try{const f=(q.url.slice(k.length)+(q.url.endsWith('/')?'index.html':''));const b=readFileSync(d+'/'+f);r.setHeader('content-type',f.endsWith('html')?'text/html':f.endsWith('js')?'text/javascript':'application/octet-stream');return r.end(b)}catch{}r.statusCode=404;r.end()});return new Promise(k=>s.listen(port,'127.0.0.1',()=>k(s)))}
-export const U='http://127.0.0.1:8932/easy-to-mix-up/write/'
-export async function begin(){const s=await serve(8932,{'/easy-to-mix-up/':fileURLToPath(new URL('../..',import.meta.url))}),b=await browser(9332)
+// Tests that run side by side each take ports of their own.
+const SIDE=+(process.env.SIDE||0)
+export const U=`http://127.0.0.1:${8932+SIDE}/easy-to-mix-up/write/`
+export async function begin(){const s=await serve(8932+SIDE,{'/easy-to-mix-up/':fileURLToPath(new URL('../..',import.meta.url))}),b=await browser(9332+SIDE)
  const V={Enter:13,Escape:27,F8:119,F3:114,Tab:9,Home:36,End:35,ArrowLeft:37,ArrowUp:38,ArrowRight:39,ArrowDown:40,Backspace:8,Delete:46}
  b.key=async(key,mod=0)=>{const vk=V[key]||key.toUpperCase().charCodeAt(0),code=V[key]?key:key=='.'?'Period':'Key'+key.toUpperCase();for(const type of['keyDown','keyUp'])await b.send('Input.dispatchKeyEvent',{type,key,code,windowsVirtualKeyCode:key=='.'?190:vk,modifiers:mod,...(type=='keyDown'&&key=='Enter'?{text:'\r'}:{}),...(type=='keyDown'&&mod==2&&key=='z'?{commands:['undo']}:{}),...(type=='keyDown'&&mod==3&&key=='z'?{commands:['redo']}:{}),...(type=='keyDown'&&mod==2&&key=='a'?{commands:['selectAll']}:{})})}
  b.type=async t=>{for(const c of t)c=='\n'?await b.key('Enter'):await b.send('Input.insertText',{text:c})}
@@ -28,9 +30,10 @@ export async function begin(){const s=await serve(8932,{'/easy-to-mix-up/':fileU
  b.name=async(t)=>b.run(`(()=>{const e=[...document.querySelectorAll('button,a')].find(e=>(e.ariaLabel||e.textContent).trim()==${JSON.stringify(t)});if(!e)return 0;e.click();return 1})()`)
  b.text=()=>b.run('at("text").value');b.caret=()=>b.run('at("text").selectionStart')
  b.mark=(n=0,l='spelling')=>b.run(`(()=>{const m=[...CSS.highlights.get(${JSON.stringify(l)})][${n}];if(!m)return null;const r=new Range;r.setStart(m.startContainer,m.startOffset);r.setEnd(m.endContainer,m.endOffset);const q=r.getClientRects()[0];return[q.x+q.width/2,q.y+q.height/2]})()`)
- b.errors=()=>b.ev.filter(e=>/exception|entryAdded|consoleAPI/i.test(e.method)).map(e=>JSON.stringify(e.params).slice(0,500)).join('\n')||'no errors'
+ b.errors=()=>b.ev.filter(e=>/exception|entryAdded|consoleAPI/i.test(e.method)&&e.params.entry?.level!='info').map(e=>JSON.stringify(e.params).slice(0,500)).join('\n')||'no errors'
  b.end=async()=>{await b.close();s.close()}
  b.fresh=async(w,h,m=false,d=false,sc=1)=>{await b.size(w,h,m,d,sc);await b.go(U);await b.run('localStorage.clear()');await b.go(U);await sleep(250)}
+ b.server=s
  return b}
 // Each check says one line, and the last one ends the test.
 let good=true

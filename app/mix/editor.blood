@@ -15,7 +15,7 @@ pub enum Back { None, Put { start: u64, long: u64, old: str }, Text { note: Note
 
 /// What is open over the text. Only one thing can be: find is one of them, so that it and a panel
 /// can never both be there.
-@derive(Copy, Eq) pub enum Panel { None, Texts, Look, More, Keys, Find }
+@derive(Copy, Eq) pub enum Panel { None, Texts, Look, More, Keys, Past, Find }
 
 /// How the page looks: each a step from the smallest.
 @derive(Copy, Eq) pub struct Look { size: u64 = 1, space: u64 = 1, wide: u64 = 1, light: u64 = 0, focus: u64 = 0 }
@@ -107,15 +107,40 @@ pub struct Editor {
     paper: bool = false
     search: str = ""
     bodies: Vec<str> = []
+    /// Older versions of this text, the newest first, and the one that is looked at with its lines.
+    past: Vec<Version> = []
+    past_at: u64 = NONE
+    past_parts: Vec<PastPart> = []
+    /// What was changed since the text was opened, and where that is now. The last one is the newest.
+    fixes: Vec<Fix> = []
+    /// Those of a change that the text box still has to make.
+    coming: Vec<Fix> = []
+    /// Which word opens by itself once the text has changed.
+    then: Then = .Stay
+    /// How this can become a program of its own here: "ask" the browser, or "apple" where people do it themselves.
+    install: str = ""
 }
+
+/// A word that was changed, and into what.
+pub struct Fix { start: u64, was: str, is: str }
+
+/// Nothing opens, the next one does, or the one that was just taken back.
+@derive(Copy, Eq) pub enum Then { Stay, Next, Again }
+
+/// When it was written, as a number and in words, and how many words it has.
+pub struct Version { at: str, when: str, many: u64 }
+
+/// A part of an older version beside the text as it is now. " " both have it, "+" only the older one, "-" only the text now.
+pub struct PastPart { sign: str, text: str }
 
 pub const NONE: u64 = 0xffffffff
 
 @derive(Copy, Eq) pub enum EditorMsg {
-    Take(u64), Leave, Own, Close, Undo, FixAll, Next
+    Take(u64), Leave, Own, Close, Undo, FixAll, Next, Before, Unfix(u64), ToFix(u64)
     Open(Panel), Size(u64), Space(u64), Wide(u64), Light(u64), Focus
     Copy, Save, Load, Print, Full, Forget(u64), Again, Speak
     NewText, GoTo(u64), Drop(u64), Rename(u64), Renamed, Search, AskWipe, Wipe
+    Version(u64), Versions, GoBack, Install
     Find, Seek, With, Whole, Caps, SeekNext, SeekBack, Replace, ReplaceAll, Replacing
     Key, FindKey, WithKey
 }
@@ -355,7 +380,22 @@ fn told(mut s: Editor, data: str) {
 
 // The text
 
+/// Moves them along with the text. What was written over since is no longer a fix.
+fn move_fixes(mut s: Editor, new: str) {
+    if s.fixes.is_empty() { return }
+    let (p, q) = common(s.text, new)
+    let from = units(s.text[0..p].clone())
+    let to = units(s.text[0..s.text.len() - q].clone())
+    let grown = units(new[0..new.len() - q].clone())
+    let all = std.mem.take(mut s.fixes)
+    for one in move all {
+        if one.start >= to { one.start = one.start + grown - to } else if one.start + units(one.is) > from { continue }
+        s.fixes.push(move one)
+    }
+}
+
 fn set_text(mut s: Editor, new: str) {
+    move_fixes(mut s, new)
     s.turn += 1
     retext(mut s.lines, s.text, new, mut s.last_id, s.turn)
     s.text = new.clone()
@@ -365,6 +405,15 @@ fn set_text(mut s: Editor, new: str) {
 fn put(mut s: Editor, mut cmds: web.Cmds<EditorMsg>, start: u64, end: u64, moves: str, new: str) {
     s.putting = true
     cmds.port("text", "put\n$start\n$end\n$moves\n$new")
+}
+
+/// Another text in the place of all of this one, which can be taken back.
+fn whole(mut s: Editor, new: str, says: str, mut cmds: web.Cmds<EditorMsg>) {
+    let all = units(s.text)
+    s.back = Back.Put { start: 0, long: units(new), old: s.text.clone() }
+    s.says = says.clone()
+    shut(mut s)
+    put(mut s, mut cmds, 0, all, "0 $all 0", new)
 }
 
 fn put_one(mut s: Editor, mut cmds: web.Cmds<EditorMsg>, start: u64, end: u64, new: str) {
@@ -384,6 +433,7 @@ fn save(mut s: Editor, mut cmds: web.Cmds<EditorMsg>) {
         }
     }
     cmds.storage_set("write.text.${s.note}", s.text)
+    cmds.port("text", "saved\n${s.note}\n${s.text}")
     // Read back, for a device can be full.
     cmds.storage_get(KEPT_CHECK, "write.text.${s.note}")
     save_place(s, mut cmds)
@@ -433,6 +483,8 @@ fn turn_to(mut s: Editor, id: u64, mut cmds: web.Cmds<EditorMsg>) {
     s.busy = false
     s.typing = false
     s.putting = false
+    s.fixes = []
+    s.then = .Stay
     stop(mut s, mut cmds)
     cmds.storage_set("write.open", "$id")
     cmds.storage_get(KEPT_PLACE, "write.place.$id")
@@ -451,6 +503,7 @@ fn begin(mut s: Editor, text: str, mut cmds: web.Cmds<EditorMsg>) {
     set_text(mut s, all)
     s.saved = if all == text { s.turn } else { 0 }
     cmds.port("text", "is\n${s.caret} ${s.top}\n${s.text}")
+    cmds.port("text", "saved\n${s.note}\n$text")
     settle(mut s)
     save(mut s, mut cmds)
     read_on(mut s, mut cmds)
@@ -519,8 +572,49 @@ fn take(mut s: Editor, pick: u64, mut cmds: web.Cmds<EditorMsg>) -> bool {
     s.back = Back.Put { start: from, long: units(new), old: mark.was.clone() }
     s.says = "Changed"
     s.next = from + units(new)
+    s.coming = [Fix { start: from, was: mark.was.clone(), is: new.clone() }]
+    s.then = .Next
     put_one(mut s, mut cmds, from, start + mark.end, new)
     true
+}
+
+/// Takes back one of the changes. `again`: and shows that word once more.
+fn unfix(mut s: Editor, n: u64, again: bool, mut cmds: web.Cmds<EditorMsg>) -> bool {
+    if n >= s.fixes.len() { return false }
+    let one = s.fixes.remove(n) catch { _ => return false }
+    let end = one.start + units(one.is)
+    if cut(s.text, one.start, end) != one.is { return true }
+    s.back = Back.None
+    s.says = ""
+    s.open_line = NONE
+    s.next = one.start
+    s.then = if again { .Again } else { .Stay }
+    put_one(mut s, mut cmds, one.start, end, one.was)
+    true
+}
+
+/// Goes on from here by itself. The keys work in the box only if they did before.
+fn go_on(mut s: Editor, place: u64, mut cmds: web.Cmds<EditorMsg>) {
+    let by_key = s.by_key
+    let _ = go(mut s, place, false, mut cmds)
+    s.by_key = by_key
+    // Its box has an Undo of its own, so nothing needs to be said.
+    if s.open_line != NONE { s.says = "" }
+}
+
+/// The word that was taken back is marked again: it opens.
+fn open_again(mut s: Editor) {
+    let start: u64 = 0
+    for line in s.lines {
+        for k in line.shown {
+            if start + line.found[k].start != s.next { continue }
+            s.open_line = line.id
+            s.open_at = line.found[k].start
+            s.choice = 0
+            s.then = .Stay
+        }
+        start += line.long + 1
+    }
 }
 
 fn leave(mut s: Editor, own: bool, mut cmds: web.Cmds<EditorMsg>) -> bool {
@@ -535,8 +629,10 @@ fn leave(mut s: Editor, own: bool, mut cmds: web.Cmds<EditorMsg>) -> bool {
         cmds.storage_set("write.kept", std.text.join(s.kept, "\n"))
     }
     s.open_line = NONE
-    cmds.port("text", "focus")
     show(mut s)
+    let next = s.next
+    if s.panel != .Find { go_on(mut s, next, mut cmds) }
+    if s.open_line == NONE || !s.by_key { cmds.port("text", "focus") }
     true
 }
 
@@ -553,6 +649,7 @@ fn change_all(mut s: Editor, which: Which, mut cmds: web.Cmds<EditorMsg>) -> boo
     let new = ""
     let moves = ""
     let many: u64 = 0
+    s.coming = []
     for line in s.lines {
         let all = Vec.new<(u64, u64, str)>()
         if which == .Sure {
@@ -575,6 +672,7 @@ fn change_all(mut s: Editor, which: Which, mut cmds: web.Cmds<EditorMsg>) -> boo
                 new.push(s.text[to_byte..at].clone())
                 moves.push(" ")
             }
+            if which == .Sure { s.coming.push(Fix { start: from + units(new), was: cut(line.text, a, b), is: word.clone() }) }
             new.push(word)
             to = start + b
             to_byte = line_byte + byte_at(line.text, b)
@@ -615,6 +713,7 @@ fn undo(mut s: Editor, mut cmds: web.Cmds<EditorMsg>) -> bool {
             }
             if n <= at { s.notes.push(note.clone()) }
             cmds.storage_set("write.text.$id", body)
+            cmds.port("text", "back")
             save_notes(s, mut cmds)
             turn_to(mut s, id, mut cmds)
         }
@@ -966,6 +1065,17 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
             let from = if open_mark(s).is_some() { open_place(s) + 1 } else if s.next != NONE { s.next } else { s.caret }
             return go(mut s, from, false, mut cmds)
         }
+        .Before => {
+            let place = if open_mark(s).is_some() { open_place(s) } else { s.caret }
+            settle(mut s)
+            return go(mut s, place, true, mut cmds)
+        }
+        .Unfix(n) => return unfix(mut s, n, s.open_line != NONE, mut cmds)
+        .ToFix(n) => {
+            if n >= s.fixes.len() { return false }
+            shut(mut s)
+            cmds.port("text", "choose\n${s.fixes[n].start} ${s.fixes[n].start + units(s.fixes[n].is)}")
+        }
         .FixAll => return change_all(mut s, .Sure, mut cmds)
         .Undo => return undo(mut s, mut cmds)
         .Open(panel) => {
@@ -975,6 +1085,12 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
             s.renaming = 0
             s.wiping = false
             s.search = ""
+            if s.panel == .Past {
+                save(mut s, mut cmds)
+                s.past = []
+                s.past_at = NONE
+                cmds.port("text", "versions\n${s.note}")
+            }
             if s.panel == .Texts {
                 save(mut s, mut cmds)
                 s.bodies = Vec.filled<str>(s.notes.len(), "")
@@ -1075,6 +1191,7 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
             }
             s.notes = move left
             cmds.storage_set("write.text.$id", "")
+            cmds.port("text", "drop\n$id")
             if s.notes.is_empty() { s.notes.push(Note { id: id + 1, name: "", first: "" }) }
             save_notes(s, mut cmds)
             shut(mut s)
@@ -1082,6 +1199,29 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
                 let next = s.notes[0].id
                 turn_to(mut s, next, mut cmds)
             }
+        }
+        .Version(n) => {
+            if n >= s.past.len() { return false }
+            s.past_at = n
+            s.past_parts = []
+            cmds.port("text", "version\n${s.note} ${s.past[n].at}")
+        }
+        .Versions => s.past_at = NONE
+        .GoBack => {
+            if s.past_at >= s.past.len() || s.past_parts.is_empty() { return false }
+            // As it is now is kept first, so this can be taken back also tomorrow.
+            save(mut s, mut cmds)
+            cmds.port("text", "saved\n${s.note} sure\n${s.text}")
+            let old = ""
+            for part in s.past_parts { if part.sign != "-" { old.push(part.text) } }
+            whole(mut s, old, "The older version is back", mut cmds)
+        }
+        .Install => {
+            shut(mut s)
+            if s.install == "apple" {
+                s.back = Back.None
+                s.says = "Tap Share, then Add to Home Screen. It begins empty there: texts you have here stay here."
+            } else { cmds.port("text", "install") }
         }
         .AskWipe => s.wiping = !s.wiping
         .Wipe => {
@@ -1157,20 +1297,36 @@ pub fn editor_hear(mut s: Editor, move event: web.HostEvent, mut cmds: web.Cmds<
                 return false
             }
             "file" => {
-                let long = units(p.data)
-                let all = units(s.text)
-                s.back = Back.Put { start: 0, long, old: s.text.clone() }
-                s.says = "Opened"
-                shut(mut s)
-                put(mut s, mut cmds, 0, all, "0 $all 0", p.data)
+                whole(mut s, p.data, "Opened", mut cmds)
                 true
+            }
+            "versions" => {
+                s.past = []
+                for line in p.data.split("\n") {
+                    let part = line.split("\t")
+                    if part.len() == 3 { s.past.push(Version { at: part[0].clone(), when: part[1].clone(), many: number(part[2], 0) }) }
+                }
+                s.panel == .Past
+            }
+            "version" => {
+                s.past_parts = []
+                for part in p.data.split("\u{1f}") { if part.len() > 1 { s.past_parts.push(PastPart { sign: part[0..1].clone(), text: part[1..part.len()].clone() }) } }
+                s.panel == .Past
+            }
+            "install" => {
+                s.install = p.data.clone()
+                s.panel == .More
             }
             "elsewhere" => elsewhere(mut s, p.data, mut cmds)
             "found" => {
                 told(mut s, p.data)
                 read_on(mut s, mut cmds)
                 if s.busy { return false }
+                let place = if open_mark(s).is_some() { open_place(s) } else { NONE }
                 show(mut s)
+                if s.then == .Again { open_again(mut s) }
+                // Read again, and nothing is wrong with the word that was open after all.
+                if place != NONE && s.open_line == NONE { go_on(mut s, place, mut cmds) }
                 true
             }
             "help" => {
@@ -1246,6 +1402,8 @@ fn typed(mut s: Editor, data: str, mut cmds: web.Cmds<EditorMsg>) -> bool {
     if new == s.text { return ours }
     if !s.began { s.early = true }
     set_text(mut s, new)
+    let coming = std.mem.take(mut s.coming)
+    if ours { for one in move coming { s.fixes.push(move one) } }
     s.open_line = NONE
     if s.speaking { stop(mut s, mut cmds) }
     tell_caret(s, true, mut cmds)
@@ -1253,6 +1411,11 @@ fn typed(mut s: Editor, data: str, mut cmds: web.Cmds<EditorMsg>) -> bool {
         // Nobody is in the middle of a word.
         s.typing = false
         settle(mut s)
+        if s.then == .Next {
+            let next = s.next
+            s.then = .Stay
+            if s.panel != .Find { go_on(mut s, next, mut cmds) }
+        } else if s.then == .Again { open_again(mut s) }
         save(mut s, mut cmds)
         if (s.panel == .Find) { seek(mut s, if s.find.at > 0 { 0 } else { 3 }, mut cmds) }
         read_on(mut s, mut cmds)
@@ -1264,6 +1427,7 @@ fn typed(mut s: Editor, data: str, mut cmds: web.Cmds<EditorMsg>) -> bool {
     s.next = NONE
     s.typing = true
     s.busy = true
+    s.then = .Stay
     s.keys += 1
     cmds.timeout(s.keys, PAUSE)
     // Somebody who never stops loses nothing either.
@@ -1303,6 +1467,7 @@ fn moved(mut s: Editor, data: str, tap: bool, mut cmds: web.Cmds<EditorMsg>) -> 
     }
     if went && s.in_text { s.next = NONE }
     if !tap { return changed }
+    s.then = .Stay
     let before = (s.open_line, s.open_at, s.panel)
     s.open_line = NONE
     shut(mut s)

@@ -36,9 +36,9 @@ function take(place) {
 const say = (what, text) => postMessage({ what, text });
 const told = text => give(new TextEncoder().encode(text));
 
-// Two of these run side by side, so that the rules never wait for the model. '#rules' answers the page. '#model'
-// only reads what the first one sends. '#small' is the rules alone.
-const PART = globalThis.location?.hash.slice(1);
+// Two of these run side by side, so that the rules never wait for the model. 'rules' answers the page. 'model'
+// only reads what the first one sends. 'small' is the rules alone.
+const PART = globalThis.name;
 // How many pieces of words the model reads at once: some four sentences. With 256 it is no better, and a long
 // paragraph is slow to write on; with 64 it begins to miss things.
 const AT_ONCE = 96;

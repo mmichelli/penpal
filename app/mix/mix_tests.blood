@@ -342,3 +342,40 @@ test "on paper, other text stays as it was written" {
         assert told_parts(text) == text
     }
 }
+
+test "a fix goes on to the next word, and can be taken back from the list" {
+    let w = with_checker()
+    write_all(mut w, "Saw teh dog, teh cat and teh cow.")
+    rest(mut w)
+    does(mut w, .Next)
+    does(mut w, .Take(0))
+    assert w.box == "Saw the dog, teh cat and teh cow."
+    assert open_mark(w.page).is_some()
+    assert w.page.open_at == 13
+    answer(mut w)
+    assert w.page.open_at == 13
+    does(mut w, .Take(0))
+    rest(mut w)
+    assert w.page.fixes.len() == 2
+    // Written before them: they move along.
+    write(mut w, "We saw the dog, the cat and teh cow.", 6)
+    assert w.page.fixes[1].start == 16
+    does(mut w, .Unfix(1))
+    assert w.box == "We saw the dog, teh cat and teh cow."
+    assert w.page.fixes.len() == 1
+    // Written over: that one is gone.
+    write_all(mut w, "We saw a dog.")
+    assert w.page.fixes.len() == 0
+}
+
+test "all that was fixed at once is in the list one by one" {
+    let w = with_checker()
+    write_all(mut w, "Saw teh dog\nand teh cat.")
+    rest(mut w)
+    does(mut w, .FixAll)
+    assert w.page.fixes.len() == 2
+    does(mut w, .Unfix(0))
+    assert w.box == "Saw teh dog\nand the cat."
+    does(mut w, .Unfix(0))
+    assert w.box == "Saw teh dog\nand teh cat."
+}

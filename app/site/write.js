@@ -185,6 +185,15 @@ function choose(box, start, end) {
   box.setSelectionRange(start, end);
 }
 
+// The page as a program of its own: what the browser gave us to ask with. On an iPhone people do it themselves.
+let install = null;
+const canInstall = () => tell('install', install ? 'ask' : navigator.standalone === false ? 'apple' : '');
+addEventListener('beforeinstallprompt', event => { event.preventDefault(); install = event; canInstall(); });
+addEventListener('appinstalled', () => { install = null; canInstall(); });
+if (location.protocol !== 'file:') navigator.serviceWorker?.register('offline.js').catch(() => {});
+// Whoever installed it means to keep what is in it: then the browser does not clear it away for room.
+if (matchMedia('(display-mode: standalone)').matches) navigator.storage?.persist?.().catch(() => {});
+
 let voice = 0;
 const speaks = 'speechSynthesis' in window;
 const orders = {
@@ -258,10 +267,12 @@ const orders = {
     input.click();
   },
   // Everything of ours that was kept, and then the page begins as if it was new.
-  wipe() {
+  async wipe() {
     // The list goes first: another tab with this page sees that and stops keeping anything.
     localStorage.removeItem('write.notes');
     for (const key of Object.keys(localStorage)) if (key.startsWith('write.')) localStorage.removeItem(key);
+    // A browser that is stuck does not keep the page from beginning again.
+    await Promise.race([past.wipe(), new Promise(done => { setTimeout(done, 2000); })]);
     orders.gone(at('text'));
   },
   gone(box) {
@@ -272,6 +283,26 @@ const orders = {
   print() {
     addEventListener('afterprint', () => tell('printed', ''), { once: true });
     print();
+  },
+  saved(box, [where, ...rest]) {
+    const [note, sure] = where.split(' ');
+    past.saved(+note, rest.join('\n'), sure === 'sure');
+  },
+  drop(box, [note]) { past.drop(+note); },
+  back() { past.back(); },
+  async versions(box, [note]) {
+    const versions = await past.list(+note, box.value) || [];
+    tell('versions', versions.map(({ at, text }) => `${at}\t${dayAndTime(at)}\t${text.split(/\s+/).filter(Boolean).length}`).join('\n'));
+  },
+  async version(box, [where]) {
+    const [note, at] = where.split(' ').map(Number), version = await past.one(note, at);
+    if (version) tell('version', compare(version.text, box.value).join('\x1f'));
+  },
+  async install() {
+    const ask = install;
+    install = null;
+    tell('install', '');
+    await ask?.prompt();
   },
   full() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); },
   say(box, [where, text]) {
@@ -309,9 +340,9 @@ function startChecker(all) {
   if (location.protocol === 'file:') return tell('help', 'file');
   // The rules in one worker and the model in another: the rules answer at once, also while the model reads.
   const alone = !all && navigator.deviceMemory <= 2;
-  checker = new Worker(alone ? 'worker.js#small' : 'worker.js#rules');
+  checker = new Worker('worker.js', { name: alone ? 'small' : 'rules' });
   if (!alone) {
-    model = new Worker('worker.js#model');
+    model = new Worker('worker.js', { name: 'model' });
     model.onerror = () => { clearTimeout(slow); tell('help', 'part'); };
     const { port1, port2 } = new MessageChannel();
     checker.postMessage(port1, [port1]);
@@ -365,6 +396,7 @@ window.__bw_hooks = {
       const tellVoice = () => tell('voice', speaks && deviceVoice() ? 'yes' : 'no');
       if (speaks) speechSynthesis.addEventListener('voiceschanged', tellVoice);
       tellVoice();
+      canInstall();
     },
     onPort(box, data) {
       const [order, ...rest] = data.split('\n');

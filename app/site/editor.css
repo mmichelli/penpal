@@ -56,7 +56,7 @@ button:hover, #tools a:hover { background: light-dark(#0000000d, #ffffff14); }
 .icon { width: 44px; padding: 10px; display: grid; place-items: center; flex: none; }
 svg { display: block; }
 .icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.icon [d^="M5 12h"] { stroke-width: 3; }
+.icon [d^="M5 12h."] { stroke-width: 3; }
 .icon[aria-expanded=true] { background: light-dark(#0000000d, #ffffff14); }
 #tools { position: fixed; inset: 0 0 auto; z-index: 3; }
 .bar { display: flex; align-items: center; gap: 4px; padding: 6px max(8px, env(safe-area-inset-right)) 6px max(8px, env(safe-area-inset-left)); background: var(--paper); }
@@ -116,6 +116,15 @@ input[type=search]::-webkit-search-cancel-button { display: none; }
 .many { color: var(--soft); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .many:empty { display: none; }
 .find .row > .many { width: auto; }
+.fixes { max-height: 34dvh; overflow: auto; }
+.fixes li > button:first-child { flex: 1; text-align: left; overflow-wrap: anywhere; line-height: 1.4; }
+.fixes s, #version s { color: var(--soft); }
+.fixes b { font-weight: 600; }
+.item.version { grid-template-columns: 20px 1fr auto; }
+#version { max-height: min(46dvh, 420px); overflow: auto; margin: 4px 0; padding: 8px 14px; border-block: 1px solid var(--line); font-size: 16px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+#version s + mark { margin-left: 4px; }
+/* What would come back, and crossed out what would go. */
+#version mark { color: inherit; background: color-mix(in srgb, var(--ask) 18%, transparent); border-radius: 3px; }
 .texts { list-style: none; margin: 0 0 6px; padding: 0; }
 .texts li { display: flex; align-items: center; }
 .texts .open { flex: 1; overflow: hidden; }
@@ -132,8 +141,9 @@ td { padding: 6px 0; }
 .help { position: absolute; z-index: 2; width: 312px; padding: 12px; font-size: 17px; line-height: 1.4; }
 .help .top { display: flex; align-items: center; justify-content: space-between; margin: -4px 0 6px 2px; }
 .help h2 { font: 600 17px/1.4 Inter, system-ui, sans-serif; margin: 0; }
-#on { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 8px; font-size: 15px; color: var(--soft); }
-#on svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ways { display: flex; color: var(--soft); }
+.ways .icon { min-height: 40px; min-width: 40px; padding: 8px; }
+.ways svg { width: 22px; height: 22px; }
 .help p { margin: -4px 2px 8px; color: var(--soft); }
 .choices { display: grid; gap: 6px; }
 .choice { display: grid; justify-items: start; text-align: left; padding: 10px 14px; border: 1px solid var(--line); overflow-wrap: anywhere; }

@@ -1,0 +1,58 @@
+// Older versions: made while writing, read, brought back, and gone with their text.
+import { begin, sleep, check, done, U } from './browser.mjs';
+const pictures = process.argv[2];
+const b = await begin();
+await b.fresh(412, 860, true, true, 2);
+const later = minutes => b.run(`(() => { const real = Date.now; Date.now = () => real() + ${minutes} * 60000; })()`);
+const write = async text => { await b.run(`at("text").focus(); at("text").select(); document.execCommand("insertText", false, ${JSON.stringify(text)})`); await sleep(1100); };
+const more = async text => { await b.run(`at("text").focus(); at("text").setSelectionRange(1e6, 1e6); document.execCommand("insertText", false, ${JSON.stringify(text)})`); await sleep(1100); };
+const list = async () => { await b.name('More'); await sleep(200); await b.name('Change history'); await sleep(400); return b.run(`[...document.querySelectorAll('.version')].map(e => e.textContent)`); };
+const shut = () => b.key('Escape');
+const kept = () => b.run(`past.list(1, '').then(all => all.map(one => one.text))`);
+
+await write('The first day.');
+await more(' I went to the shop.');
+check('writing on makes no version by itself', (await list()).length === 0);
+if (pictures) await b.shot(`${pictures}/past-none.png`);
+await shut();
+await later(20);
+await more('\nThe second day.');
+check('coming back after a while keeps what was there', JSON.stringify(await kept()) === JSON.stringify(['The first day. I went to the shop.']), JSON.stringify(await kept()));
+await write('Oh no');
+check('so does writing over it all', (await kept())[0] === 'The first day. I went to the shop.\nThe second day.');
+const names = await list();
+check('the list says when and how much', names.length === 2 && /^Today, .+11 words$/.test(names[0]), names.join(' | '));
+if (pictures) await b.shot(`${pictures}/past-list.png`);
+await b.run(`document.querySelector('.version').click()`);
+await sleep(400);
+check('one can be read first', (await b.run(`at('version').innerText`)).includes('The second day.') && await b.text() === 'Oh no');
+if (pictures) await b.shot(`${pictures}/past-one.png`);
+await b.run(`at('go-back').click()`);
+await sleep(1100);
+check('and brought back', await b.text() === 'The first day. I went to the shop.\nThe second day.');
+check('what was there instead is kept too', (await kept()).includes('Oh no'));
+await b.name('Undo');
+await sleep(1100);
+check('Undo takes that back', await b.text() === 'Oh no');
+
+await b.go(U);
+await sleep(300);
+check('they are there the next time', (await list()).length >= 2);
+await shut();
+await b.name('Your texts'); await sleep(300);
+await b.name('Delete Oh no'); await sleep(400);
+check('with the text its versions are gone', (await kept()).length === 0);
+await b.name('Undo'); await sleep(500);
+check('and back with it', (await kept()).length >= 2 && await b.text() === 'Oh no');
+await b.run(`past.wipe()`);
+check('deleting everything deletes these', (await kept()).length === 0);
+
+const parts = await b.run(`[compare('My cat sat.\\nGone line.\\nEnd', 'My dog sat.\\nEnd'), compare('The day', 'Oh no'), compare('Same', 'Same')].map(all => all.join('|'))`);
+check('what differs is shown word by word', JSON.stringify(parts) === JSON.stringify([' My |-dog|+cat|  sat.|+\nGone line.| \nEnd', '-Oh no|+The day', ' Same']), JSON.stringify(parts));
+const long = await b.run(`(() => { const a = [...Array(6000)].map((_, i) => 'w' + i % 700).join(' '); const t = performance.now(); compare(a, a.replaceAll('w5', 'x')); return performance.now() - t; })()`);
+check('also in a long text, in a moment', long < 400, Math.round(long));
+const days = await b.run(`(() => { const at = (days, minutes) => ({ at: Date.now() - days * 864e5 - minutes * 6e4, text: 'x' });
+  const all = [...Array(50)].map((_, i) => at(0, i)); for (let d = 2; d < 90; d++) for (let i = 0; i < 5; i++) all.push(at(d, i));
+  return all.length - tooMany(all).length; })()`);
+check('fewer are kept the older they are', days > 75 && days <= 100, days);
+await done(b);

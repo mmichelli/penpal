@@ -108,15 +108,17 @@ fn base64(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError } {
     std.enc.base64_str(bytes.view_of(), .Standard)
 }
 
-struct Page { file: str, name: str, title: str, about: str, style: str, hooks: str, reach: str, state: str, html: str }
+struct Page { file: str, name: str, title: str, about: str, style: str, hooks: Vec<str>, links: str, reach: str, state: str, html: str }
 
 fn write_page(p: Page) needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
     let style = "${read("site/base.css")?}${read("site/${p.style}")?}"
         .replace("{{inter}}", base64("../fonts/inter.woff2")?).replace("{{space-grotesk-700}}", base64("../fonts/space-grotesk-700.woff2")?)
+    let hooks = read("site/voice.js")?
+    for one in p.hooks { hooks.push(read("site/$one")?) }
     let page = read("site/page.html")?
-        .replace("{{title}}", p.title).replace("{{folder}}", if p.file.starts_with("write/") { "write/" } else { "" }).replace("{{description}}", p.about).replace("{{style}}", style).replace("{{reach}}", p.reach)
+        .replace("{{title}}", p.title).replace("{{folder}}", if p.file.starts_with("write/") { "write/" } else { "" }).replace("{{description}}", p.about).replace("{{style}}", style).replace("{{reach}}", p.reach).replace("{{links}}", p.links)
         .replace("{{name}}", p.name).replace("{{state}}", web.SafeHtml.escaped(p.state).into_str())
-        .replace("{{hooks}}", "${read("site/voice.js")?}${read("site/${p.hooks}")?}").replace("{{runtime}}", read("vendor/blood-web/blood-dom.min.js")?)
+        .replace("{{hooks}}", hooks).replace("{{runtime}}", read("vendor/blood-web/blood-dom.min.js")?)
         .replace("{{wasm}}", base64("out/${p.name}.wasm")?).replace("{{html}}", p.html)
     std.sys.Fs.write_atomic("out/${p.file}", std.bytes.of_str(page).view_of())?
     std.sys.Stdio.write_out("${p.file}: ${page.len()} bytes\n")?
@@ -151,7 +153,7 @@ fn build() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malf
     write_page(Page {
         file: "index.html", name: "finder", title: "Words that are easy to mix up"
         about: "To, two or too? Drawings, short meanings and example sentences for words that look or sound alike."
-        style: "finder.css", hooks: "finder.js", reach: "connect-src data:", state: move names, html: v.render_html(.Resumable)
+        style: "finder.css", hooks: ["finder.js"], links: "", reach: "connect-src data:; img-src data:", state: move names, html: v.render_html(.Resumable)
     })?
     let start = "${read("checker/rules.txt")?}\n---\n$pictures"
     let w = web.View.new<mix.EditorMsg>()
@@ -159,10 +161,19 @@ fn build() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malf
     write_page(Page {
         file: "write/index.html", name: "editor", title: "Write"
         about: "A calm place to write, with help for the words. Your text stays on your device."
-        style: "editor.css", hooks: "write.js", reach: "connect-src 'self' data:; worker-src 'self'"
+        style: "editor.css", hooks: ["past.js", "write.js"]
+        links: "<link rel=\"manifest\" href=\"app.webmanifest\">\n<link rel=\"apple-touch-icon\" href=\"icon-apple.png\">\n"
+        reach: "connect-src 'self' data:; worker-src 'self'; manifest-src 'self'; img-src 'self' data:"
         state: move start, html: w.render_html(.Resumable)
     })?
     std.sys.Fs.write_atomic("out/write/worker.js", std.bytes.of_str(read("site/worker.js")?.replace("{{files}}", read("out/files.json")?.trim())).view_of())?
+    for one in ["offline.js", "app.webmanifest"] { copy("site/$one", one)? }
+    for one in ["icon-192.png", "icon-512.png", "icon-full.png", "icon-apple.png"] { copy("site/icons/$one", one)? }
+}
+
+fn copy(from: str, to: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let bytes = std.sys.Fs.read(from)?
+    std.sys.Fs.write_atomic("out/write/$to", bytes.view_of())?
 }
 
 fn stop(why: str) -> u8 needs { std.sys.Stdio } {
