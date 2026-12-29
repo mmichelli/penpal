@@ -176,6 +176,9 @@ td { padding: 6px 0; }
 .yours > span { color: var(--soft); font-size: 13px; padding-left: 2px; }
 .keep { color: var(--ask); font-weight: 600; font-size: 16px; }
 .first { border: 2px solid var(--ask); }
+/* One blue line, and round one box at a time: where the keys are, or else the likely one. */
+.choice:focus-visible:not(#text) { border-color: transparent; outline: 2px solid var(--ask); outline-offset: -2px; }
+.choices:has(.choice:focus-visible) .first:not(:focus-visible) { border-color: var(--line); }
 .help > .row { margin-top: 6px; }
 .help .item { width: auto; grid-template-columns: 20px auto; column-gap: 8px; padding-inline: 10px; font-size: 16px; }
 .cards .choice { grid-template: auto auto 1fr / 76px 1fr; column-gap: 12px; }
