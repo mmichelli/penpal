@@ -143,6 +143,8 @@ pub struct Editor {
     renaming: u64 = 0
     /// Asked to delete everything, and not yet sure.
     wiping: bool = false
+    /// The ways out of here are shown in the menu.
+    outs: bool = false
     /// The text is also drawn as it goes on paper, for as long as it is printed.
     paper: bool = false
     search: str = ""
@@ -188,7 +190,7 @@ pub const NONE: u64 = 0xffffffff
     Version(u64), Versions, GoBack, Install
     Find, Seek, With, Whole, Caps, SeekNext, SeekBack, Replace, ReplaceAll, Replacing
     Key, FindKey, WithKey, GiveBack
-    Away, Others, Swap(u64, u64), Did, DidKey, ByOne(u64), Turn, Fine
+    Away, Outs, Others, Swap(u64, u64), Did, DidKey, ByOne(u64), Turn, Fine
 }
 
 /// How long after the last key the words are looked at. Erle's own editor waits 150 ms; here nothing shows while somebody still writes.
@@ -1308,6 +1310,7 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
             s.open_line = NONE
             s.renaming = 0
             s.wiping = false
+            s.outs = false
             s.search = ""
             if s.panel == .Past {
                 save(mut s, mut cmds)
@@ -1443,6 +1446,10 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
             } else { cmds.port("text", "install") }
         }
         .AskWipe => s.wiping = !s.wiping
+        .Outs => {
+            s.outs = !s.outs
+            if s.outs { cmds.port("text", "reveal\nouts") }
+        }
         .Wipe => {
             // From here on nothing is kept any more, also not while the page goes away.
             s.began = false

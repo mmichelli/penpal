@@ -24,4 +24,18 @@ for (const name of ['How it looks', 'Keys', 'Change history']) {
   await tap('More'); await sleep(250);
   check(`${name} is in the menu, with a way back`, `${inside} ${back} ${await open()}` === '1,true 1 0', `${inside} | ${back} | ${await open()}`);
 }
+await b.fresh(412, 520, true, true, 2);
+await b.name('More');
+await sleep(300);
+const links = () => b.run(`document.querySelectorAll('#outs a').length`);
+check('the links out are folded away', await links() === 0);
+await b.run(`at('outs').scrollIntoView({ block: 'end' })`);
+await b.press('#outs button', true);
+await sleep(700);
+check('a tap shows them, on the screen', await links() === 5 && await b.run(`(() => { const p = at('panel').getBoundingClientRect(), r = [...document.querySelectorAll('#outs a')].at(-1).getBoundingClientRect(); return r.bottom <= p.bottom + 1; })()`));
+if (process.argv[2]) await b.shot(`${process.argv[2]}/outs.png`);
+await b.run(`document.querySelector('#outs button').click()`);
+await sleep(200);
+check('and another folds them again', await links() === 0);
+if (process.argv[2]) { await b.run(`at('panel').scrollTo(0, 0)`); await b.size(412, 860, true, true, 2); await sleep(300); await b.shot(`${process.argv[2]}/outs-shut.png`); }
 await done(b);

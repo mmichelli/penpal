@@ -292,6 +292,8 @@ const orders = {
     if (writing && write) follow(writing, +place);
     dim();
   },
+  // What was just unfolded may be below the edge of its panel.
+  reveal(box, [name]) { requestAnimationFrame(() => at(name)?.scrollIntoView({ block: 'nearest', behavior: smooth.matches ? 'smooth' : 'auto' })); },
   // The keyboard of a phone goes away: there is something to read.
   rest(box) { if (touch.matches) box.blur(); },
   // The text has the keys again. On a phone that would bring the keyboard back, so there it waits for a tap.
