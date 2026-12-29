@@ -341,10 +341,10 @@ fn question(d: Desk, mut v: ui.View<Msg>, p: Paint, room: f32) {
     heading(mut v, p, fitting(mut v, name_in(d.files.path), strong(NOTE), room - LEFT * 2.0), "")
     v.text_box("why", if there { "There is already a file with this name." } else { "This file was changed in another program." }, .Fill, .Hug, ink)
     if there {
-        item_for(d, mut v, p, "name", mix.BACK, .Blue, "Choose another name", .Fill, false, .Files(.Rename))
+        item_for(d, mut v, p, "name", mix.BACK, .Purple, "Choose another name", .Fill, false, .Files(.Rename))
         item_for(d, mut v, p, "over", mix.SAVE, .Soft, "Replace it with this text", .Fill, false, .Files(.Over))
     } else {
-        item_for(d, mut v, p, "theirs", mix.TEXTS, .Blue, "Show what is in the file", .Fill, false, .Files(.Theirs))
+        item_for(d, mut v, p, "theirs", mix.TEXTS, .Purple, "Show what is in the file", .Fill, false, .Files(.Theirs))
         item_for(d, mut v, p, "over", mix.SAVE, .Soft, "Replace it with this text", .Fill, false, .Files(.Over))
         item_for(d, mut v, p, "copy", mix.PLUS, .Soft, "Save this text as another file", .Fill, false, .Files(.Rename))
     }

@@ -225,14 +225,14 @@ There is no counting of visitors, so we ask. Every month: do five known users st
 | **Card** | `#FFFFFF` | `#432C39` | Panels and the help. |
 | **Ink** | `#33202B` | `#FCEBEF` | Text: a very dark plum. Never pure black. |
 | **Soft ink** | `#6F5562` | `#C9ADB8` | Small notes. |
-| **Pen blue** | `#1F5FAC` | `#8CB9F2` | What you can press, and the lit letters. |
+| **Pen purple** | `#6B3FA0` | `#CBABF7` | What you can press, and the lit letters. |
 | **Symbol pink** | `#F28BA5` | `#F59BB2` | Only the ground of the symbol. |
 | **Rose** | `#A32A55` | `#F59BB2` | Only the line under the name. |
 | **Spelling red** | `#A8201A` | `#F2705C` | Only the wave under a misspelling. |
 | **Mix-up amber** | `#BC7C00` | `#F0CB6A` | Only the wave under a word that may be mixed up. |
-| **Comma violet** | `#6B4BB8` | `#B49AF5` | Only the wave under commas and full stops. |
+| **Comma blue** | `#1F5FAC` | `#8CB9F2` | Only the wave under commas and full stops. |
 
-Pink is where you write, blue is what you press. A stronger pink than this makes the amber wave hard to see. Red, amber and violet belong to the waves, and the waves are only on the sheet. They are never used for buttons, headings or decoration, so a mark always means a mark. Rose is close to the red, so it stays under the name and is never a button. We don’t use red against green.
+Pink is where you write, purple is what you press. A stronger pink than this makes the amber wave hard to see. Red, amber and blue belong to the waves, and the waves are only on the sheet. They are never used for buttons, headings or decoration, so a mark always means a mark. Rose is close to the red, so it stays under the name and is never a button. We don’t use red against green.
 
 ### The symbol and the name
 
@@ -281,7 +281,7 @@ This is the grid the app already has. New things are put on it. They don’t get
 
 - Buttons 10, cards 14, the panel at the foot of a phone 18.
 - One soft, warm shadow, only under what floats.
-- Lines are 1 thick. The one you have chosen gets a blue edge.
+- Lines are 1 thick. The one you have chosen gets a purple edge.
 
 ### Movement
 
@@ -304,7 +304,7 @@ A good asset makes people think of Penpal without reading the name. It has to be
 | **The symbol** | <img src="../brand/icon.svg" width="40" alt=""> | A band that goes from wavy to straight. At 16 pixels it is mostly a bar with a bump, and it could be taken for sound. | To be tested | No other icon in its place, ever. |
 | **The “Which one?” card** | Two words, two drawings | We haven’t seen it elsewhere, but we haven’t searched properly yet. | Likely high | The hero of every picture we show. |
 | **The drawing pairs** | 453 drawings in one style | 252 of them are, or contain, free Tabler icons, and all may be used by anyone. Only the way we pair them can be ours. | Medium, in pairs | Always two together, never one alone as decoration. |
-| **The lit letters** | bel<ins>ie</ins>ve | A small thing that explains itself. | Medium | Always pen blue with a line under. |
+| **The lit letters** | bel<ins>ie</ins>ve | A small thing that explains itself. | Medium | Always pen purple with a line under. |
 | **The wave** | A wavy line under “wierd” | Everybody’s spellcheck has one. Known, but not ours. | Low | Use it to say “checker”, never as the logo. |
 | **Pink paper and dark plum** | `#FDEFF2` and `#33202B` | Few tools for writing or for school have pink paper. Not searched properly yet. | Medium | On everything we send out. |
 | **The question** | “Which one?” | Two words that say what we do. | Medium | Use it as a headline, on posters, as a post. |
@@ -340,7 +340,7 @@ An asset works when people think of us and nobody else. A cliché makes them thi
 | **Arrows on links** | “7 to look at →” | Keep arrows only where they mean next and back. | Partly |
 | **A coloured line on top of every block** | This guide, first version | Removed. | Done |
 | **“A, not B” headings, and lists of three** | This guide, first version | Rewritten where we found it. | Done |
-| **Purple gradients, glass, glow, emoji as icons, capitals over headings, things sliding in** | Nowhere | Keep it so. | No |
+| **Gradients, glass, glow, emoji as icons, capitals over headings, things sliding in** | Nowhere | Keep it so. | No |
 
 ### Before anything goes out
 

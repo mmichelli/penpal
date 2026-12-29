@@ -249,7 +249,7 @@ fn checks(d: Desk, mut v: ui.View<Msg>, p: Paint) {
             let fix = v.style(ui.Style { radius: ROUND, bg: .Some(tint(p.card, p.ask, 0.14)), hover_bg: .Some(tint(p.card, p.ask, 0.22)) })
             let ink = v.style(ui.Style { color: .Some(p.ask), font: strong(BODY) })
             v.row("fix", ui.Box { style: fix, w: .Hug, h: .Fixed(36.0), gap: 6.0, align: .Center, pad: ui.Insets.xy(LEFT, 0.0) }) { mut v =>
-                icon(d, mut v, mix.TICK, .Blue, 18.0)
+                icon(d, mut v, mix.TICK, .Purple, 18.0)
                 v.text("name", mix.fix_words(d.editor), ink)
             }
             v.on_click(.Tell(.FixAll))
@@ -277,7 +277,7 @@ fn bar(d: Desk, mut v: ui.View<Msg>, p: Paint, at: Place, w: f32) {
         if d.tied() is .Some(tie) {
             let soft = v.style(ui.Style { color: .Some(p.soft), font: normal(BODY) })
             if w >= 760.0 { v.text("file", fitting(mut v, name_in(tie.path), normal(BODY), 200.0), soft) }
-            if d.unsaved() { button(mut v, p, "save", "Save", .Blue, 36.0, .Save) }
+            if d.unsaved() { button(mut v, p, "save", "Save", .Purple, 36.0, .Save) }
         }
         v.spacer("before", .Fill, .Fixed(1.0))
         if found && !at.margin && now != .Review { checks(d, mut v, p) }
@@ -303,7 +303,7 @@ fn toast(d: Desk, mut v: ui.View<Msg>, p: Paint, w: f32, h: f32) {
     over(mut v, "toast-at", ((w - wide) / 2.0).round(), h - 56.0 - 20.0) { mut v =>
         v.row("toast", ui.Box { style: look, w: .Hug, h: .Fixed(56.0), gap: 8.0, align: .Center, pad: ui.Insets { left, top: 0.0, right: if undo { 8.0 } else { 18.0 }, bottom: 0.0 } }) { mut v =>
             if shows { button(mut v, p, "says", d.editor.says, .Plain, ROW, .ToFix(mix.last_fix(d.editor))) } else { v.text("says", d.editor.says, ink) }
-            if undo { button(mut v, p, "undo", "Undo", .Blue, ROW, .Undo) }
+            if undo { button(mut v, p, "undo", "Undo", .Purple, ROW, .Undo) }
         }
     }
 }

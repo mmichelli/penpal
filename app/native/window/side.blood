@@ -83,7 +83,7 @@ fn side(d: Desk, mut v: ui.View<Msg>, p: Paint, w: f32, h: f32) {
             v.row("top", ui.Box { w: .Fill, h: .Fixed(BAR), align: .Center, pad: ui.Insets { left: SIDE_PAD, top: 0.0, right: 8.0, bottom: 0.0 } }) { mut v =>
                 v.text_box("title", if found.is_empty() { "Nothing to look at" } else { mix.left_words(s) }, .Fill, .Hug, title)
                 if mix.last_fix(s) != mix.NONE { icon_button(d, mut v, p, "unfix", "Undo the last fix", mix.UNDO, .Soft, 22.0, ROW, false, .Unfix(mix.last_fix(s))) }
-                if s.sure > 1 { button(mut v, p, "fix", mix.fix_words(s), .Blue, 40.0, .FixAll) }
+                if s.sure > 1 { button(mut v, p, "fix", mix.fix_words(s), .Purple, 40.0, .FixAll) }
                 sidebar_button(d, mut v, p)
             }
             rule(mut v, p, "under")

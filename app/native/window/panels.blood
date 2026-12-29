@@ -179,7 +179,7 @@ fn texts(d: Desk, mut v: ui.View<Msg>, p: Paint, room: f32) {
     if s.notes.len() > 1 && s.renaming == 0 {
         field(d, mut v, p, "search", "Search in your texts", d.field, .Search, room, after)
     }
-    item(d, mut v, p, "new", mix.PLUS, .Blue, "New text", .Fill, false, .NewText)
+    item(d, mut v, p, "new", mix.PLUS, .Purple, "New text", .Fill, false, .NewText)
     item(d, mut v, p, "file", mix.FOLDER, .Soft, "Open a file", .Fill, false, .Load)
     let any = false
     for i in 0..s.notes.len() {

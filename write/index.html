@@ -75,9 +75,9 @@ The runtime in this page is blood-web, https://github.com/anomalyco/blood-web, u
   /* The wave under a word, by its kind of mistake. The same colours as in Erle. */
   --spelling: light-dark(#A8201A, #F2705C);
   --grammar: light-dark(#BC7C00, #F0CB6A);
-  --marks: light-dark(#6B4BB8, #B49AF5);
+  --marks: light-dark(#1F5FAC, #8CB9F2);
   --sure: var(--spelling);
-  --ask: light-dark(#1F5FAC, #8CB9F2);
+  --ask: light-dark(#6B3FA0, #CBABF7);
   accent-color: var(--ask);
 }
 :root:has(.light-1) { color-scheme: light; }
@@ -103,7 +103,7 @@ body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.45 
 .line { min-height: 1lh; }
 #text { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border: 0; border-radius: 0; resize: none; overflow: hidden; background: none; color: inherit; caret-color: var(--ask); outline: 0; }
 #text::placeholder { color: var(--soft); opacity: 1; }
-#text::selection { background: light-dark(#CFE0F5, #35506F); }
+#text::selection { background: light-dark(#E0D2F3, #5C4681); }
 ::highlight(spelling) { text-decoration: underline wavy 1.25px var(--spelling); }
 ::highlight(grammar) { text-decoration: underline wavy 1.25px var(--grammar); }
 ::highlight(marks) { text-decoration: underline wavy 1.25px var(--marks); }
@@ -122,7 +122,7 @@ button, input, #tools a { font: inherit; color: inherit; }
 button, #tools a { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 10px; background: none; cursor: pointer; touch-action: manipulation; }
 button:hover, #tools a:hover { background: light-dark(#0000000d, #ffffff14); }
 :focus-visible:not(#text) { outline: 2px solid var(--ask); outline-offset: 1px; }
-[aria-pressed=true], [aria-current=true] { background: light-dark(#E3ECF7, #3D4A66) !important; font-weight: 600; }
+[aria-pressed=true], [aria-current=true] { background: light-dark(#EFE7F8, #54426E) !important; font-weight: 600; }
 [aria-disabled=true] { color: var(--soft); }
 .icon { width: 44px; padding: 10px; display: grid; place-items: center; flex: none; }
 svg { display: block; }
@@ -244,7 +244,7 @@ td { padding: 6px 0; }
 .yours > span { color: var(--soft); font-size: 13px; padding-left: 2px; }
 .keep { color: var(--ask); font-weight: 600; font-size: 16px; }
 .first { border: 2px solid var(--ask); }
-/* One blue line, and round one box at a time: where the keys are, or else the likely one. */
+/* One purple line, and round one box at a time: where the keys are, or else the likely one. */
 .choice:focus-visible:not(#text) { border-color: transparent; outline: 2px solid var(--ask); outline-offset: -2px; }
 .choices:has(.choice:focus-visible) .first:not(:focus-visible) { border-color: var(--line); }
 .help > .row { margin-top: 6px; }

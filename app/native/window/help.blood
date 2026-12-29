@@ -54,7 +54,7 @@ fn cards_high(cards: Vec<Card>) -> f32 {
     std.num.max<f32>(0.0, all - APART)
 }
 
-/// The first is the likely one, and has the blue edge. To choose what was written is to leave it.
+/// The first is the likely one, and has the purple edge. To choose what was written is to leave it.
 fn choices(d: Desk, mut v: ui.View<Msg>, p: Paint, m: mix.Mark, cards: Vec<Card>, w: f32) {
     let likely = v.style(ui.Style { radius: ROUND, border_w: 2.0, border: .Some(p.ask), bg: .Some(clear()), hover_bg: .Some(p.hover) })
     let other = v.style(ui.Style { radius: ROUND, border_w: 1.0, border: .Some(p.line), bg: .Some(clear()), hover_bg: .Some(p.hover) })
@@ -144,10 +144,10 @@ fn help(d: Desk, mut v: ui.View<Msg>, p: Paint, m: mix.Mark, cards: Vec<Card>) {
 fn near_to(a: u8, b: u8) -> bool { a <= b + 1 && b <= a + 1 }
 
 test "a drawing is made in the colours of the window" {
-    let points = points_of(icon_svg("M0 12h24", .Blue, 20.0, false), 24, 24)
+    let points = points_of(icon_svg("M0 12h24", .Purple, 20.0, false), 24, 24)
     assert points.len() == 24 * 24 * 4
     let middle = (12 * 24 + 12) * 4
-    assert near_to(points[middle], 0x1F) && near_to(points[middle + 1], 0x5F) && near_to(points[middle + 2], 0xAC) && points[middle + 3] > 150
+    assert near_to(points[middle], 0x6B) && near_to(points[middle + 1], 0x3F) && near_to(points[middle + 2], 0xA0) && points[middle + 3] > 150
 }
 
 test "every icon can be drawn" {

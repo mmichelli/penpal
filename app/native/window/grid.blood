@@ -8,7 +8,7 @@ pub struct Paint {
     /// White, round the sheet. The sheet is pale pink: where somebody writes, and the only place for a wave.
     ground: ui.Color
     paper: ui.Color, card: ui.Color, ink: ui.Color, soft: ui.Color, line: ui.Color
-    /// Pen blue: what can be pressed, and the letters that a reason is about.
+    /// Purple: what can be pressed, and the letters that a reason is about.
     ask: ui.Color
     /// The one that is chosen, and what the mouse is over.
     wash: ui.Color, hover: ui.Color
@@ -19,30 +19,30 @@ pub struct Paint {
 
 fn rgb(c: u32) -> ui.Color { ui.Color.from_rgb(c, 1.0) }
 
-/// A colour as the web writes it, for the drawings. Those are made in ink, soft ink, pen blue and paper.
-@derive(Copy, Eq) pub enum Tone { Ink, Soft, Blue }
+/// A colour as the web writes it, for the drawings. Those are made in ink, soft ink, purple and paper.
+@derive(Copy, Eq) pub enum Tone { Ink, Soft, Purple }
 
 fn tone_code(dark: bool, tone: Tone) -> u32 {
     match tone {
         .Ink => if dark { 0xFCEBEF } else { 0x33202B }
         .Soft => if dark { 0xC9ADB8 } else { 0x6F5562 }
-        .Blue => if dark { 0x8CB9F2 } else { 0x1F5FAC }
+        .Purple => if dark { 0xCBABF7 } else { 0x6B3FA0 }
     }
 }
 
 fn card_code(dark: bool) -> u32 { if dark { 0x432C39 } else { 0xFFFFFF } }
 
 fn paint_of(dark: bool) -> Paint {
-    let (ink, soft, ask, card) = (rgb(tone_code(dark, .Ink)), rgb(tone_code(dark, .Soft)), rgb(tone_code(dark, .Blue)), rgb(card_code(dark)))
+    let (ink, soft, ask, card) = (rgb(tone_code(dark, .Ink)), rgb(tone_code(dark, .Soft)), rgb(tone_code(dark, .Purple)), rgb(card_code(dark)))
     if dark {
         Paint {
-            ground: rgb(0x241720), paper: rgb(0x33202B), card, ink, soft, line: rgb(0x5E4351), ask, wash: rgb(0x3D4A66), hover: ui.Color.from_rgb(0xFFFFFF, 0.035)
-            selection: rgb(0x35506F), hit: rgb(0x5C4C1C), now: rgb(0x94762A), spelling: rgb(0xF2705C), grammar: rgb(0xF0CB6A), marks: rgb(0xB49AF5)
+            ground: rgb(0x241720), paper: rgb(0x33202B), card, ink, soft, line: rgb(0x5E4351), ask, wash: rgb(0x54426E), hover: ui.Color.from_rgb(0xFFFFFF, 0.035)
+            selection: rgb(0x5C4681), hit: rgb(0x5C4C1C), now: rgb(0x94762A), spelling: rgb(0xF2705C), grammar: rgb(0xF0CB6A), marks: rgb(0x8CB9F2)
         }
     } else {
         Paint {
-            ground: rgb(0xFFFFFF), paper: rgb(0xFDEFF2), card, ink, soft, line: rgb(0xF0D3DA), ask, wash: rgb(0xE3ECF7), hover: ui.Color.from_rgb(0x000000, 0.05)
-            selection: rgb(0xCFE0F5), hit: rgb(0xFBE7A6), now: rgb(0xF7C94B), spelling: rgb(0xA8201A), grammar: rgb(0xBC7C00), marks: rgb(0x6B4BB8)
+            ground: rgb(0xFFFFFF), paper: rgb(0xFDEFF2), card, ink, soft, line: rgb(0xF0D3DA), ask, wash: rgb(0xEFE7F8), hover: ui.Color.from_rgb(0x000000, 0.05)
+            selection: rgb(0xE0D2F3), hit: rgb(0xFBE7A6), now: rgb(0xF7C94B), spelling: rgb(0xA8201A), grammar: rgb(0xBC7C00), marks: rgb(0x1F5FAC)
         }
     }
 }
@@ -112,8 +112,8 @@ fn icons() -> Vec<Icon> {
     for path in [mix.TEXTS, mix.FIND, mix.MORE, mix.UP, mix.DOWN, mix.CROSS, SIDEBAR] { out.push(Icon { path: path.clone(), tone: .Ink, size: 24.0 }) }
     for path in [mix.BACK, mix.ON, mix.UNDO] { out.push(Icon { path: path.clone(), tone: .Soft, size: 22.0 }) }
     for path in [mix.TEXTS, mix.FIND, mix.BIN, mix.BACK, mix.COPY, mix.LOOKS, mix.KEYS, mix.IGNORE, mix.BOOK, mix.FOLDER, mix.SAVE, mix.PLUS] { out.push(Icon { path: path.clone(), tone: .Soft, size: ICON }) }
-    for path in [mix.PLUS, mix.BACK, mix.TEXTS] { out.push(Icon { path: path.clone(), tone: .Blue, size: ICON }) }
-    out.push(Icon { path: mix.TICK, tone: .Blue, size: 18.0 })
+    for path in [mix.PLUS, mix.BACK, mix.TEXTS] { out.push(Icon { path: path.clone(), tone: .Purple, size: ICON }) }
+    out.push(Icon { path: mix.TICK, tone: .Purple, size: 18.0 })
     move out
 }
 
@@ -196,7 +196,7 @@ fn item(d: Desk, mut v: ui.View<Msg>, p: Paint, key: str, path: str, tone: Tone,
 }
 fn item_for(d: Desk, mut v: ui.View<Msg>, p: Paint, key: str, path: str, tone: Tone, name: str, w: ui.Sizing, on: bool, move msg: Msg) {
     let look = v.style(ui.Style { radius: ROUND, bg: .Some(if on { p.wash } else { clear() }), hover_bg: .Some(if on { p.wash } else { p.hover }) })
-    let ink = v.style(ui.Style { color: .Some(if tone == .Blue { p.ask } else { p.ink }), font: if on || tone == .Blue { strong(BODY) } else { normal(BODY) } })
+    let ink = v.style(ui.Style { color: .Some(if tone == .Purple { p.ask } else { p.ink }), font: if on || tone == .Purple { strong(BODY) } else { normal(BODY) } })
     v.row(key, ui.Box { style: look, w, h: .Fixed(ROW), gap: GAP, align: .Center, pad: ui.Insets.xy(LEFT, 0.0) }) { mut v =>
         icon(d, mut v, path, tone, ICON)
         v.text("name", name, ink)
@@ -205,15 +205,15 @@ fn item_for(d: Desk, mut v: ui.View<Msg>, p: Paint, key: str, path: str, tone: T
 }
 
 /// What a button is for: the main thing, something else that can be done, one that is chosen, or a small one.
-@derive(Copy, Eq) enum Kind { Main, Blue, Plain, Chosen, Small, SmallChosen }
+@derive(Copy, Eq) enum Kind { Main, Purple, Plain, Chosen, Small, SmallChosen }
 
 fn button(mut v: ui.View<Msg>, p: Paint, key: str, name: str, kind: Kind, h: f32, msg: mix.EditorMsg) { button_for(mut v, p, key, name, kind, h, .Tell(msg)) }
 fn button_for(mut v: ui.View<Msg>, p: Paint, key: str, name: str, kind: Kind, h: f32, move msg: Msg) {
     let small = kind == .Small || kind == .SmallChosen
     let chosen = kind == .Chosen || kind == .SmallChosen
-    let color = match kind { .Main => p.paper, .Blue => p.ask, .Small => p.soft, _ => p.ink }
+    let color = match kind { .Main => p.paper, .Purple => p.ask, .Small => p.soft, _ => p.ink }
     let ground = if kind == .Main { p.ask } else if chosen { p.wash } else { clear() }
-    let heavy = chosen || kind == .Main || kind == .Blue
+    let heavy = chosen || kind == .Main || kind == .Purple
     let size = if small { NOTE } else { BODY }
     let ink = v.style(ui.Style { color: .Some(color), font: if heavy { strong(size) } else { normal(size) } })
     let look = v.style(ui.Style {
@@ -248,7 +248,7 @@ fn note(mut v: ui.View<Msg>, p: Paint, key: str, text: str) {
     v.text_box(key, text, .Fill, .Hug, small)
 }
 
-/// A field is a line, not a box. It is blue for as long as the keys go there.
+/// A field is a line, not a box. It is purple for as long as the keys go there.
 fn field(d: Desk, mut v: ui.View<Msg>, p: Paint, key: str, inside: str, value: ui.TextField, f: Field, w: f32, left: f32) {
     let look = v.style(ui.Style { color: .Some(p.ink), caret_ink: .Some(p.ask), font: normal(BODY), bg: .Some(clear()), border_w: 0.0, pad: ui.Insets { left, top: 10.0, right: 8.0, bottom: 10.0 } })
     let here = field_now(d) is .Some(now) && now == f
