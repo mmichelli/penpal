@@ -154,6 +154,7 @@ const BACK: str = "M19 12H5M11 6l-6 6l6 6"
 const UNDO: str = "M9 13.5L4.5 9L9 4.5M4.5 9H14a5 5 0 0 1 0 10h-3"
 const ON: str = "M5 12h14M13 6l6 6l-6 6"
 const TICK: str = "M5 12.5l4.5 4.5L19 7.5"
+const SWAP: str = "M4 8.5h14M14.5 5l3.5 3.5l-3.5 3.5M20 15.5H6M9.5 12L6 15.5L9.5 19"
 const BIN: str = "M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7M10 10.5v6M14 10.5v6"
 
 fn choices_of(mut v: web.View<EditorMsg>, name: str, names: Vec<str>, now: u64, msg: (u64) -> EditorMsg) {
@@ -311,6 +312,13 @@ fn more_panel(mut v: web.View<EditorMsg>, s: Editor) {
     heading(mut v, "This text", if chosen { "${count_words(cut(s.text, s.caret, s.until))} of $all" } else { all })
     v.div { v =>
         v.class("list")
+        match word_here(s) {
+            .Some(place) => {
+                let (i, _start, from, to) = place
+                item(mut v, SWAP, "Other words for “${cut(s.lines[i].text, from, to)}”", .Others)
+            }
+            .None => ()
+        }
         item(mut v, COPY, "Copy the text", .Copy)
         item(mut v, SAVE, "Save as a file", .Save)
         item(mut v, PRINT, "Print or save as PDF", .Print)
@@ -479,7 +487,7 @@ fn keys_panel(mut v: web.View<EditorMsg>) {
     item(mut v, BACK, "Menu", .Open(.More))
     for group in [
         "Mistakes\nF8|The next word to look at\nShift F8|The one before\nCtrl .|Open it, or take what is suggested\nCtrl Shift .|Ignore it\nEsc|Back to the text"
-        "Writing\nCtrl Z|Undo\nCtrl Shift Z|Redo\nAlt ↑ ↓|Move the line\nShift Alt ↑ ↓|Copy the line\nCtrl Enter|A new line below\nCtrl L|Choose the line\nCtrl Shift K|Delete the line"
+        "Writing\nCtrl Z|Undo\nCtrl Shift Z|Redo\nAlt ↑ ↓|Move the line\nShift Alt ↑ ↓|Copy the line\nCtrl Enter|A new line below\nShift F7|Other words\nCtrl L|Choose the line\nCtrl Shift K|Delete the line"
         "Finding\nCtrl F|Find\nCtrl H|Find and replace\nF3|The next\nShift F3|The one before\nAlt W|Whole word\nAlt C|Same capitals\nCtrl Alt Enter|Replace all"
         "Going places\nCtrl P|Your texts\nCtrl S|Save as a file\nCtrl O|Open a file\nCtrl ,|How it looks\nF1|More"
     ] {
@@ -811,6 +819,56 @@ fn in_words(mut v: web.View<EditorMsg>, line: Line, m: Mark) {
 }
 
 /// What can be done with the one that is open: one button when there is one answer, and else a word to choose.
+/// Other words for one that is right, sorted by what it can mean. One tap, and it stands in the text.
+fn others_box(mut v: web.View<EditorMsg>, s: Editor) {
+    v.div { v =>
+        v.id("help")
+        v.key("others-${s.others.line}-${s.others.start}")
+        v.class("help others")
+        v.role("dialog")
+        v.aria("labelledby", "why")
+        v.attr("data-line", "${s.others.line}")
+        v.attr("data-start", "${s.others.start}")
+        v.attr("data-end", "${s.others.end}")
+        v.attr("data-hue", "ask")
+        v.hook("help")
+        v.on_keydown(.Key)
+        v.div { v =>
+            v.class("top")
+            v.h2 { v =>
+                v.id("why")
+                v.text("Other words for ")
+                v.el("q", { v => v.text(s.others.was) })
+            }
+            v.div { v =>
+                v.class("ways")
+                icon(mut v, "", "Close", CROSS, .Close)
+            }
+        }
+        if !s.others.came {
+            v.p { v => v.text("Looking…") }
+        } else if s.others.senses.is_empty() {
+            v.p { v => v.text(if s.others.lost { "The list did not come. Try again when you are online." } else { "None that fit. Try a shorter form of the word." }) }
+        }
+        for i in 0..s.others.senses.len() {
+            v.div { v =>
+                v.class("sense")
+                if !s.others.senses[i].says.is_empty() { v.p { v => v.text(s.others.senses[i].says) } }
+                v.div { v =>
+                    v.class("offers")
+                    for k in 0..s.others.senses[i].offers.len() {
+                        v.button { v =>
+                            v.type_attr("button")
+                            v.on_click(.Swap(i, k))
+                            v.text(s.others.senses[i].offers[k])
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 fn ways_out(mut v: web.View<EditorMsg>, s: Editor, m: Mark) {
     let cards = pictured(s, m)
     let n = m.offers.len()
@@ -983,7 +1041,7 @@ pub fn editor_draw(s: Editor, mut v: web.View<EditorMsg>) {
                     let (i, k, _start) = m
                     help_box(mut v, s, s.lines[i], s.lines[i].found[k])
                 }
-                .None => ()
+                .None => if s.others.line != NONE { others_box(mut v, s) }
             }
         }
         if s.paper {

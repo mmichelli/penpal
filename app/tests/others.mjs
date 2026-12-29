@@ -1,0 +1,40 @@
+// Other words for one that is right: from the menu and with the key, sorted by meaning, and one tap puts it in the text.
+import { begin, sleep, check, done } from './browser.mjs';
+const pictures = process.argv[2];
+const b = await begin();
+const card = () => b.run(`(() => { const card = document.querySelector('.others'); return card ? [card.querySelector('h2').textContent, ...[...card.querySelectorAll('.offers')].map(e => [...e.children].map(e => e.textContent).join(' '))] : []; })()`);
+const come = async () => { for (let i = 0; i < 60 && (await card()).length < 2; i++) await sleep(100); return card(); };
+for (const [wide, high, phone, dark] of [[1200, 760, false, false], [412, 860, true, true]]) {
+  const name = phone ? 'phone' : 'desktop';
+  await b.fresh(wide, high, phone, dark, 2);
+  await b.run('at("text").focus(); document.execCommand("insertText", false, "Our school is big. The lesson has started.")');
+  await sleep(900);
+  await b.run('at("text").setSelectionRange(15, 15)');
+  await sleep(300);
+  await b.name('More');
+  await sleep(300);
+  if (pictures) await b.shot(`${pictures}/others-menu-${name}.png`);
+  await b.name('Other words for “big”');
+  const found = await come();
+  check(`${name}: the word, and more than one meaning`, found[0]?.includes('big') && found.length > 2 && found[1].includes('large'), found.join(' | '));
+  await sleep(300);
+  if (pictures) await b.shot(`${pictures}/others-${name}.png`);
+  const inside = await b.run(`(() => { const r = document.querySelector('.others').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight + 1; })()`);
+  check(`${name}: the card is on the screen`, inside);
+  await b.run(`[...document.querySelectorAll('.offers button')].find(e => e.textContent === 'large').click()`);
+  await sleep(500);
+  check(`${name}: it stands in the text, and the card is gone`, (await b.text()).startsWith('Our school is large.') && !(await card()).length, await b.text());
+  if (pictures) await b.shot(`${pictures}/others-after-${name}.png`);
+  await b.name('Undo');
+  await sleep(400);
+  check(`${name}: Undo gives the word back`, (await b.text()).startsWith('Our school is big.'), await b.text());
+}
+await b.run('at("text").focus(); at("text").setSelectionRange(36, 36)');
+await sleep(300);
+for (const type of ['rawKeyDown', 'keyUp']) await b.send('Input.dispatchKeyEvent', { type, key: 'F7', code: 'F7', windowsVirtualKeyCode: 118, modifiers: 8 });
+const after = await come();
+check('Shift F7, and the form that goes after "has"', after[1]?.includes('begun') && !after[1].includes('began'), after.join(' | '));
+await b.key('Escape');
+await sleep(200);
+check('Esc closes it', !(await card()).length);
+await done(b);

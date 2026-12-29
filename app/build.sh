@@ -27,10 +27,13 @@ pack "$model/table.bin" table
 pack "$model/words.json" words
 (IFS=,; echo "[${names[*]}]") > out/files.json
 
+# Fetched the first time somebody asks for another word.
+gzip -9 -n -c others/others.txt > out/write/others.gz
+
 "$blood" pkg lock
 for name in finder editor; do
     "$blood" build "$name.root" -o "out/$name.wasm" --emit cdylib --target wasm32-unknown-unknown --opt z
 done
 "$blood" build site.main -o out/build
 ./out/build
-(cd engine && python3 licences.py) > out/write/LICENSES.txt
+{ (cd engine && python3 licences.py); printf '\n%s\n\n' "$(printf '=%.0s' {1..80})"; cat others/CREDITS.md; } > out/write/LICENSES.txt

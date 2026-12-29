@@ -259,3 +259,44 @@ fn shown(s: Editor) -> Vec<str> {
     for line in s.lines { for k in line.shown { out.push(line.found[k].was.clone()) } }
     move out
 }
+
+fn others_for(text: str, caret: u64, answer: str) -> World {
+    let w = with_checker()
+    write(mut w, text, caret)
+    rest(mut w)
+    hear(mut w, "at", "$caret $caret 0 text")
+    does(mut w, .Others)
+    hear(mut w, "others", answer)
+    move w
+}
+
+test "another word takes the place of the one at the caret, and Undo gives it back" {
+    let w = others_for("🫐 A big dog.\nIt is Big.", 6, "big\ta|large,great|a big city\ta|important|a big day")
+    // The word it was asked about is the one before the tab, so this answer is for no word.
+    assert !w.page.others.came
+    hear(mut w, "others", "big\na|large,great|a big city\ta|important|a big day")
+    assert w.page.others.senses.len() == 2
+    does(mut w, .Swap(0, 1))
+    assert w.box == "🫐 A great dog.\nIt is Big."
+    assert w.page.others.line == NONE
+    does(mut w, .Undo)
+    assert w.box == "🫐 A big dog.\nIt is Big."
+}
+
+test "another word gets the capitals and the form of the one that was there" {
+    let w = others_for("Started late.", 2, "started\nv|began~begun|it started")
+    assert w.page.others.senses[0].offers == ["Began"]
+    w = others_for("It has started.", 9, "started\nv|began~begun|it started")
+    assert w.page.others.senses[0].offers == ["begun"]
+}
+
+test "an old answer, or one after the card was closed, shows nothing" {
+    let w = others_for("A big dog.", 3, "small\na|little|x")
+    assert !w.page.others.came
+    does(mut w, .Close)
+    hear(mut w, "others", "big\na|large|x")
+    assert w.page.others.line == NONE
+    // Between two spaces there is no word.
+    w = others_for("A  dog.", 2, "")
+    assert w.page.others.line == NONE
+}

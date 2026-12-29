@@ -34,6 +34,12 @@ function openWord(line, start, end) {
   opened.own = (lit.get(line) || []).find(([, range]) => range.startOffset === +start && range.endOffset === +end);
   if (opened.own) lights[opened.own[0]].delete(opened.own[1]);
 }
+// A word that is right is lit, but gets no wave.
+function colourOpen(hue) {
+  const { style } = at('under');
+  style.setProperty('--open', `var(--${hue})`);
+  style.setProperty('--wave', hue === 'ask' ? 'transparent' : `var(--${hue})`);
+}
 function closeWord() {
   // Drawn again since, the line has other marks.
   if (opened?.own && lit.get(opened.line)?.includes(opened.own)) lights[opened.own[0]].add(opened.own[1]);
@@ -111,7 +117,7 @@ function placeHelp() {
   if (!line) return;
   const { start, end, hue } = help.dataset;
   openWord(line, start, end);
-  at('under').style.setProperty('--open', `var(--${hue})`);
+  colourOpen(hue);
   const view = visualViewport, sheet = at('sheet').getBoundingClientRect();
   const low = view.width < 600 || view.height < 520;
   help.toggleAttribute('data-low', low);
@@ -147,7 +153,7 @@ function placeReview() {
   const list = at('review'), { line: id, start, end, hue } = list.dataset, line = id && at(`line-${id}`);
   if (!line) return closeWord();
   openWord(line, start, end);
-  at('under').style.setProperty('--open', `var(--${hue})`);
+  colourOpen(hue);
   placeFoot();
   const word = `${id} ${start}`;
   if (list.open === word) return;
@@ -397,6 +403,29 @@ function bringTo(worker) {
   });
 }
 
+// Other words are fetched the first time somebody asks for one, and then kept, so that they are there without internet too.
+let others = null;
+async function fetchOthers() {
+  const name = 'others.gz', kept = await globalThis.caches?.open('page').catch(() => null);
+  const answer = await fetch(name).then(answer => { if (answer.ok) return answer; throw Error(name); }).catch(() => kept?.match(name));
+  if (!answer) throw Error(name);
+  kept?.put(name, answer.clone()).catch(() => {});
+  const bytes = new Uint8Array(await answer.arrayBuffer());
+  // Some servers unpack it on the way.
+  if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return new TextDecoder().decode(bytes);
+  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+}
+async function findOthers(word) {
+  others ??= fetchOthers();
+  try {
+    const all = await others, at = all.indexOf(`\n${word}\t`);
+    tell('others', `${word}\n${at < 0 ? '' : all.slice(at + word.length + 2, all.indexOf('\n', at + 1))}`);
+  } catch {
+    others = null;
+    tell('others', `${word}\nlost`);
+  }
+}
+
 let checker = null, model = null, late = 0, slow = 0;
 // With `all` the whole checker, also where there is little memory.
 function startChecker(all) {
@@ -491,6 +520,7 @@ window.__bw_hooks = {
     mounted() { navigator.connection?.saveData && location.protocol !== 'file:' ? tell('help', 'saving') : startChecker(); },
     onPort(element, data) {
       if (data === 'again') return startChecker(true);
+      if (data.startsWith('others\n')) return findOthers(data.slice(7));
       checker?.postMessage(data);
       clearTimeout(late);
       // The rules take a moment. The model may take its time: nobody waits for it.

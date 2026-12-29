@@ -45,7 +45,7 @@ body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.45 
 ::highlight(grammar) { text-decoration: underline wavy 1.25px var(--grammar); }
 ::highlight(marks) { text-decoration: underline wavy 1.25px var(--marks); }
 /* The word that the help is about. */
-::highlight(open) { text-decoration: underline wavy 2px var(--open); background-color: color-mix(in srgb, var(--open) 14%, transparent); }
+::highlight(open) { text-decoration: underline wavy 2px var(--wave); background-color: color-mix(in srgb, var(--open) 14%, transparent); }
 ::highlight(hit) { background-color: light-dark(#FBE7A6, #5C4C1C); }
 ::highlight(now) { background-color: light-dark(#F7C94B, #94762A); }
 ::highlight(sentence) { background-color: light-dark(#E9F0E1, #2F3B2D); }
@@ -186,6 +186,12 @@ td { padding: 6px 0; }
 .choices:has(.choice:focus-visible) .first:not(:focus-visible) { border-color: var(--line); }
 .help > .row { margin-top: 6px; }
 .help .item { width: auto; grid-template-columns: 20px auto; column-gap: 8px; padding-inline: 10px; font-size: 16px; }
+.others q { quotes: "“" "”"; }
+.sense + .sense { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.help .sense p { margin: 0 2px 6px; font-size: 15px; }
+.offers { display: flex; flex-wrap: wrap; gap: 6px; }
+.offers button { padding: 6px 12px; min-height: 40px; border: 1px solid var(--line); font-size: 18px; font-weight: 600; }
+.offers button:focus-visible { outline: 2px solid var(--ask); outline-offset: -2px; }
 .cards .choice { grid-template: auto auto 1fr / 76px 1fr; column-gap: 12px; }
 .cards .choice > * { grid-column: 2; }
 .cards .drawing { grid-column: 1; grid-row: 1 / 4; align-self: center; }
