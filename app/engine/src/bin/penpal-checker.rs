@@ -4,7 +4,7 @@
 //! page's worker (see site/worker.js): in come `names`, `rules` and `all`, and out go `help` and `found`.
 use engine::Engine;
 use erle_tidy::typing::Fix;
-use std::io::{self, BufRead, Read, Write};
+use std::io::{self, BufRead, Write};
 use std::path::Path;
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::thread;
@@ -15,6 +15,10 @@ const AT_ONCE: usize = 96;
 enum Ask {
     Names(String),
     Check { about: String, line: String },
+    /// Which sentences could say who did it, and one of them with somebody who did.
+    Passive { about: String, line: String },
+    Turn { place: usize, who: String, line: String },
+    Others(String),
     /// What the model read of a line.
     Read { about: String, line: String, read: Vec<Vec<Fix>> },
 }
@@ -51,7 +55,8 @@ fn model(folder: &Path, asked: Receiver<(String, String)>, rules: Sender<Ask>) -
 }
 
 /// The dictionary and the rules: they answer every question at once, and again when the model has read.
-fn rules(asked: Receiver<Ask>) {
+fn rules(folder: &Path, asked: Receiver<Ask>) {
+    let mut others = None;
     let mut engine = Engine::default();
     // The dictionary is read the first time something is looked at.
     engine.told("", None);
@@ -59,18 +64,32 @@ fn rules(asked: Receiver<Ask>) {
     for ask in asked {
         match ask {
             Ask::Names(sheet) => engine.names(&sheet),
+            Ask::Passive { about, line } => say("passives", &format!("{about}\n{}", engine.passives(&line))),
+            Ask::Turn { place, who, line } => say("turned", &format!("{who}\n{}", engine.turned(&line, place, &who))),
+            // The list is read the first time somebody asks for other words.
+            Ask::Others(word) => {
+                let all = others.get_or_insert_with(|| std::fs::read_to_string(folder.join("others.txt")).unwrap_or_default());
+                say("others", &format!("{word}\n{}", if all.is_empty() { "lost" } else { others_for(all, &word) }));
+            }
             Ask::Check { about, line } => say("found", &format!("{about}\n{}", engine.told(&line, None))),
             Ask::Read { about, line, read } => say("found", &format!("{about}\n{}", engine.told(&line, Some(read)))),
         }
     }
 }
 
+/// What stands after the word in the list of other words, or nothing.
+fn others_for<'a>(all: &'a str, word: &str) -> &'a str {
+    let key = format!("\n{word}\t");
+    all.find(&key).map_or("", |at| all[at + key.len()..].lines().next().unwrap_or_default())
+}
+
 fn main() {
     let folder = std::env::args_os().nth(1).unwrap_or_default();
+    let lists = folder.clone();
     let (to_rules, for_rules) = channel();
     let (to_model, for_model) = channel();
     let back = to_rules.clone();
-    thread::spawn(move || rules(for_rules));
+    thread::spawn(move || rules(Path::new(&lists), for_rules));
     thread::spawn(move || {
         if model(Path::new(&folder), for_model, back).is_none() {
             say("help", "part");
@@ -89,12 +108,24 @@ fn main() {
                 let _ = to_model.send((about, line));
                 true
             }
-            // Only the page on the web asks who did it so far.
-            "turn" | "passive" => true,
+            "passive" => to_rules.send(Ask::Passive { about, line }).is_ok(),
+            "others" => to_rules.send(Ask::Others(about)).is_ok(),
+            "turn" => {
+                let (who, line) = line.split_once('\n').unwrap_or((&line, ""));
+                to_rules.send(Ask::Turn { place: about.parse().unwrap_or_default(), who: who.into(), line: line.into() }).is_ok()
+            }
             _ => to_rules.send(Ask::Check { about, line }).is_ok(),
         };
         if !sent {
             break;
         }
     }
+}
+
+#[test]
+fn a_word_is_found_in_the_list_as_a_whole() {
+    let all = "\nbig\ta|large|x\nbigger\ta|larger|y\n";
+    assert_eq!(others_for(all, "big"), "a|large|x");
+    assert_eq!(others_for(all, "bigger"), "a|larger|y");
+    assert_eq!(others_for(all, "gger"), "");
 }

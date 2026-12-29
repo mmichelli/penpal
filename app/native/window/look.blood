@@ -117,6 +117,7 @@ fn paper(d: Desk, mut v: ui.View<Msg>, p: Paint, at: Place, w: f32, h: f32) {
         open_at += mix.byte_at(line.text, line.found[k].start)
         if d.seek { seen = row_at(rows, open_at) }
     }
+    let about = asked_about(d.editor)
     let found = d.editor.find
     if d.seek && d.editor.panel == .Find && found.at > 0 { seen = row_at(rows, mix.byte_at(text, found.start)) }
     // Below the last line there is air, so that nobody writes at the very foot of the window.
@@ -154,6 +155,18 @@ fn paper(d: Desk, mut v: ui.View<Msg>, p: Paint, at: Place, w: f32, h: f32) {
                     let _ = v.paint_rect(ui.PaintRect { at: ui.Rect.new(left + from - 1.0, y + high * 0.12, to - from + 2.0, high * 0.76), fill: if now { p.now } else { p.hit }, radius: 4.0 })
                 }
             }
+            // The words that a card is about.
+            if about is .Some(it) && r.line < d.editor.lines.len() {
+                let (id, begins, ends) = it
+                let line = d.editor.lines[r.line]
+                let a = r.start + mix.byte_at(line.text, begins)
+                let z = r.start + mix.byte_at(line.text, ends)
+                if id == line.id && a < r.end && z > r.at {
+                    let from = exact(mut v, text, wide, r, std.num.max(a, r.at), font)
+                    let to = exact(mut v, text, wide, r, std.num.min(z, r.end), font)
+                    let _ = v.paint_rect(ui.PaintRect { at: ui.Rect.new(left + from, y + high * 0.5 - size * 0.62, to - from, size * 1.24), fill: tint(p.paper, p.ask, 0.14) })
+                }
+            }
             // Only the paragraph with the caret stands out, if that was asked for.
             let ink = if d.editor.look.focus == 1 && r.line != rows[here].line { p.soft } else { p.ink }
             // Word by word: each stands where its row says, also where letters stand closer.
@@ -176,6 +189,14 @@ fn paper(d: Desk, mut v: ui.View<Msg>, p: Paint, at: Place, w: f32, h: f32) {
             }
             if r.line < d.editor.lines.len() {
                 let line = d.editor.lines[r.line]
+                for one in line.passives {
+                    let a = r.start + mix.byte_at(line.text, one.start)
+                    let z = r.start + mix.byte_at(line.text, one.end)
+                    if a < r.end && z > r.at {
+                        let from = left + exact(mut v, text, wide, r, std.num.max(a, r.at), font)
+                        dots(mut v, from, left + exact(mut v, text, wide, r, std.num.min(z, r.end), font), y + high * 0.5 + size * 0.56, p.ask)
+                    }
+                }
                 for k in line.shown {
                     let m = line.found[k]
                     let a = r.start + mix.byte_at(line.text, m.start)
@@ -214,6 +235,31 @@ fn paper(d: Desk, mut v: ui.View<Msg>, p: Paint, at: Place, w: f32, h: f32) {
                 place = if under + tall <= h { under } else if y - tall - 4.0 > BAR { y - tall - 4.0 } else { std.num.max<f32>(BAR, h - tall - AWAY) }
             }
             over(mut v, "beside", x, place) { mut v => help(d, mut v, p, m, cards) }
+        }
+        if about is .Some(it) {
+            let (id, begins, ends) = it
+            let (from, to) = (0u64, 0u64)
+            for one in rows {
+                if one.line < d.editor.lines.len() && d.editor.lines[one.line].id == id {
+                    from = one.start + mix.byte_at(d.editor.lines[one.line].text, begins)
+                    to = one.start + mix.byte_at(d.editor.lines[one.line].text, ends)
+                    break
+                }
+            }
+            let parts = parts_of(d.editor)
+            let most = h - BAR - AWAY * 2.0
+            let tall = std.num.min<f32>(most, asks_high(mut v, parts))
+            let y = down + row_at(rows, from).to_f32() * high
+            let x = left + room + EDGE + AWAY
+            let place = std.num.max<f32>(CHECKS_TOP + CHECKS + 12.0, std.num.min<f32>(y - 8.0, h - tall - AWAY))
+            // Without a margin it is under the words, or over them where there is no room.
+            if !at.margin || at.list > 0.0 {
+                let word = x_at(text, wide, rows[row_at(rows, from)], from)
+                x = std.num.max<f32>(AWAY, std.num.min<f32>(left + word - LEFT, w - HELP - AWAY))
+                let under = down + (row_at(rows, to) + 1).to_f32() * high + 8.0
+                place = if under + tall <= h { under } else if y - tall - 4.0 > BAR { y - tall - 4.0 } else { std.num.max<f32>(BAR, h - tall - AWAY) }
+            }
+            over(mut v, "ask-at", x, place) { mut v => asks_card(d, mut v, p, parts, most) }
         }
     }
     let page = std.num.max<u64>(1, (h / high).to_u64() - 1)

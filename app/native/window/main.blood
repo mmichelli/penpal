@@ -161,6 +161,8 @@ fn show(at: Places, lent: Option<Marked>, file: str) -> Option<str> needs { std.
     if ear is .None { d.port("help", "failed") }
     // The checker still has something to say: it is getting ready, or it was asked something.
     let waits = true
+    // Questions about words that are right. Each gets one answer.
+    let owed: u64 = 0
     let ready = false
     let (timer, due) = (0u32, 0u64)
     let given: Option<str> = .None
@@ -170,7 +172,7 @@ fn show(at: Places, lent: Option<Marked>, file: str) -> Option<str> needs { std.
     r.font(HEAVY, "${at.share}/inter-semibold.ttf")
     let begun = false
     loop {
-        let listens = waits && ear is .Some(_)
+        let listens = (waits || owed > 0) && ear is .Some(_)
         let small = lent is .Some(_)
         let more = r.next(mut d, { s, mut sh =>
             let looks = if small { ui.app.WindowSpec.standard(760.0, 560.0) } else { ui.app.WindowSpec.standard(1160.0, 800.0) }
@@ -203,6 +205,8 @@ fn show(at: Places, lent: Option<Marked>, file: str) -> Option<str> needs { std.
             d.hear(.Timeout(timer))
             changed = true
         }
+        // What the checker says can open a field too.
+        let (panel, field) = (d.editor.panel, field_now(d))
         if listens {
             let said = match move ear {
                 .Some(e) => {
@@ -219,6 +223,7 @@ fn show(at: Places, lent: Option<Marked>, file: str) -> Option<str> needs { std.
                 .Some(all) => for one in all {
                     let (what, text) = after_line(one)
                     if what == "found" { waits = false }
+                    if owed > 0 && (what == "others" || what == "turned" || what == "passives") { owed -= 1 }
                     if what == "help" && (text == "all" || text == "part") {
                         ready = true
                         waits = false
@@ -234,7 +239,6 @@ fn show(at: Places, lent: Option<Marked>, file: str) -> Option<str> needs { std.
                 }
             }
         }
-        let (panel, field) = (d.editor.panel, field_now(d))
         while !d.todo.is_empty() {
             let todo = std.mem.replace(mut d.todo, [])
             changed = true
@@ -247,7 +251,8 @@ fn show(at: Places, lent: Option<Marked>, file: str) -> Option<str> needs { std.
                         due = r.now_ns() + ms * MS
                     }
                     .Ask(text) => {
-                        if !text.starts_with("names") { waits = true }
+                        let (what, _rest) = after_line(text)
+                        if what == "others" || what == "turn" || what == "passive" { owed += 1 } else if what != "names" { waits = true }
                         // Where it can't be sent the checker is gone, and that is heard when it is listened to.
                         match move ear {
                             .Some(e) => {
@@ -270,7 +275,7 @@ fn show(at: Places, lent: Option<Marked>, file: str) -> Option<str> needs { std.
                 }
             }
         }
-        // A file came, or a question about one: the keys go where they belong now.
+        // A file came, a question about one, or a card with a field: the keys go where they belong now.
         if d.editor.panel != panel || field_now(d) != field { let _ = r.send(mut d, ui.app.MAIN, .Begin, on) }
         for need in needs_art(d) {
             let scale = match r.window(ui.app.MAIN) { .Some(info) => info.scale, .None => 1.0 }

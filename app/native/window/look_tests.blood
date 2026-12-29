@@ -162,6 +162,47 @@ test "texts: a new one, a name for it, and back to the first" {
     assert d.box.text == "one"
 }
 
+test "a click on dots asks who did it, a name is written, and Enter puts it in" {
+    let d = desk()
+    d.port("help", "rules")
+    d.did(.Text("The cup was broken."), 0.0)
+    d.hear(.Timeout(d.editor.keys))
+    let about = "${d.editor.lines[0].id} ${d.editor.lines[0].wrote}"
+    d.port("found", "$about rules\n")
+    d.port("passives", "$about\n8 18 0 19")
+    let w = ui.Scene.open<Msg>(256, 700.0, 500.0)
+    step(mut w, d)
+    let (x, y) = spot(mut w, d, 12)
+    play(mut w, mut d, .Down { x, y })
+    play(mut w, mut d, .Up { x, y })
+    d.port("turned", "\n0\u{1f}19\u{1f}\u{1f}\u{1f}Who broke the cup?\u{1f}was broken")
+    assert wants_name(d.editor)
+    on_now(mut w, mut d, .Begin)
+    play(mut w, mut d, .Commit { text: "John" })
+    assert d.who.value == "John" && d.editor.doer.who == "John"
+    assert d.box.text == "The cup was broken."
+    d.port("turned", "John\n0\u{1f}19\u{1f}\u{1f}John broke the cup.\u{1f}Who broke the cup?\u{1f}was broken")
+    step(mut w, d)
+    play(mut w, mut d, .Key { key: .Enter, mods: ui.Mods {} })
+    assert d.box.text == "John broke the cup."
+    assert !wants_name(d.editor) && d.who.value == ""
+}
+
+test "other words are asked for from the menu, and a click puts one in" {
+    let d = desk()
+    d.did(.Text("A big dog"), 0.0)
+    d.port("at", "3 3 0 text")
+    let w = ui.Scene.open<Msg>(256, 700.0, 500.0)
+    on_now(mut w, mut d, .Tell(.Open(.More)))
+    on_now(mut w, mut d, .Tell(.Others))
+    d.port("others", "big\na|large,huge|a big house\ta|important|a big day")
+    step(mut w, d)
+    assert d.editor.panel == .None && parts_of(d.editor).len() == 5
+    on_now(mut w, mut d, .Tell(.Swap(0, 1)))
+    assert d.box.text == "A huge dog"
+    assert asked_about(d.editor) is .None
+}
+
 /// What a button does, with the keys put where they belong after it.
 fn on_now(mut w: ui.Scene<Msg>, mut d: Desk, move msg: Msg) {
     let cmds = ui.Cmds.new<Msg>()

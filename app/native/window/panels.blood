@@ -2,7 +2,7 @@
 namespace window
 
 /// The fields to write in. Only one of a name is there at a time.
-@derive(Copy, Eq) pub enum Field { Find, With, Search, Rename, File }
+@derive(Copy, Eq) pub enum Field { Find, With, Search, Rename, File, Doer }
 
 /// The older versions are only on the web page until now.
 fn is_here(panel: mix.Panel) -> bool { panel != .Past }
@@ -11,7 +11,8 @@ fn is_here(panel: mix.Panel) -> bool { panel != .Past }
 fn in_menu(panel: mix.Panel) -> bool { panel == .More || panel == .Look || panel == .Keys }
 
 fn key_of(f: Field) -> ui.Id {
-    let name = match f { .Find => "find", .With => "with", .Search => "search", .Rename => "rename", .File => "file" }
+    let name = match f { .Find => "find", .With => "with", .Search => "search", .Rename => "rename", .File => "file", .Doer => "doer" }
+    if f is .Doer { return ui.key("page").child("paper").child("ask-at").child("ask").child("in").child("doer-row").child(name) }
     let list = ui.key("page").child("panel-at").child("panel").child("in")
     let row = if f is .Find { list.child("top") } else if f is .With { list.child("replace") } else { list }
     row.child("$name-row").child(name)
@@ -20,6 +21,7 @@ fn key_of(f: Field) -> ui.Id {
 /// Which field has the keys when a panel opens. With none the text has them.
 pub fn field_now(d: Desk) -> Option<Field> {
     let s = d.editor
+    if wants_name(s) { return .Some(.Doer) }
     if s.panel == .Files { return if d.files.ask == .Open || d.files.ask == .Save { .Some(.File) } else { .None } }
     if s.panel == .Find { return .Some(.Find) }
     if s.panel != .Texts { return .None }
@@ -29,6 +31,12 @@ pub fn field_now(d: Desk) -> Option<Field> {
 
 /// Somebody wrote in a field, or moved in it.
 pub fn Desk.wrote(mut d: Desk, f: Field, change: ui.FieldChange) {
+    if f is .Doer {
+        let was = d.who.value.clone()
+        let _ = d.who.apply_change(change)
+        if d.who.value != was { let _ = d.tell(.Did, web.Event.text(web.EVENT_INPUT, d.who.value.clone())) }
+        return
+    }
     let was = if f is .With { d.with.value.clone() } else { d.field.value.clone() }
     let _ = if f is .With { d.with.apply_change(change) } else { d.field.apply_change(change) }
     let new = if f is .With { d.with.value.clone() } else { d.field.value.clone() }
@@ -42,6 +50,7 @@ pub fn Desk.wrote(mut d: Desk, f: Field, change: ui.FieldChange) {
         .Rename => false
         // So does the name of a file, and a search in a folder is only looked at where it is drawn.
         .File => false
+        .Doer => false
     }
 }
 
@@ -75,6 +84,12 @@ fn menu(d: Desk, mut v: ui.View<Msg>, p: Paint) {
     let all = mix.words(mix.count_words(s.text))
     let chosen = s.until > s.caret
     heading(mut v, p, "This text", if chosen { "${mix.count_words(mix.cut(s.text, s.caret, s.until))} of $all" } else { all })
+    if mix.word_here(s) is .Some(place) {
+        let (i, _start, from, to) = place
+        let name = fitting(mut v, "Other words for “${mix.cut(s.lines[i].text, from, to)}”", normal(BODY), PANEL - RIM * 2.0 - LEFT * 2.0 - ICON - GAP)
+        item(d, mut v, p, "others", mix.SWAP, .Soft, name, .Fill, false, .Others)
+    }
+    if mix.may_turn(s) is .Some(_) { item(d, mut v, p, "turn", mix.TURN, .Soft, "Say who did it", .Fill, false, .WhoDid) }
     item(d, mut v, p, "copy", mix.COPY, .Soft, "Copy the text", .Fill, false, .Copy)
     if s.lent.is_empty() { item(d, mut v, p, "save", mix.SAVE, .Soft, if d.tied() is .Some(_) { "Save the file" } else { "Save as a file" }, .Fill, false, .Save) }
     rule(mut v, p, "page-line")

@@ -44,6 +44,8 @@ A calm place to write, in the browser, on a phone or a computer. There is no acc
 | **Asks "Which one?"** | when two words could be meant, with their drawings side by side |
 | **Says why** | "Two letters swapped", with those letters lit in the right word |
 | **Fix** | one word at a time, or all that are sure at once |
+| **Passive** | dots under "was broken". Say who did it, and "The window was broken" becomes "John broke the window" |
+| **Other words** | for "big": large, huge or massive, sorted by what is meant |
 | **Change history** | every change, and each can be taken back |
 | **Made to read easily** | text size, space between lines, light or dark. On a phone, two fingers change the size |
 | **Without internet** | works after the first visit, and can be installed as an app |

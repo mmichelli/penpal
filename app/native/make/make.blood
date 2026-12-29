@@ -98,6 +98,7 @@ fn build() needs { std.sys.Fs, std.sys.Env, std.sys.Process, std.sys.Stdio } fai
     for file in ["layers.onnx", "table.bin", "words.json"] { copy("$model/$file", "$out/share/penpal/$file")? }
     copy("site/icons/icon-192.png", "$out/share/penpal/icon.png")?
     copy("../write/LICENSES.txt", "$out/share/penpal/LICENSES.txt")?
+    copy("others/others.txt", "$out/share/penpal/others.txt")?
     copy("../LICENSE-FONTS", "$out/share/penpal/LICENSE-FONTS.txt")?
     for file in ["inter-regular.ttf", "inter-semibold.ttf"] { copy("../fonts/$file", "$out/share/penpal/$file")? }
     std.sys.write_text("$out/share/penpal/rules.txt", "${std.sys.Fs.read_text("checker/rules.txt")?}\n---\n${pictures()?}")?

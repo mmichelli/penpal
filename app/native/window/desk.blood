@@ -32,6 +32,8 @@ pub struct Desk {
     /// What is written in a field of a panel, and what comes in the place of what is found.
     field: ui.TextField = ui.TextField {}
     with: ui.TextField = ui.TextField {}
+    /// Who did it, as it is written on the card.
+    who: ui.TextField = ui.TextField {}
     /// The icons and drawings that were made until now.
     art: Vec<Art> = []
     dark: bool = false
@@ -85,12 +87,16 @@ pub fn Desk.begin(mut d: Desk) {
 pub fn Desk.hear(mut d: Desk, move event: web.HostEvent) {
     let cmds = web.Cmds.new<mix.EditorMsg>()
     let _ = mix.editor_hear(mut d.editor, move event, mut cmds)
+    d.new_card()
     let _ = d.obey(move cmds)
 }
 
 pub fn Desk.port(mut d: Desk, event: str, data: str) {
     d.hear(.Port(web.PortEvent { id: "text", event: event.clone(), data: data.clone() }))
 }
+
+/// Another card, or none: what was written on the last one is gone.
+fn Desk.new_card(mut d: Desk) { if d.editor.doer.who.is_empty() && !d.who.value.is_empty() { d.who.set("") } }
 
 /// Tells the brain, and says whether it took care of it.
 pub fn Desk.tell(mut d: Desk, msg: mix.EditorMsg, ev: web.Event) -> bool {
@@ -99,6 +105,7 @@ pub fn Desk.tell(mut d: Desk, msg: mix.EditorMsg, ev: web.Event) -> bool {
     let panel = d.editor.panel
     let before = d.note_ids()
     let _ = mix.editor_on(mut d.editor, msg, ev, mut cmds)
+    d.new_card()
     // A new text may get the number of one that is gone, but never its file.
     if !(msg is .Undo) { for id in d.note_ids() { if !before.contains(id) { d.untie(id) } } }
     if msg is .Drop(id) && d.file_of(id) is .Some(_) { d.editor.says = "Off the list. The file is still there." }
@@ -192,9 +199,11 @@ fn Desk.order(mut d: Desk, data: str) {
         // What was found is chosen in its own colour, and the keys stay in the field.
         "hit" => d.seek = true
         "field" => {
-            let (_name, value) = after_line(rest)
-            d.field.set(value)
-            d.field.select_all()
+            let (name, value) = after_line(rest)
+            if name == "#doer" { d.who.set(value) } else {
+                d.field.set(value)
+                d.field.select_all()
+            }
         }
         "give" => d.todo.push(.Give(rest))
         "pick" => d.pick()
