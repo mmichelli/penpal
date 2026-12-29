@@ -75,4 +75,20 @@ const days = await b.run(`(() => { const at = (days, minutes) => ({ at: Date.now
   const all = [...Array(50)].map((_, i) => at(0, i)); for (let d = 2; d < 90; d++) for (let i = 0; i < 5; i++) all.push(at(d, i));
   return all.length - tooMany(all).length; })()`);
 check('fewer are kept the older they are', days > 75 && days <= 100, days);
+
+// What the notice speaks of can be seen.
+await b.fresh(384, 780, true, true, 2);
+await b.run('past.wipe()');
+await write('My freind was there.');
+for (let i = 0; i < 60 && !await b.run(`!!document.getElementById('fix')`); i++) await sleep(250);
+await b.press('#fix', true); await sleep(500);
+check('a change is told', /change/i.test(await b.run(`document.getElementById('changed')?.textContent`)), await b.text());
+if (pictures) await b.shot(`${pictures}/changed-1.png`);
+await b.press('#changed', true); await sleep(500);
+const first = await b.run(`document.querySelector('.fixes li')?.textContent`);
+check('a tap on it shows what was changed', first?.includes('freind friend'), first);
+check('and the notice is gone', !await b.run(`!!document.getElementById('toast')`));
+if (pictures) await b.shot(`${pictures}/changed-2.png`);
+await b.run(`document.querySelector('.fixes .icon').click()`); await sleep(400);
+check('it can be undone there', await b.text() === 'My freind was there.', await b.text());
 await done(b);

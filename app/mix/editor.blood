@@ -140,7 +140,7 @@ pub struct PastPart { sign: str, text: str }
 pub const NONE: u64 = 0xffffffff
 
 @derive(Copy, Eq) pub enum EditorMsg {
-    Take(u64), Leave, Own, Close, Undo, FixAll, Next, Before, Unfix(u64), ToFix(u64), Review, See(u64)
+    Take(u64), Leave, Own, Close, Undo, Changed, FixAll, Next, Before, Unfix(u64), ToFix(u64), Review, See(u64)
     Open(Panel), Size(u64), Space(u64), Wide(u64), Light(u64), Focus
     Copy, Save, Load, Print, Full, Forget(u64), Again, Speak
     NewText, GoTo(u64), Drop(u64), Rename(u64), Renamed, Search, AskWipe, Wipe
@@ -424,6 +424,9 @@ fn list_own(mut s: Editor, old: str, new: str) {
     let now = paper(old)
     for one in small_steps(old, step_between(old, new, s.caret)) { note(mut s.fixes, mut now, one, true) }
 }
+
+/// The notice is about a change that the list can show.
+pub fn says_changed(s: Editor) -> bool { s.back is .Put { .. } && last_fix(s) != NONE }
 
 /// Which one was the last that we did, for the Undo in the box.
 pub fn last_fix(s: Editor) -> u64 {
@@ -1212,6 +1215,12 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
         }
         .FixAll => return change_all(mut s, .Sure, mut cmds)
         .Undo => return undo(mut s, mut cmds)
+        // What it was that changed: the list of them says so, and the notice has done its work.
+        .Changed => {
+            s.says = ""
+            s.panel = .None
+            return editor_on(mut s, .Open(.Past), ev, mut cmds)
+        }
         .Open(panel) => {
             s.panel = if s.panel == panel { .None } else { panel }
             s.find.at = 0

@@ -993,7 +993,16 @@ pub fn editor_draw(s: Editor, mut v: web.View<EditorMsg>) {
             v.div { v =>
                 v.id("toast")
                 v.key("toast")
-                v.span { v => v.text(s.says) }
+                if says_changed(s) {
+                    v.button { v =>
+                        v.type_attr("button")
+                        v.id("changed")
+                        v.title_attr("Show what was changed")
+                        v.on_click(.Changed)
+                        v.text(s.says)
+                        drawing(mut v, ON)
+                    }
+                } else { v.span { v => v.text(s.says) } }
                 if !(s.back is .None) { button(mut v, "Undo", .Undo) }
             }
         }

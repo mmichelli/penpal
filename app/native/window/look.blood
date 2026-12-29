@@ -296,10 +296,13 @@ fn toast(d: Desk, mut v: ui.View<Msg>, p: Paint, w: f32, h: f32) {
     let look = floats(mut v, p)
     let ink = v.style(ui.Style { color: .Some(p.ink), font: normal(BODY) })
     let undo = !(d.editor.back is .None)
-    let wide = 18.0 + v.measure_text(d.editor.says, normal(BODY)) + if undo { 8.0 + LEFT * 2.0 + v.measure_text("Undo", strong(BODY)) + 8.0 } else { 18.0 }
+    // The words of a change show it in the text.
+    let shows = mix.says_changed(d.editor)
+    let left: f32 = if shows { 8.0 } else { 18.0 }
+    let wide = left + v.measure_text(d.editor.says, normal(BODY)) + (if shows { LEFT * 2.0 } else { 0.0 }) + if undo { 8.0 + LEFT * 2.0 + v.measure_text("Undo", strong(BODY)) + 8.0 } else { 18.0 }
     over(mut v, "toast-at", ((w - wide) / 2.0).round(), h - 56.0 - 20.0) { mut v =>
-        v.row("toast", ui.Box { style: look, w: .Hug, h: .Fixed(56.0), gap: 8.0, align: .Center, pad: ui.Insets { left: 18.0, top: 0.0, right: if undo { 8.0 } else { 18.0 }, bottom: 0.0 } }) { mut v =>
-            v.text("says", d.editor.says, ink)
+        v.row("toast", ui.Box { style: look, w: .Hug, h: .Fixed(56.0), gap: 8.0, align: .Center, pad: ui.Insets { left, top: 0.0, right: if undo { 8.0 } else { 18.0 }, bottom: 0.0 } }) { mut v =>
+            if shows { button(mut v, p, "says", d.editor.says, .Plain, ROW, .ToFix(mix.last_fix(d.editor))) } else { v.text("says", d.editor.says, ink) }
             if undo { button(mut v, p, "undo", "Undo", .Blue, ROW, .Undo) }
         }
     }
