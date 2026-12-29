@@ -156,7 +156,6 @@ const UNDO: str = "M9 13.5L4.5 9L9 4.5M4.5 9H14a5 5 0 0 1 0 10h-3"
 const ON: str = "M5 12h14M13 6l6 6l-6 6"
 const TICK: str = "M5 12.5l4.5 4.5L19 7.5"
 const SWAP: str = "M4 8.5h14M14.5 5l3.5 3.5l-3.5 3.5M20 15.5H6M9.5 12L6 15.5L9.5 19"
-const TURN: str = "M12 4a4 4 0 1 1 0 8a4 4 0 1 1 0 -8M4.5 20.5c.6-4 3.6-6 7.5-6s6.900 2 7.500 6"
 const BIN: str = "M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7M10 10.5v6M14 10.5v6"
 
 fn choices_of(mut v: web.View<EditorMsg>, name: str, names: Vec<str>, now: u64, msg: (u64) -> EditorMsg) {
@@ -314,7 +313,6 @@ fn more_panel(mut v: web.View<EditorMsg>, s: Editor) {
     heading(mut v, "This text", if chosen { "${count_words(cut(s.text, s.caret, s.until))} of $all" } else { all })
     v.div { v =>
         v.class("list")
-        if may_turn(s).is_some() { item(mut v, TURN, "Say who did it", .WhoDid) }
         item(mut v, COPY, "Copy the text", .Copy)
         item(mut v, SAVE, "Save as a file", .Save)
         item(mut v, PRINT, "Print or save as PDF", .Print)
@@ -884,7 +882,7 @@ fn doer_box(mut v: web.View<EditorMsg>, s: Editor) {
             v.class("top")
             v.h2 { v =>
                 v.id("why")
-                v.text(if found { "Passive" } else { "Say who did it" })
+                v.text("Passive")
             }
             v.div { v =>
                 v.class("ways")

@@ -355,9 +355,9 @@ test "who did it: asked, shown while it is written, and put in with one tap" {
     let w = with_checker()
     write(mut w, "It fell.\nThe cup was broken.", 14)
     rest(mut w)
-    hear(mut w, "at", "14 14 0 text")
-    does(mut w, .WhoDid)
-    assert w.page.doer.place == 5
+    hear(mut w, "passives", "${w.page.lines[1].id} ${w.page.lines[1].wrote}\n8 18 0 19")
+    hear(mut w, "tap", "20 20 0 text")
+    assert w.page.doer.place == 11
     hear(mut w, "turned", "\n0\u{1f}19\u{1f}\u{1f}")
     assert w.page.doer.was == "The cup was broken."
     does(mut w, .ByOne(1))
@@ -370,15 +370,6 @@ test "who did it: asked, shown while it is written, and put in with one tap" {
     assert w.page.doer.line == NONE
     does(mut w, .Undo)
     assert w.box == "It fell.\nThe cup was broken."
-}
-
-test "who did it is only offered where something is or was" {
-    let w = with_checker()
-    write(mut w, "The boys broke it.", 4)
-    rest(mut w)
-    hear(mut w, "at", "4 4 0 text")
-    does(mut w, .WhoDid)
-    assert w.page.doer.line == NONE
 }
 
 test "a passive is marked, a tap on it asks who did it, and it can be left as it is" {

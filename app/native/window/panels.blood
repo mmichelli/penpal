@@ -84,7 +84,6 @@ fn menu(d: Desk, mut v: ui.View<Msg>, p: Paint) {
     let all = mix.words(mix.count_words(s.text))
     let chosen = s.until > s.caret
     heading(mut v, p, "This text", if chosen { "${mix.count_words(mix.cut(s.text, s.caret, s.until))} of $all" } else { all })
-    if mix.may_turn(s) is .Some(_) { item(d, mut v, p, "turn", mix.TURN, .Soft, "Say who did it", .Fill, false, .WhoDid) }
     item(d, mut v, p, "copy", mix.COPY, .Soft, "Copy the text", .Fill, false, .Copy)
     if s.lent.is_empty() { item(d, mut v, p, "save", mix.SAVE, .Soft, if d.tied() is .Some(_) { "Save the file" } else { "Save as a file" }, .Fill, false, .Save) }
     rule(mut v, p, "page-line")

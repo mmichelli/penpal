@@ -50,7 +50,7 @@ fn others_parts(s: mix.Editor) -> Vec<Part> {
 fn doer_parts(s: mix.Editor) -> Vec<Part> {
     let one = s.doer
     if one.was.is_empty() {
-        return [.Title("Say who did it"), .Says(if one.came { "This sentence is fine as it is. This is for one like “The window was broken”." } else { "Looking…" })]
+        return [.Title("Passive"), .Says(if one.came { "This sentence is fine as it is. This is for one like “The window was broken”." } else { "Looking…" })]
     }
     let named = one.own.is_empty()
     let out: Vec<Part> = [.Title("Passive"), .Says(if named { "“${one.said}” does not say who did it." } else { "“${one.said}” puts who did it last: ${one.own}." })]

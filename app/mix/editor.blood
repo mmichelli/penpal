@@ -188,7 +188,7 @@ pub const NONE: u64 = 0xffffffff
     Version(u64), Versions, GoBack, Install
     Find, Seek, With, Whole, Caps, SeekNext, SeekBack, Replace, ReplaceAll, Replacing
     Key, FindKey, WithKey, GiveBack
-    Away, Others, Swap(u64, u64), WhoDid, Did, DidKey, ByOne(u64), Turn, Fine
+    Away, Others, Swap(u64, u64), Did, DidKey, ByOne(u64), Turn, Fine
 }
 
 /// How long after the last key the words are looked at. Erle's own editor waits 150 ms; here nothing shows while somebody still writes.
@@ -1240,7 +1240,6 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
         // Beside an open menu.
         .Away => close(mut s, mut cmds)
         .Swap(sense, pick) => return swap(mut s, sense, pick, mut cmds)
-        .WhoDid => return open_doer(mut s, mut cmds)
         .ByOne(n) => {
             s.doer.who = DOERS[n % DOERS.len()].clone()
             ask_doer(s, mut cmds)
@@ -1874,7 +1873,7 @@ fn has_being(text: str) -> bool {
     false
 }
 
-pub fn may_turn(s: Editor) -> Option<(u64, u64)> {
+fn may_turn(s: Editor) -> Option<(u64, u64)> {
     if s.caret != s.until || !has_rules(s) { return Option.None }
     let start: u64 = 0
     for i in 0..s.lines.len() {
