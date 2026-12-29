@@ -45,7 +45,7 @@ A calm place to write, in the browser, on a phone or a computer. There is no acc
 
 It only marks and suggests. Nothing is changed until you ask for it.
 
-It is in `write/`, made from `app/`. [How it is made](app/README.md).
+It is in `write/`, made from `app/`. [How it is made](app/README.md). It is going to be called Penpal: [the brand guide](docs/brand.md) says who it is for, how it sounds and how it looks.
 
 ## Add a word
 
