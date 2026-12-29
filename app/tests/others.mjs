@@ -1,4 +1,4 @@
-// Other words for one that is right: from the menu and with the key, sorted by meaning, and one tap puts it in the text.
+// Other words for one that is right: from the button that comes with a tap on it, and with the key, sorted by meaning, and one tap puts it in the text.
 import { begin, sleep, check, done } from './browser.mjs';
 const pictures = process.argv[2];
 const b = await begin();
@@ -9,12 +9,29 @@ for (const [wide, high, phone, dark] of [[1200, 760, false, false], [412, 860, t
   await b.fresh(wide, high, phone, dark, 2);
   await b.run('at("text").focus(); document.execCommand("insertText", false, "Our school is big. The lesson has started.")');
   await sleep(900);
-  await b.run('at("text").setSelectionRange(15, 15)');
-  await sleep(300);
+  const word = place => b.run(`(() => { const r = new Range(), n = document.querySelector('.line').firstChild; r.setStart(n, ${place}); r.setEnd(n, ${place} + 1); const q = r.getBoundingClientRect(); return [q.x + 2, q.y + q.height / 2]; })()`);
+  const near = () => b.run(`document.querySelector('#near')?.innerText.trim() ?? ''`);
+  const offered = async () => { for (let i = 0; i < 80 && !await near(); i++) await sleep(100); return near(); };
   await b.name('More');
   await sleep(300);
+  check(`${name}: with the menu open the text ${phone ? 'lets the keyboard go' : 'keeps the caret'}`, await b.run(`(document.activeElement === at('text')) === ${!phone}`));
   if (pictures) await b.shot(`${pictures}/others-menu-${name}.png`);
-  await b.name('Other words for “big”');
+  await b.click(wide / 2, 24, phone);
+  await sleep(300);
+  check(`${name}: a tap in the bar closes the menu`, !await b.run(`!!at('panel')`));
+  await b.name('More');
+  await sleep(300);
+  await b.click(6, high - 40, phone);
+  await sleep(300);
+  check(`${name}: and so does one below it`, !await b.run(`!!at('panel')`));
+  check(`${name}: which does not bring the keyboard back`, !phone || await b.run(`document.activeElement !== at('text')`));
+  await b.click(...await word(15), phone);
+  check(`${name}: a tap on a word offers other words`, (await offered()) === 'Other words for “big”', await near());
+  await sleep(200);
+  const seen = await b.run(`(() => { const r = at('near').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; })()`);
+  check(`${name}: the button is on the screen`, seen);
+  if (pictures) await b.shot(`${pictures}/others-near-${name}.png`);
+  await b.press('#near button', phone);
   const found = await come();
   check(`${name}: the word, and more than one meaning`, found[0]?.includes('big') && found.length > 2 && found[1].includes('large'), found.join(' | '));
   await sleep(300);

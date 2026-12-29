@@ -148,6 +148,17 @@ function placeHelp() {
   if (y === under && under + high > room.bottom) scrollBy(0, under + high - room.bottom);
 }
 
+// The button for other words: beside its word where there is a margin, and else at the foot, over the keyboard.
+function placeNear() {
+  const near = at('near'), line = near && at(`line-${near.dataset.line}`);
+  if (!line) return;
+  placeFoot();
+  if (placeSide() < MARGIN) return void (near.style.top = '');
+  const word = rectOf(line, near.dataset.start, near.dataset.end), high = near.offsetHeight;
+  const under = at('checks')?.getBoundingClientRect().bottom + 12 || 0;
+  near.style.top = `${Math.max(under, (word.top + word.bottom - high) / 2) + scrollY}px`;
+}
+
 // The list of all that was found: the open one is at its top, and the text shows the same place.
 function placeReview() {
   const list = at('review'), { line: id, start, end, hue } = list.dataset, line = id && at(`line-${id}`);
@@ -283,6 +294,8 @@ const orders = {
   },
   // The keyboard of a phone goes away: there is something to read.
   rest(box) { if (touch.matches) box.blur(); },
+  // The text has the keys again. On a phone that would bring the keyboard back, so there it waits for a tap.
+  back(box) { if (!touch.matches) orders.focus(box); },
   focus(box) { lightOnly('now'); box.focus({ preventScroll: true }); },
   choose(box, [where]) {
     const [start, end] = where.split(' ').map(Number);
@@ -468,6 +481,7 @@ window.__bw_hooks = {
     updated: placeHelp,
     destroyed: closeWord,
   },
+  near: { mounted: placeNear, updated: placeNear },
   review: { mounted: placeReview, updated: placeReview, destroyed: closeWord },
   text: {
     mounted(box, blood) {
@@ -494,15 +508,19 @@ window.__bw_hooks = {
       document.addEventListener('pointermove', event => {
         if ((event.movementX || event.movementY) && at('desk').classList.contains('busy')) tell('moved', '');
       });
+      // While the text rests nothing has the keys, and Esc still closes what is open.
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && document.activeElement === document.body) tell('escape', '');
+      });
       // A button does not take the caret out of the text, nor the keyboard off a phone.
       document.addEventListener('mousedown', event => {
-        if (event.target.closest('#help, #tools, #toast') && !event.target.closest('input')) event.preventDefault();
+        if (event.target.closest('#help, #tools, #toast, #near') && !event.target.closest('input')) event.preventDefault();
       });
       window.addEventListener('storage', event => { if (event.key?.startsWith('write.')) tell('elsewhere', `${event.key}\n${event.newValue ?? ''}`); });
       for (const touch of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) document.addEventListener(touch, pinch, { passive: true });
       // An iPhone zooms the page even where the style says no.
       document.addEventListener('gesturestart', event => event.preventDefault());
-      new ResizeObserver(() => { keepHeld(); placeSide(); placeHelp(); dim(); }).observe(at('under'));
+      new ResizeObserver(() => { keepHeld(); placeSide(); placeHelp(); placeNear(); dim(); }).observe(at('under'));
       for (const change of ['resize', 'scroll']) visualViewport.addEventListener(change, () => { placeFoot(); placeHelp(); });
       const tellVoice = () => tell('voice', speaks && deviceVoice() ? 'yes' : 'no');
       if (speaks) speechSynthesis.addEventListener('voiceschanged', tellVoice);

@@ -188,12 +188,18 @@ test "a click on dots asks who did it, a name is written, and Enter puts it in" 
     assert !wants_name(d.editor) && d.who.value == ""
 }
 
-test "other words are asked for from the menu, and a click puts one in" {
+test "a click on a word brings up other words for it, and a click puts one in" {
     let d = desk()
     d.did(.Text("A big dog"), 0.0)
-    d.port("at", "3 3 0 text")
     let w = ui.Scene.open<Msg>(256, 700.0, 500.0)
-    on_now(mut w, mut d, .Tell(.Open(.More)))
+    step(mut w, d)
+    let (x, y) = spot(mut w, d, 3)
+    play(mut w, mut d, .Down { x, y })
+    play(mut w, mut d, .Up { x, y })
+    assert !d.editor.near.has
+    d.port("others", "big\na|large,huge|a big house\ta|important|a big day")
+    assert d.editor.near.has
+    step(mut w, d)
     on_now(mut w, mut d, .Tell(.Others))
     d.port("others", "big\na|large,huge|a big house\ta|important|a big day")
     step(mut w, d)

@@ -43,6 +43,9 @@ pub struct Finding {
 /// One thing a word can mean: what could stand in its place, and a few words that show which meaning it is.
 pub struct Sense { offers: Vec<str>, says: str }
 
+/// The word that was tapped or chosen. `has` when there are other words for it: then a button for them comes up.
+struct Near { line: u64 = NONE, start: u64 = 0, end: u64 = 0, was: str = "", has: bool = false }
+
 /// Other words for one that is right already, asked for by whoever writes. Closed while its line is NONE.
 pub struct Others {
     line: u64 = NONE
@@ -161,6 +164,7 @@ pub struct Editor {
     /// How this can become a program of its own here: "ask" the browser, or "apple" where people do it themselves.
     install: str = ""
     others: Others = Others {}
+    near: Near = Near {}
     doer: Doer = Doer {}
 }
 
@@ -184,7 +188,7 @@ pub const NONE: u64 = 0xffffffff
     Version(u64), Versions, GoBack, Install
     Find, Seek, With, Whole, Caps, SeekNext, SeekBack, Replace, ReplaceAll, Replacing
     Key, FindKey, WithKey, GiveBack
-    Others, Swap(u64, u64), WhoDid, Did, DidKey, ByOne(u64), Turn, Fine
+    Away, Others, Swap(u64, u64), WhoDid, Did, DidKey, ByOne(u64), Turn, Fine
 }
 
 /// How long after the last key the words are looked at. Erle's own editor waits 150 ms; here nothing shows while somebody still writes.
@@ -713,7 +717,7 @@ fn close(mut s: Editor, mut cmds: web.Cmds<EditorMsg>) {
     s.open_line = NONE
     shut(mut s)
     s.renaming = 0
-    cmds.port("text", "focus")
+    cmds.port("text", "back")
 }
 
 fn take(mut s: Editor, pick: u64, mut cmds: web.Cmds<EditorMsg>) -> bool {
@@ -937,6 +941,7 @@ pub fn seek(mut s: Editor, go_to: u8, mut cmds: web.Cmds<EditorMsg>) {
 
 /// Closes a panel. Find stays: it is closed with its own cross, or with Esc.
 fn shut(mut s: Editor) {
+    s.near = Near {}
     s.others = Others {}
     s.doer = Doer {}
     if s.panel != .Find { s.panel = .None }
@@ -1228,7 +1233,12 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
             return replace_one(mut s, mut cmds)
         }
         .Take(pick) => return take(mut s, pick, mut cmds)
-        .Others => return open_others(mut s, mut cmds)
+        .Others => {
+            cmds.port("text", "rest")
+            return open_others(mut s, mut cmds)
+        }
+        // Beside an open menu.
+        .Away => close(mut s, mut cmds)
         .Swap(sense, pick) => return swap(mut s, sense, pick, mut cmds)
         .WhoDid => return open_doer(mut s, mut cmds)
         .ByOne(n) => {
@@ -1290,9 +1300,11 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
             return editor_on(mut s, .Open(.Past), ev, mut cmds)
         }
         .Open(panel) => {
+            s.near = Near {}
             s.others = Others {}
             s.doer = Doer {}
             s.panel = if s.panel == panel { .None } else { panel }
+            if s.panel != .None { cmds.port("text", "rest") }
             s.find.at = 0
             s.open_line = NONE
             s.renaming = 0
@@ -1499,6 +1511,10 @@ pub fn editor_hear(mut s: Editor, move event: web.HostEvent, mut cmds: web.Cmds<
             "typed" => typed(mut s, p.data, mut cmds)
             "at" => went_to(mut s, p.data, false, mut cmds)
             "tap" => went_to(mut s, p.data, true, mut cmds)
+            "escape" => {
+                close(mut s, mut cmds)
+                true
+            }
             "seen" => {
                 let part = p.data.split(" ")
                 if part.len() == 2 {
@@ -1725,6 +1741,25 @@ fn open_others(mut s: Editor, mut cmds: web.Cmds<EditorMsg>) -> bool {
     true
 }
 
+/// Keeps the button for other words at the word that was tapped or chosen, and says whether it looks different now.
+fn look_near(mut s: Editor, had: str, tap: bool, mut cmds: web.Cmds<EditorMsg>) -> bool {
+    let free = s.open_line == NONE && s.others.line == NONE && s.doer.line == NONE && s.panel == .None
+    let near = Near {}
+    if free && word_here(s) is .Some(place) {
+        let (i, _start, from, to) = place
+        near = Near { line: s.lines[i].id, start: from, end: to, was: cut(s.lines[i].text, from, to) }
+    }
+    if near.line != NONE && near.line == s.near.line && near.start == s.near.start && near.was == s.near.was { return false }
+    if near.line != NONE && (tap || s.until > s.caret) {
+        cmds.port("engine", "others\n${small(near.was)}")
+        let same = near.was == had
+        s.near = move near
+        return !had.is_empty() && !same
+    }
+    s.near = Near {}
+    !had.is_empty()
+}
+
 const HAVE: Vec<str> = ["have", "has", "had", "having", "been", "be", "being", "is", "are", "was", "were"]
 
 /// "have", "was" and the like: after them it is "begun" and not "began".
@@ -1743,7 +1778,13 @@ fn after_have(text: str, at: u64) -> bool {
 /// The answer: the word, and then a line for it: each meaning is its kind, the words and an example, with | between.
 fn hear_others(mut s: Editor, data: str) -> bool {
     let at = data.find("\n") catch { _ => return false }
-    if s.others.line == NONE || s.others.came || small(s.others.was) != data[0..at] { return false }
+    if s.others.line == NONE {
+        if s.near.line == NONE || small(s.near.was) != data[0..at] { return false }
+        let rest = data[at + 1..data.len()].clone()
+        s.near.has = !rest.is_empty() && rest != "lost"
+        return s.near.has
+    }
+    if s.others.came || small(s.others.was) != data[0..at] { return false }
     let text = ""
     for line in s.lines { if line.id == s.others.line { text = line.text.clone() } }
     let have = after_have(text, s.others.start)
@@ -1881,8 +1922,15 @@ fn hear_passives(mut s: Editor, data: str) -> bool {
     false
 }
 
-/// The caret went somewhere else. A tap on words that are marked as passive asks who did it.
+/// The caret went somewhere else, and with it the button for other words.
 fn went_to(mut s: Editor, data: str, tap: bool, mut cmds: web.Cmds<EditorMsg>) -> bool {
+    let had = if s.near.has { s.near.was.clone() } else { "" }
+    let changed = went(mut s, data, tap, mut cmds)
+    look_near(mut s, had, tap, mut cmds) || changed
+}
+
+/// A tap on words that are marked as passive asks who did it.
+fn went(mut s: Editor, data: str, tap: bool, mut cmds: web.Cmds<EditorMsg>) -> bool {
     let changed = moved(mut s, data, tap, mut cmds)
     if !tap || s.open_line != NONE || s.until > s.caret { return changed }
     let start: u64 = 0

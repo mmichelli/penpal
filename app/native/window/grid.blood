@@ -111,8 +111,8 @@ fn icons() -> Vec<Icon> {
     let out = Vec.new<Icon>()
     for path in [mix.TEXTS, mix.FIND, mix.MORE, mix.UP, mix.DOWN, mix.CROSS, SIDEBAR] { out.push(Icon { path: path.clone(), tone: .Ink, size: 24.0 }) }
     for path in [mix.BACK, mix.ON, mix.UNDO] { out.push(Icon { path: path.clone(), tone: .Soft, size: 22.0 }) }
-    for path in [mix.TEXTS, mix.FIND, mix.BIN, mix.BACK, mix.COPY, mix.LOOKS, mix.KEYS, mix.IGNORE, mix.BOOK, mix.FOLDER, mix.SAVE, mix.PLUS, mix.SWAP, mix.TURN] { out.push(Icon { path: path.clone(), tone: .Soft, size: ICON }) }
-    for path in [mix.PLUS, mix.BACK, mix.TEXTS] { out.push(Icon { path: path.clone(), tone: .Purple, size: ICON }) }
+    for path in [mix.TEXTS, mix.FIND, mix.BIN, mix.BACK, mix.COPY, mix.LOOKS, mix.KEYS, mix.IGNORE, mix.BOOK, mix.FOLDER, mix.SAVE, mix.PLUS, mix.TURN] { out.push(Icon { path: path.clone(), tone: .Soft, size: ICON }) }
+    for path in [mix.PLUS, mix.BACK, mix.TEXTS, mix.SWAP] { out.push(Icon { path: path.clone(), tone: .Purple, size: ICON }) }
     out.push(Icon { path: mix.TICK, tone: .Purple, size: 18.0 })
     move out
 }

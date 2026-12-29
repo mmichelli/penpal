@@ -261,6 +261,7 @@ fn paper(d: Desk, mut v: ui.View<Msg>, p: Paint, at: Place, w: f32, h: f32) {
             }
             over(mut v, "ask-at", x, place) { mut v => asks_card(d, mut v, p, parts, most) }
         }
+        if d.editor.near.has { near(d, mut v, p, at, rows, down, high, w, h) }
     }
     let page = std.num.max<u64>(1, (h / high).to_u64() - 1)
     let caret = d.box.caret
@@ -280,6 +281,34 @@ fn paper(d: Desk, mut v: ui.View<Msg>, p: Paint, at: Place, w: f32, h: f32) {
             .Blur => .Send(.Did { act: .Awake(false), top })
             _ => .Pass
         }
+    }
+}
+
+/// The button for other words: beside its word where there is a margin, and else at the foot.
+fn near(d: Desk, mut v: ui.View<Msg>, p: Paint, at: Place, rows: Vec<Row>, down: f32, high: f32, w: f32, h: f32) {
+    let from: u64 = 0
+    for one in rows {
+        if one.line < d.editor.lines.len() && d.editor.lines[one.line].id == d.editor.near.line {
+            from = one.start + mix.byte_at(d.editor.lines[one.line].text, d.editor.near.start)
+            break
+        }
+    }
+    let name = fitting(mut v, "Other words for “${d.editor.near.was}”", normal(BODY), HELP - LEFT * 2.0 - ICON - 10.0)
+    let wide = v.measure_text(name, normal(BODY)).ceil() + LEFT * 2.0 + ICON + 10.0
+    let x = at.left + at.room + EDGE + AWAY
+    let y = std.num.max<f32>(CHECKS_TOP + CHECKS + 12.0, down + (row_at(rows, from).to_f32() + 0.5) * high - ROW / 2.0)
+    if !at.margin {
+        x = ((w - wide) / 2.0).round()
+        y = h - ROW - if d.editor.says.is_empty() { 20.0 } else { 88.0 }
+    }
+    let look = v.style(ui.Style { bg: .Some(p.card), hover_bg: .Some(p.hover), radius: ROUND_CARD, border_w: 1.0, border: .Some(p.line) })
+    let ink = v.style(ui.Style { color: .Some(p.ink), font: normal(BODY) })
+    over(mut v, "near-at", x, y) { mut v =>
+        v.row("near", ui.Box { style: look, w: .Fixed(wide), h: .Fixed(ROW), gap: 10.0, align: .Center, pad: ui.Insets.xy(LEFT, 0.0) }) { mut v =>
+            icon(d, mut v, mix.SWAP, .Purple, ICON)
+            v.text("name", name, ink)
+        }
+        v.on_click(.Tell(.Others))
     }
 }
 

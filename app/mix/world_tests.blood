@@ -303,6 +303,43 @@ test "a becomes an where the other word needs it, and Undo gives both back" {
     assert !says_vowel("universal") && !says_vowel("one-off") && !says_vowel("huge")
 }
 
+test "a tap on a word offers other words for it, until something is written" {
+    let w = with_checker()
+    write(mut w, "A big dog.", 10)
+    rest(mut w)
+    hear(mut w, "tap", "3 3 0 text")
+    assert !w.page.near.has
+    hear(mut w, "others", "dog\nn|hound|x")
+    assert !w.page.near.has
+    hear(mut w, "others", "big\na|large|a big city")
+    assert w.page.near.has && w.page.near.was == "big"
+    // The page tells the same place again when the keyboard goes.
+    hear(mut w, "at", "3 3 0 text")
+    assert w.page.near.has
+    hear(mut w, "at", "8 8 0 text")
+    assert !w.page.near.has
+    // A word without any has no button, and neither has a list that did not come.
+    hear(mut w, "tap", "8 8 0 text")
+    hear(mut w, "others", "dog\n")
+    hear(mut w, "others", "dog\nlost")
+    assert !w.page.near.has
+    // A word that is chosen, without a tap.
+    hear(mut w, "at", "2 5 0 text")
+    hear(mut w, "others", "big\na|large|a big city")
+    assert w.page.near.has
+    write(mut w, "A bigg dog.", 6)
+    assert !w.page.near.has
+}
+
+test "a tap beside the menu closes it" {
+    let w = with_checker()
+    write(mut w, "A big dog.", 10)
+    does(mut w, .Open(.More))
+    assert w.page.panel == .More
+    does(mut w, .Away)
+    assert w.page.panel == .None
+}
+
 test "an old answer, or one after the card was closed, shows nothing" {
     let w = others_for("A big dog.", 3, "small\na|little|x")
     assert !w.page.others.came
