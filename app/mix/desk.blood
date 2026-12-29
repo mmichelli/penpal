@@ -873,7 +873,7 @@ pub fn editor_draw(s: Editor, mut v: web.View<EditorMsg>) {
             v.on_keydown(.Key)
             v.div { v =>
                 v.class("bar")
-                opener(mut v, s, "Your texts", TEXTS, .Texts)
+                if s.lent.is_empty() { opener(mut v, s, "Your texts", TEXTS, .Texts) } else { button(mut v, s.lent, .GiveBack) }
                 v.span { v => v.class("grow") }
                 if s.left > 0 || s.some { checks(mut v, s) }
                 v.span { v => v.class("grow") }

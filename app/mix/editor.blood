@@ -96,6 +96,8 @@ pub struct Editor {
     no_room: bool = false
     find: Finding = Finding {}
     voice: bool = false
+    /// The text belongs to another app and goes back there: what the button for that says. Empty on a page of its own.
+    lent: str = ""
     speaking: bool = false
     /// Where the voice goes on, and where it stops.
     say_at: u64 = 0
@@ -144,7 +146,7 @@ pub const NONE: u64 = 0xffffffff
     NewText, GoTo(u64), Drop(u64), Rename(u64), Renamed, Search, AskWipe, Wipe
     Version(u64), Versions, GoBack, Install
     Find, Seek, With, Whole, Caps, SeekNext, SeekBack, Replace, ReplaceAll, Replacing
-    Key, FindKey, WithKey
+    Key, FindKey, WithKey, GiveBack
 }
 
 /// How long after the last key the words are looked at. Erle's own editor waits 150 ms; here nothing shows while somebody still writes.
@@ -1207,6 +1209,10 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
         .Space(n) => { s.look.space = n }
         .Wide(n) => { s.look.wide = n }
         .Light(n) => { s.look.light = n }
+        .GiveBack => {
+            cmds.port("text", "give\n${s.text}")
+            false
+        }
         .Focus => {
             s.look.focus = 1 - s.look.focus
             tell_caret(s, false, mut cmds)
@@ -1476,6 +1482,10 @@ pub fn editor_hear(mut s: Editor, move event: web.HostEvent, mut cmds: web.Cmds<
             }
             "printed" => {
                 s.paper = false
+                true
+            }
+            "lent" => {
+                s.lent = p.data.clone()
                 true
             }
             "voice" => {

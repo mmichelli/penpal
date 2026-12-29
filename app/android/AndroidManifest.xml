@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="no.michelli.penpal">
+    <!-- No permissions at all. Without the one for the internet Android itself keeps every text on the phone. -->
+    <application
+        android:label="Penpal"
+        android:icon="@drawable/icon"
+        android:allowBackup="false"
+        android:theme="@style/Page">
+
+        <activity android:name=".Page" android:exported="true"
+                  android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode|density"
+                  android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+
+        <!-- "Penpal" in the menu over marked text, in every app that shows that menu. -->
+        <activity android:name=".Lent" android:exported="true"
+                  android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode|density"
+                  android:windowSoftInputMode="adjustResize"
+                  android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/plain"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

@@ -240,6 +240,8 @@ if (matchMedia('(display-mode: standalone)').matches) navigator.storage?.persist
 
 let voice = 0;
 const speaks = 'speechSynthesis' in window;
+// Inside the app for Android this page has somebody to talk to: see android/.
+const app = window.penpal;
 const orders = {
   // Changes a part of the text as if it was typed, so the browser's own undo still works.
   put(box, [start, end, moves, ...rest]) {
@@ -292,7 +294,9 @@ const orders = {
     field.focus();
     field.select();
   },
+  give(box, lines) { app.give(lines.join('\n')); },
   file(box, [name, ...rest]) {
+    if (app) return app.save(name, rest.join('\n'));
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([rest.join('\n')], { type: 'text/plain' }));
     link.download = name;
@@ -328,8 +332,8 @@ const orders = {
   },
   // Some phones go on at once, and have the page for paper only a moment later.
   print() {
-    addEventListener('afterprint', () => tell('printed', ''), { once: true });
-    print();
+    addEventListener(app ? 'focus' : 'afterprint', () => tell('printed', ''), { once: true });
+    if (app) app.print(); else print();
   },
   saved(box, [where, ...rest]) {
     const [note, sure] = where.split(' ');
@@ -379,6 +383,17 @@ const orders = {
   },
 };
 
+// In the app a worker can't reach the files, but the page can: see android/worker.js.
+function bringTo(worker) {
+  worker.addEventListener('message', async event => {
+    const { bring } = event.data;
+    if (!bring) return;
+    event.stopImmediatePropagation();
+    const bytes = await fetch(bring).then(answer => answer.arrayBuffer()).catch(() => null);
+    worker.postMessage({ brought: bring, bytes }, bytes ? [bytes] : []);
+  });
+}
+
 let checker = null, model = null, late = 0, slow = 0;
 // With `all` the whole checker, also where there is little memory.
 function startChecker(all) {
@@ -391,8 +406,10 @@ function startChecker(all) {
   // The rules in one worker and the model in another: the rules answer at once, also while the model reads.
   const alone = !all && navigator.deviceMemory <= 2;
   checker = new Worker('worker.js', { name: alone ? 'small' : 'rules' });
+  if (app) bringTo(checker);
   if (!alone) {
     model = new Worker('worker.js', { name: 'model' });
+    if (app) bringTo(model);
     model.onerror = () => { clearTimeout(slow); tell('help', 'part'); };
     const { port1, port2 } = new MessageChannel();
     checker.postMessage(port1, [port1]);
@@ -459,6 +476,7 @@ window.__bw_hooks = {
       if (speaks) speechSynthesis.addEventListener('voiceschanged', tellVoice);
       tellVoice();
       canInstall();
+      if (app?.lent()) tell('lent', app.lent());
     },
     onPort(box, data) {
       const [order, ...rest] = data.split('\n');

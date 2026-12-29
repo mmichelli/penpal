@@ -45,3 +45,15 @@ for the checker.
 The full checker is [Erle](https://github.com/mmichelli/erle) (MIT), with [Harper](https://github.com/Automattic/harper)
 (Apache 2.0) for the dictionary and the rules, and [tract](https://github.com/sonos/tract) (MIT or Apache 2.0) to run
 the model. The pages run on [blood-web](https://github.com/anomalyco/blood-web) (MIT).
+
+## The app for Android
+
+`android/build.sh` puts `write/` in an app, `out/penpal.apk`. It needs Android's own tools and a JDK, and takes a few seconds. What people see is the same page, so all of it is Blood. Blood can't make the classes that Android starts an app with yet, so there is a small door in Java:
+
+- `Page.java` opens the editor, and saves, opens and prints for it.
+- `Lent.java` is "Penpal" in the menu over marked text in other apps. The text is put right and goes back where it came from. It is kept apart from people's own texts.
+- `worker.js` lets the page hand the checker its files.
+
+The app asks for no permissions, not even the internet. So Android itself makes sure that no text leaves the phone. That also means links open in the phone's browser.
+
+Without `KEY` it is signed with a key for trying out. An app for others needs a key of its own from the first day, because Android only takes a new version that is signed with the same key.
