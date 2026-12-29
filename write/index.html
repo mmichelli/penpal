@@ -297,6 +297,8 @@ td { padding: 6px 0; }
 #state.loud { color: var(--ink); border: 2px solid var(--sure); z-index: 5; }
 #desk:has(#toast) #state:not(.loud), #desk:has(.help[data-low]) #state:not(.loud) { display: none; }
 
+/* Where a keyboard can come and make the window lower, nothing above the text goes by the height. */
+@media (pointer: coarse) { #under, #text { padding-top: 88px; } }
 @media (max-width: 760px) {
   #under, #text { padding: 76px 20px 55vh; }
   #state { display: flex; align-items: center; }
@@ -309,7 +311,6 @@ td { padding: 6px 0; }
   #desk:has(#review) #toast { display: none; }
   #desk:has(#checks) #state:not(.loud) { bottom: 76px; }
 }
-@media (max-height: 520px) { #under, #text { padding-top: 64px; } }
 @media (prefers-reduced-motion: no-preference) {
   .bar, #state { transition: opacity .5s 1.2s; }
   .bar:hover, .bar:focus-within { transition-delay: 0s; }

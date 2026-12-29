@@ -1,4 +1,4 @@
-// Two fingers make the text bigger, and the page stays as it is.
+// On a touch screen: two fingers make the text bigger, and the page stays as it is. A keyboard that comes moves nothing.
 import { begin, sleep, check, done } from './browser.mjs';
 const b = await begin();
 await b.fresh(390, 780, true);
@@ -36,4 +36,15 @@ await touch('touchStart', 600);
 for (let y = 580; y >= 300; y -= 20) { await touch('touchMove', y); await sleep(16); }
 await touch('touchEnd'); await sleep(400);
 check('one finger still scrolls', await b.run('scrollY') > before + 100, `${before} ${await b.run('scrollY')}`);
+
+// Some browsers make the window lower when the keyboard comes.
+const top = () => b.run(`(({ top }) => top + parseFloat(getComputedStyle(at('text')).paddingTop))(at('text').getBoundingClientRect())`);
+for (const [name, wide, high, left] of [['phone', 384, 780, 318], ['phone on its side', 780, 384, 200], ['tablet', 820, 1180, 700]]) {
+  await b.fresh(wide, high, true);
+  await b.run('at("text").focus()');
+  const was = await top();
+  await b.size(wide, left, true);
+  await sleep(300);
+  check(`the keyboard does not move the text: ${name}`, await top() === was, `${was} ${await top()}`);
+}
 await done(b);
