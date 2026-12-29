@@ -1,0 +1,83 @@
+# Builds Penpal for Windows, tests it there, and takes pictures of it while somebody writes in it.
+name: Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, windows]
+    paths: [app/native/**, app/mix/**, app/checker/**, app/engine/**, .github/workflows/windows.yml, .github/windows/**]
+permissions:
+  contents: read
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  BLOOD_VERSION: 0.0.25
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      # The same program is not built and tested twice.
+      - uses: actions/cache@v6
+        id: made
+        with:
+          path: app/out/penpal-windows
+          key: made-${{ hashFiles('app/native/**', 'app/mix/**', 'app/checker/**', 'app/engine/Cargo.lock', 'app/engine/*.patch', 'app/engine/get-*.sh', 'app/engine/src/**', 'app/site/icons/**', 'fonts/**', 'words.json', 'drawings/**') }}
+      - name: The window kit
+        if: steps.made.outputs.cache-hit != 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: anomalyco/blood
+          ref: v0.0.25
+          path: kit
+          sparse-checkout: |
+            pkg
+            tools/install
+      - uses: actions/cache@v6
+        if: steps.made.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/.cargo/registry
+            app/engine/target
+          key: checker-${{ hashFiles('app/engine/Cargo.lock', 'app/engine/*.patch', 'app/engine/get-*.sh', 'app/engine/src/**') }}
+          restore-keys: checker-
+      - name: Blood
+        if: steps.made.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          & kit/tools/install/install.ps1 -Version $env:BLOOD_VERSION
+          "$env:LOCALAPPDATA\Programs\Blood\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+          "C:\Program Files\LLVM\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+      - name: The checker's source
+        if: steps.made.outputs.cache-hit != 'true'
+        run: cd app/engine && ./get-erle.sh && ./get-parts.sh
+      - name: The model, the same as on the web page
+        if: steps.made.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p model
+          gunzip -c write/checker-layers-*.gz > model/layers.onnx
+          gunzip -c write/checker-table-*.gz > model/table.bin
+          gunzip -c write/checker-words-*.gz > model/words.json
+      - name: Build
+        if: steps.made.outputs.cache-hit != 'true'
+        run: cd app && blood pkg fetch && KIT="$(cygpath -m "$PWD/../kit/pkg")" MODEL="$(cygpath -m "$PWD/../model")" blood run make.main
+      - name: Tests
+        if: steps.made.outputs.cache-hit != 'true'
+        run: cd app/out/native && blood test window
+      - name: Write in it
+        shell: pwsh
+        run: .github/windows/try.ps1
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures
+          path: pictures
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Penpal-for-Windows
+          path: app/out/penpal-windows

@@ -3,6 +3,9 @@ Package {
     name: "window"
     src: "."
     entry: "window.main"
+    windows: Windows { icon: "penpal.ico", product: "Penpal", description: "Penpal" }
+    // On Windows a window program, so that no black window with it opens behind it.
+    ffi: Ffi { windows: Link { ld_flags: ["-Wl,/SUBSYSTEM:WINDOWS"] } }
     caps: [.Fs, .Env, .Process, .Stdio, .Clock]
     test_caps: []
     deps: [

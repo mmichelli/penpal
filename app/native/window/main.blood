@@ -2,15 +2,31 @@
 /// `penpal fix` does the same without a window, for what is sure.
 namespace window
 
+/// Where things are. On Linux the programs are in `bin`, and on Windows the one to start stands at the top.
+fn Places.now() -> Places needs { std.sys.Fs, std.sys.Env, std.sys.Process } fails { std.sys.IoError } {
+    let program = slashes(std.sys.Fs.resolve(std.sys.Process.self_path()?)?)
+    let own = std.sys.home_dir() ?? "."
+    let (home, checker, texts) = if std.os.windows() {
+        let home = above(program)
+        (home.clone(), "$home/penpal-checker.exe", "${std.os.env("LOCALAPPDATA") ?? own}/Penpal")
+    } else {
+        let home = above(above(program))
+        (home.clone(), "$home/bin/penpal-checker", "$own/.local/share/penpal")
+    }
+    Places { share: "$home/share/penpal", checker, texts: std.os.env("PENPAL_TEXTS") ?? texts }
+}
+
+struct Places { share: str, checker: str, texts: str }
+
 /// The checker: a program of its own beside this one, so that writing never waits for it.
 struct Ear {
     child: std.sys.IoChild
     got: std.bytes.Bytes
 }
 
-fn start_checker(folder: str) -> Option<Ear> needs { std.sys.Process } {
-    let cmd = std.sys.command("$folder/bin/penpal-checker")
-    std.sys.arg(mut cmd, "$folder/share/penpal")
+fn start_checker(at: Places) -> Option<Ear> needs { std.sys.Process } {
+    let cmd = std.sys.command(at.checker)
+    std.sys.arg(mut cmd, at.share)
     let options = std.sys.SpawnOptions { stdin: .Pipe, stdout: .Capture, stderr: .Null, own_group: false, reset_sigpipe: true }
     let child = std.sys.spawn_io(cmd, options) catch { std.sys.IoError { .. } => return .None }
     .Some(Ear { child: move child, got: std.bytes.Bytes.new() })
@@ -95,6 +111,10 @@ fn Shelf.set(mut s: Shelf, key: str, value: str) needs { std.sys.Fs } {
 const DOOR: str = "door"
 
 fn prefers_dark() -> bool needs { std.sys.Process } {
+    if std.os.windows() {
+        let said = words(ask("reg", ["query", "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "/v", "AppsUseLightTheme"]))
+        return said.trim().ends_with("0x0")
+    }
     words(ask("gsettings", ["get", "org.gnome.desktop.interface", "color-scheme"])).contains("dark")
 }
 
@@ -122,9 +142,9 @@ fn on(mut d: Desk, move msg: Msg, mut cmds: ui.Cmds<Msg>) {
 }
 
 /// Shows the window until it is closed, and gives back what goes to the other program.
-fn show(home: str, folder: str, lent: Option<Marked>, file: str) -> Option<str> needs { std.sys.Env, std.sys.Stdio, ui.WindowHost, std.sys.Fs, std.sys.Process, std.sys.Clock } {
-    let rules = std.sys.Fs.read_text("$home/share/penpal/rules.txt") catch { _ => "" }
-    let shelf = Shelf { folder: folder.clone(), lent: .None }
+fn show(at: Places, lent: Option<Marked>, file: str) -> Option<str> needs { std.sys.Env, std.sys.Stdio, ui.WindowHost, std.sys.Fs, std.sys.Process, std.sys.Clock } {
+    let rules = std.sys.Fs.read_text("${at.share}/rules.txt") catch { _ => "" }
+    let shelf = Shelf { folder: at.texts.clone(), lent: .None }
     let d = Desk.open(rules)
     d.dark = prefers_dark()
     if lent is .Some(m) {
@@ -132,12 +152,12 @@ fn show(home: str, folder: str, lent: Option<Marked>, file: str) -> Option<str> 
         d.port("lent", if m.window.is_empty() { "Copy and close" } else { "Put it back" })
     }
     if lent is .None {
-        d.files = Files.from(shelf.get("write.files"), shelf.get("write.folder"), std.sys.home_dir() ?? "/")
+        d.files = Files.from(shelf.get("write.files"), shelf.get("write.folder"), slashes(std.sys.home_dir() ?? "/"))
         for i in 0..d.files.ties.len() { d.files.ties[i].saved = shelf.get("write.disk.${d.files.ties[i].note}") }
         if !file.is_empty() { d.todo.push(.Read { path: file.clone(), why: .Open }) }
     }
     d.begin()
-    let ear = start_checker(home)
+    let ear = start_checker(at)
     if ear is .None { d.port("help", "failed") }
     // The checker still has something to say: it is getting ready, or it was asked something.
     let waits = true
@@ -146,14 +166,17 @@ fn show(home: str, folder: str, lent: Option<Marked>, file: str) -> Option<str> 
     let given: Option<str> = .None
     let r = ui.app.Runner.open<ui.app.Main, Msg>()
     defer r.close()
-    r.font(PLAIN, "Inter")
-    r.font(HEAVY, "Inter", 2)
+    r.font(PLAIN, "${at.share}/inter-regular.ttf")
+    r.font(HEAVY, "${at.share}/inter-semibold.ttf")
     let begun = false
     loop {
         let listens = waits && ear is .Some(_)
         let small = lent is .Some(_)
-        let more = r.next(mut d, { _s, mut sh =>
-            if small { sh.window(ui.app.MAIN, "Penpal", 760.0, 560.0) } else { sh.window(ui.app.MAIN, "Penpal", 1160.0, 800.0) }
+        let more = r.next(mut d, { s, mut sh =>
+            let looks = if small { ui.app.WindowSpec.standard(760.0, 560.0) } else { ui.app.WindowSpec.standard(1160.0, 800.0) }
+            // The system draws the top of the window, light or dark as the rest of it.
+            looks.theme = if is_dark(s) { .Dark } else { .Light }
+            sh.window_with(ui.app.MAIN, "Penpal", looks)
             if due > 0 { sh.at("pause", due, .Wake) }
             if !small { sh.every("door", std.time.seconds(1), .Wake) }
             if listens { sh.every("ear", std.time.millis(15), .Wake) }
@@ -169,10 +192,10 @@ fn show(home: str, folder: str, lent: Option<Marked>, file: str) -> Option<str> 
         }
         let changed = false
         // Penpal was started once more: the file it was started with is opened here.
-        let knocked = if small { false } else { std.sys.Fs.exists("$folder/$DOOR") catch { _ => false } }
+        let knocked = if small { false } else { std.sys.Fs.exists("${at.texts}/$DOOR") catch { _ => false } }
         if knocked {
-            let path = std.sys.Fs.read_text("$folder/$DOOR") catch { _ => "" }
-            std.sys.Fs.remove("$folder/$DOOR") catch { _ => {} }
+            let path = std.sys.Fs.read_text("${at.texts}/$DOOR") catch { _ => "" }
+            std.sys.Fs.remove("${at.texts}/$DOOR") catch { _ => {} }
             if !path.is_empty() { d.todo.push(.Read { path, why: .Open }) }
         }
         if due > 0 && r.now_ns() >= due {
@@ -269,34 +292,34 @@ fn show(home: str, folder: str, lent: Option<Marked>, file: str) -> Option<str> 
 }
 
 /// Opens what is marked in another program, or all of the field, and puts it back.
-fn lend(home: str, folder: str) needs { std.sys.Env, std.sys.Stdio, ui.WindowHost, std.sys.Fs, std.sys.Process, std.sys.Clock } {
+fn lend(at: Places) needs { std.sys.Env, std.sys.Stdio, ui.WindowHost, std.sys.Fs, std.sys.Process, std.sys.Clock } {
     let marked = take()
-    if show(home, folder, .Some(marked.clone()), "") is .Some(text) { let _ = put(marked, text) }
+    if show(at, .Some(marked.clone()), "") is .Some(text) { let _ = put(marked, text) }
 }
 
 pub fn main() -> u8 {
     provide { std.sys.Host, ui.WindowHost } {
         try {
-            let program = std.sys.Fs.resolve(std.sys.Process.self_path()?)?
-            let home = std.path.normalize("$program/../..")
-            let folder = std.os.env("PENPAL_TEXTS") ?? "${std.sys.home_dir() ?? "."}/.local/share/penpal"
-            std.sys.Fs.make_dir_all(folder)?
+            let at = Places.now()?
+            std.sys.Fs.make_dir_all(at.texts)?
             let args = std.os.args()
+            // Texts of other programs are not reached on Windows yet.
+            if std.os.windows() && args.len() > 0 && (args[0] == "lend" || args[0] == "fix") { return 1 }
             if args.len() > 0 && args[0] == "lend" {
-                lend(home, folder)
+                lend(at)
                 return 0
             }
             if args.len() > 0 && args[0] == "fix" {
-                fix(home, folder)
+                fix(at)
                 return 0
             }
             let file = if args.len() > 0 { real(args[0]) } else { "" }
             // Two windows would write over each other's texts, so there is only one.
-            let lock = std.sys.Fs.open("$folder/lock", .ReadWriteCreate)?
+            let lock = std.sys.Fs.open("${at.texts}/lock", .ReadWriteCreate)?
             let first = true
             std.sys.Fs.lock(lock, .ExclusiveNonBlocking) catch { _ => first = false }
-            if first { let _ = show(home, folder, .None, file) } else {
-                std.sys.Fs.write("$folder/$DOOR", std.bytes.of_str(file)) catch { std.sys.IoError { .. } => {} }
+            if first { let _ = show(at, .None, file) } else {
+                std.sys.Fs.write("${at.texts}/$DOOR", std.bytes.of_str(file)) catch { std.sys.IoError { .. } => {} }
                 let _ = ask("hyprctl", ["dispatch", "hl.dsp.focus({ window = \"title:^Penpal$$\" })"])
             }
             std.sys.Fs.close(move lock)?

@@ -1,13 +1,12 @@
-/// Puts Penpal for Linux together in `out/penpal`. Run in `app`: `blood run make.main`, with these in the environment:
+/// Puts Penpal for Linux together in `out/penpal`, and on Windows the one for Windows. Run in `app`: `blood run make.main`, with these in the environment:
 ///   BLOOD  the compiler, where it is not just `blood`
 ///   KIT    `pkg` of Blood's own repository, at the version of the compiler: its window kit is in there
-///   WGPU   the whole path of wgpu-native 29.0.1.1, unpacked: it draws on the graphics card
+///   WGPU   on Linux: the whole path of wgpu-native 29.0.1.1, unpacked: it draws on the graphics card
 ///   MODEL  the folder with layers.onnx, table.bin and words.json
 namespace make
 
 struct Failed { why: str }
 
-const OUT: str = "out/penpal"
 const WORK: str = "out/native"
 /// What the kit needs of the packages in Blood's repository.
 const KIT_PARTS: [str; 8] = ["abi", "color", "gpu", "motion", "verify", "ui", "svg", "xml"]
@@ -22,29 +21,45 @@ fn run(folder: str, program: str, args: Vec<str>) needs { std.sys.Process, std.s
     let _ = std.sys.Process.run(cmd) catch { std.sys.Nonzero { .. } => fail Failed { why: "$program did not work" }, _ => ? }
 }
 
+/// All of a folder, in place of what was there.
+fn copy_all(from: str, to: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    if std.sys.Fs.exists(to)? { std.sys.Fs.remove_tree(to)? }
+    std.sys.Fs.make_dir_all(to)?
+    for one in std.sys.Fs.list(from)? {
+        if one.name.starts_with(".") { continue }
+        if one.kind is .Dir { copy_all("$from/${one.name}", "$to/${one.name}")? } else { copy("$from/${one.name}", "$to/${one.name}")? }
+    }
+}
+
+fn copy(from: str, to: str) needs { std.sys.Fs } fails { std.sys.IoError } { let _ = std.sys.Fs.copy_file(from, to)? }
+
 fn need(name: str) -> str needs { std.sys.Env } fails { Failed } {
     std.os.env(name) catch { std.NotFound { .. } => fail Failed { why: "$name is missing: see native/make/make.blood" } }
 }
 
-/// The kit has to be part of the same workspace, for only there it may use a wgpu that is not installed.
-fn gather(kit: str, wgpu: str) needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, Failed } {
-    std.sys.Fs.make_dir_all("$WORK/pkg")?
-    for part in KIT_PARTS { run(".", "rsync", ["-a", "--delete", "$kit/$part/", "$WORK/pkg/$part/"])? }
-    for part in ["mix", "checker", "native/window"] {
-        let name = part.replace("native/", "")
-        run(".", "rsync", ["-a", "--delete", "$part/", "$WORK/$name/"])?
-    }
-    // The kit brings its own copy of `verify`.
-    let mix = std.sys.Fs.read_text("$WORK/mix/package.blood")?
-    std.sys.write_text("$WORK/mix/package.blood", mix.replace("name: \"verify\", source: .Blood", "name: \"verify\""))?
-    // The kit looks for wgpu in /usr/local. Here it gets the one in WGPU, and only as a part to build in, so that the program needs no file of it.
+/// The kit looks for wgpu in /usr/local. Here it gets the one in WGPU, and only as a part to build in, so that the program needs no file of it.
+fn bring_wgpu(wgpu: str) needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, Failed } {
+    copy_all("$wgpu/include", "$WORK/pkg/ui/wgpu/include")?
     std.sys.Fs.make_dir_all("$WORK/pkg/ui/wgpu/lib")?
-    run(".", "rsync", ["-a", "$wgpu/include", "$WORK/pkg/ui/wgpu/"])?
-    run(".", "cp", ["$wgpu/lib/libwgpu_native.a", "$WORK/pkg/ui/wgpu/lib/"])?
+    copy("$wgpu/lib/libwgpu_native.a", "$WORK/pkg/ui/wgpu/lib/libwgpu_native.a")?
     let ui = std.sys.Fs.read_text("$WORK/pkg/ui/package.blood")?
     let there = ui.replace("include_dirs: [\"linux\",", "include_dirs: [\"wgpu/include\", \"linux\",").replace("\"-I/usr/local/include\"", "\"-DUI_LINUX_HAS_WGPU=1\"").replace("\"-L/usr/local/lib\", \"-Wl,-rpath,/usr/local/lib\"", "\"-Lwgpu/lib\"")
     if !there.contains("wgpu/include") || !there.contains("wgpu/lib") { fail Failed { why: "this version of the kit names its libraries in another way" } }
     std.sys.write_text("$WORK/pkg/ui/package.blood", there)?
+}
+
+/// The kit has to be part of the same workspace, for only there it may use a wgpu that is not installed.
+fn gather(kit: str) needs { std.sys.Env, std.sys.Fs } fails { std.sys.IoError, std.Malformed, Failed } {
+    std.sys.Fs.make_dir_all("$WORK/pkg")?
+    for part in KIT_PARTS { copy_all("$kit/$part", "$WORK/pkg/$part")? }
+    for part in ["mix", "checker", "native/window"] {
+        copy_all(part, "$WORK/${part.replace("native/", "")}")?
+    }
+    copy("site/icons/penpal.ico", "$WORK/window/penpal.ico")?
+    // The kit brings its own copy of `verify`.
+    let mix = std.sys.Fs.read_text("$WORK/mix/package.blood")?
+    std.sys.write_text("$WORK/mix/package.blood", mix.replace("name: \"verify\", source: .Blood", "name: \"verify\""))?
+    if !std.os.windows() { bring_wgpu(need("WGPU")?)? }
     let members: Vec<str> = ["window", "mix", "checker"]
     for part in KIT_PARTS { members.push("pkg/$part") }
     for part in ["app", "authority", "doc", "handoff", "render_plan", "tokens"] { members.push("pkg/ui/$part") }
@@ -69,17 +84,24 @@ fn pictures() -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed
 
 fn build() needs { std.sys.Fs, std.sys.Env, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad, Failed } {
     let blood = std.os.env("BLOOD") ?? "blood"
-    let (kit, wgpu, model) = (need("KIT")?, need("WGPU")?, need("MODEL")?)
-    gather(kit, wgpu)?
-    for folder in ["bin", "share/penpal"] { std.sys.Fs.make_dir_all("$OUT/$folder")? }
+    let (kit, model) = (need("KIT")?, need("MODEL")?)
+    gather(kit)?
+    // On Windows the program to start stands at the top, where people look for it.
+    let (out, bin, end) = if std.os.windows() { ("out/penpal-windows", "", ".exe") } else { ("out/penpal", "bin/", "") }
+    let name = if std.os.windows() { "Penpal" } else { "penpal" }
+    for folder in ["$out/$bin", "$out/share/penpal"] { std.sys.Fs.make_dir_all(folder)? }
     run(WORK, blood, ["pkg", "lock"])?
-    run(WORK, blood, ["build", "window.main", "-o", "../penpal/bin/penpal"])?
+    run(WORK, blood, ["pkg", "fetch"])?
+    run(WORK, blood, ["build", "window.main", "-o", "../../$out/$bin$name$end"])?
     run("engine", "cargo", ["build", "--release", "-j6", "--bin", "penpal-checker"])?
-    run(".", "cp", ["engine/target/release/penpal-checker", "$OUT/bin/"])?
-    for file in ["layers.onnx", "table.bin", "words.json"] { run(".", "cp", ["$model/$file", "$OUT/share/penpal/"])? }
-    run(".", "cp", ["site/icons/icon-192.png", "$OUT/share/penpal/icon.png"])?
-    std.sys.write_text("$OUT/share/penpal/rules.txt", "${std.sys.Fs.read_text("checker/rules.txt")?}\n---\n${pictures()?}")?
-    std.sys.Stdio.write_out("$OUT/bin/penpal\n")?
+    copy("engine/target/release/penpal-checker$end", "$out/${bin}penpal-checker$end")?
+    for file in ["layers.onnx", "table.bin", "words.json"] { copy("$model/$file", "$out/share/penpal/$file")? }
+    copy("site/icons/icon-192.png", "$out/share/penpal/icon.png")?
+    copy("../write/LICENSES.txt", "$out/share/penpal/LICENSES.txt")?
+    copy("../LICENSE-FONTS", "$out/share/penpal/LICENSE-FONTS.txt")?
+    for file in ["inter-regular.ttf", "inter-semibold.ttf"] { copy("../fonts/$file", "$out/share/penpal/$file")? }
+    std.sys.write_text("$out/share/penpal/rules.txt", "${std.sys.Fs.read_text("checker/rules.txt")?}\n---\n${pictures()?}")?
+    std.sys.Stdio.write_out("$out/$bin$name$end\n")?
 }
 
 pub fn main() -> u8 {
@@ -101,7 +123,9 @@ pub fn main() -> u8 {
 fn foreign(name: str, text: str) -> str {
     if !name.ends_with(".blood") { return "$name is not Blood" }
     // The compiler could still be asked to take in C.
-    if name.ends_with("package.blood") && text.contains("ffi: Ffi") { return "$name brings in another language" }
+    // On Windows the linker has to be told that this is a program with a window, and that is said here.
+    let plain = text.replace("ffi: Ffi { windows: Link { ld_flags: [\"-Wl,/SUBSYSTEM:WINDOWS\"] } }", "")
+    if name.ends_with("package.blood") && plain.contains("ffi: Ffi") { return "$name brings in another language" }
     for line in text.lines() { if line.trim().starts_with("extern ") { return "$name calls another language" } }
     ""
 }

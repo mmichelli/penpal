@@ -82,10 +82,12 @@ Without `KEY` it is signed with a key for trying out. An app for others needs a 
 | `window/main.blood` | the window, the files and the checker |
 | `window/lend.blood` | takes a text from another program and puts it back |
 | `window/fix.blood` | puts right what is sure without a window, and says so in a notice |
-| `make/make.blood` | builds it all, into `out/penpal` |
+| `make/make.blood` | builds it all, into `out/penpal`, and on Windows into `out/penpal-windows` |
 
 **All of `native/` is Blood, and `blood test make` fails if anything else gets in.** Two things it uses are not: the checker, which is Rust as on the web page and runs as a program beside the window, and what is under the window kit, where Blood itself talks to Linux in C and to the graphics card through [wgpu-native](https://github.com/gfx-rs/wgpu-native).
 
 `blood run make.main` builds it, with `KIT`, `WGPU` and `MODEL` set: see the top of `make/make.blood`. The tests of the window run in the workspace that this makes: `cd out/native; blood test window`.
+
+**Windows.** The same program is built, tested and tried on a Windows machine at GitHub (`.github/workflows/windows.yml`), each time something in it changes. `.github/windows/try.ps1` writes in it, takes what it suggests, opens a file and saves it, and takes pictures. What comes out is under the run, as `Penpal-for-Windows`: a folder with `Penpal.exe` in it, and nothing to install. Texts are kept in `%LOCALAPPDATA%\Penpal`. It is not signed, so Windows can warn the first time. `penpal lend` and `penpal fix`, for texts in other programs, are only on Linux.
 
 Not there yet: screen readers (the window kit has them only on Mac), older versions of a text, reading aloud and printing. The web page has them all.
