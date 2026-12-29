@@ -26,6 +26,9 @@ const BAR: f32 = 64.0
 const EDGE: f32 = 28.0
 const CARD: f32 = 312.0
 
+fn high_of(d: Desk) -> f32 { (size_of(d) * [1.5f32, 1.75, 2.1][std.num.min(d.editor.look.space, 2)]).round() }
+fn long_lines(d: Desk) -> f32 { size_of(d) * [27.0f32, 32.0, 38.0][std.num.min(d.editor.look.wide, 2)] }
+
 fn size_of(d: Desk) -> f32 { SIZES[std.num.min(d.editor.look.size, 5)] }
 
 /// The widths of the letters in this text.
@@ -104,8 +107,8 @@ fn led(text: str, wide: Wide, rows: Vec<Row>, caret: u64, key: ui.KeyIn, ctrl: b
 fn paper(d: Desk, mut v: ui.View<Msg>, p: Paint, w: f32, h: f32) {
     let size = size_of(d)
     let font = ui.Font.sized(size, PLAIN)
-    let high = (size * 1.75).round()
-    let room = std.num.min<f32>(w - EDGE * 2.0, size * 32.0)
+    let high = high_of(d)
+    let room = std.num.min<f32>(w - EDGE * 2.0, long_lines(d))
     let left = ((w - room) / 2.0).round()
     let text = d.box.text.clone()
     let wide = wide_of(mut v, text, font)
@@ -120,6 +123,8 @@ fn paper(d: Desk, mut v: ui.View<Msg>, p: Paint, w: f32, h: f32) {
         open_at += mix.byte_at(line.text, line.found[k].start)
         if d.seek { seen = row_at(rows, open_at) }
     }
+    let found = d.editor.find
+    if d.seek && d.editor.panel == .Find && found.at > 0 { seen = row_at(rows, mix.byte_at(text, found.start)) }
     let top = top_for(d, seen.to_f32() * high, high, h - EDGE, rows.len().to_f32() * high + high)
     let down = EDGE - top
     let first = (top / high).to_u64()
@@ -141,6 +146,20 @@ fn paper(d: Desk, mut v: ui.View<Msg>, p: Paint, w: f32, h: f32) {
                 let z = if top_end > r.end { x_at(text, wide, r, r.end) + size * 0.3 } else { exact(mut v, text, wide, r, top_end, font) }
                 let _ = v.paint_rect(ui.PaintRect { at: ui.Rect.new(left + a, y, std.num.max<f32>(2.0, z - a), high), fill: p.chosen })
             }
+            if r.line < d.editor.lines.len() {
+                let line = d.editor.lines[r.line]
+                for hit in line.hits {
+                    let a = r.start + mix.byte_at(line.text, hit.start)
+                    let z = r.start + mix.byte_at(line.text, hit.end)
+                    if a >= r.end || z <= r.at { continue }
+                    let from = exact(mut v, text, wide, r, std.num.max(a, r.at), font)
+                    let to = exact(mut v, text, wide, r, std.num.min(z, r.end), font)
+                    let now = found.at > 0 && a == mix.byte_at(text, found.start)
+                    let _ = v.paint_rect(ui.PaintRect { at: ui.Rect.new(left + from - 1.0, y + high * 0.12, to - from + 2.0, high * 0.76), fill: if now { p.chosen } else { p.line }, radius: 4.0 })
+                }
+            }
+            // Only the paragraph with the caret stands out, if that was asked for.
+            let ink = if d.editor.look.focus == 1 && r.line != rows[here].line { p.soft } else { p.ink }
             // Word by word: each stands where its row says, also where letters stand closer.
             let x: f32 = 0.0
             let i2 = r.at
@@ -151,7 +170,7 @@ fn paper(d: Desk, mut v: ui.View<Msg>, p: Paint, w: f32, h: f32) {
                     wx += wide.letter(text, z)
                     z += long_of(text.byte(z))
                 }
-                if z > i2 { let _ = v.paint_text(text[i2..z], ui.PaintText { at: ui.Rect.new(left + x, y, wx + size, high), color: p.ink, font }) }
+                if z > i2 { let _ = v.paint_text(text[i2..z], ui.PaintText { at: ui.Rect.new(left + x, y, wx + size, high), color: ink, font }) }
                 x += wx
                 while z < r.end && text.byte(z) <= 32 {
                     x += wide.letter(text, z)
@@ -251,10 +270,17 @@ pub fn draw(_w: ui.app.Main, d: Desk, mut v: ui.View<Msg>) {
         let list = side_of(d, w)
         v.row("desk", ui.Box { w: .Fill, h: .Fixed(high) }) { mut v =>
             paper(d, mut v, p, w - list, high)
-            if list > 0.0 { side(d, mut v, p, list, high) }
+            if d.editor.panel == .Review { side(d, mut v, p, list, high) } else if list > 0.0 { panel(d, mut v, p, list, high) }
         }
-        v.row("bar", ui.Box { style: bar, w: .Fill, h: .Fixed(BAR), gap: 10.0, align: .Center, pad: ui.Insets.xy(20.0, 0.0) }) { mut v =>
-            let open = d.editor.panel == .Review
+        let quiet = v.style(ui.Style { color: .Some(p.soft), font: ui.Font.sized(15.0, FIRM), radius: 8.0, bg: .Some(p.paper), hover_bg: .Some(p.card), pad: ui.Insets.xy(10.0, 8.0) })
+        let there = v.style(ui.Style { color: .Some(p.ink), font: ui.Font.sized(15.0, FIRM), radius: 8.0, bg: .Some(p.card), pad: ui.Insets.xy(10.0, 8.0) })
+        let now = d.editor.panel
+        v.row("bar", ui.Box { style: bar, w: .Fill, h: .Fixed(BAR), gap: 10.0, align: .Center, pad: ui.Insets.xy(12.0, 0.0) }) { mut v =>
+            // A text that is lent has no others beside it.
+            if d.editor.lent.is_empty() { v.button_styled("texts", "Texts", if now == .Texts { there } else { quiet }, .Tell(.Open(.Texts))) }
+            v.button_styled("find", "Find", if now == .Find { there } else { quiet }, .Tell(.Find))
+            v.button_styled("look", "Look", if now == .Look { there } else { quiet }, .Tell(.Open(.Look)))
+            let open = now == .Review
             let button = open || d.editor.left > 0
             v.text("left", if d.editor.says.is_empty() && !button { mix.left_words(d.editor) } else { d.editor.says.clone() }, small)
             if !(d.editor.back is .None) { v.button_styled("undo", "Undo", plain, .Tell(.Undo)) }

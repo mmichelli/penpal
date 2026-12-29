@@ -95,20 +95,24 @@ fn prefers_dark() -> bool needs { std.sys.Process } {
 }
 
 fn on(mut d: Desk, move msg: Msg, mut cmds: ui.Cmds<Msg>) {
+    let was = field_now(d.editor)
+    let to_text = ui.key("page").child("desk").child("paper")
+    // A button does not take the keys from where somebody writes: a field, if one is open, and else the text.
+    let button = msg is .Begin || msg is .Tell(_) || msg is .Named
+    let replaced = msg is .Tell(.Replace) || msg is .Tell(.ReplaceAll)
     match move msg {
-        .Begin => cmds.focus(ui.key("page").child("desk").child("paper"))
-        .Tell(it) => {
-            let _ = d.tell(it, web.Event.empty())
-            // A button does not take the caret out of the text.
-            cmds.focus(ui.key("page").child("desk").child("paper"))
-        }
+        .Begin | .Wake => {}
+        .Tell(it) => { let _ = d.tell(it, web.Event.empty()) }
         .Did { act, top } => d.did(act, top)
         .Side(top) => {
             d.side_top = top
             d.seek_side = false
         }
-        .Wake => {}
+        .Wrote(field, change) => d.wrote(field, change)
+        .Named => { let _ = d.tell(.Renamed, web.Event.text(web.EVENT_INPUT, d.field.value.clone())) }
     }
+    let now = field_now(d.editor)
+    if button || now != was { cmds.focus(match now { .Some(field) => key_of(if replaced { .With } else { field }), .None => to_text }) }
 }
 
 /// Shows the window until it is closed, and gives back what goes to the other program.

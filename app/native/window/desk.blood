@@ -24,6 +24,9 @@ pub struct Desk {
     seek: bool = false
     seek_side: bool = false
     side_top: f32 = 0.0
+    /// What is written in a field of a panel, and what comes in the place of what is found.
+    field: ui.TextField = ui.TextField {}
+    with: ui.TextField = ui.TextField {}
     /// The drawings that were made until now.
     drawn: Vec<Drawn> = []
     dark: bool = false
@@ -55,6 +58,9 @@ pub enum Msg {
     Did { act: Act, top: f32 }
     /// The list at the right is scrolled to here.
     Side(f32)
+    /// Somebody writes in a field, or a name is finished.
+    Wrote(Field, ui.FieldChange)
+    Named
     /// Something is ready outside: `main` looks after it.
     Wake
 }
@@ -81,7 +87,12 @@ pub fn Desk.port(mut d: Desk, event: str, data: str) {
 pub fn Desk.tell(mut d: Desk, msg: mix.EditorMsg, ev: web.Event) -> bool {
     let cmds = web.Cmds.new<mix.EditorMsg>()
     let (line, at) = (d.editor.open_line, d.editor.open_at)
+    let panel = d.editor.panel
     let _ = mix.editor_on(mut d.editor, msg, ev, mut cmds)
+    // Those are only on the web page until now.
+    if d.editor.panel != .None && !is_here(d.editor.panel) { d.editor.panel = .None }
+    // The search begins empty, also when a key opened it.
+    if d.editor.panel != panel && d.editor.panel == .Texts { d.field.set("") }
     if d.editor.open_line != mix.NONE && (d.editor.open_line != line || d.editor.open_at != at) {
         d.seek = true
         d.seek_side = true
@@ -159,6 +170,13 @@ fn Desk.order(mut d: Desk, data: str) {
             if part.len() == 2 { d.box.choose(d.byte(number(part[0])), d.byte(number(part[1]))) }
             d.follow = true
             d.at()
+        }
+        // What was found is chosen in its own colour, and the keys stay in the field.
+        "hit" => d.seek = true
+        "field" => {
+            let (_name, value) = after_line(rest)
+            d.field.set(value)
+            d.field.select_all()
         }
         "give" => d.todo.push(.Give(rest))
         // The rest is about a page: its fields, its voice, its older versions.

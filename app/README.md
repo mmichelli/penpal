@@ -72,6 +72,7 @@ Without `KEY` it is signed with a key for trying out. An app for others needs a 
 | `window/look.blood` | draws the words, the waves and the help |
 | `window/side.blood` | the list at the right, with all that was found |
 | `window/cards.blood` | the words to choose between, with drawings and meanings |
+| `window/panels.blood` | your texts, find and replace, and how it looks |
 | `window/desk.blood` | obeys the editor in `mix/` |
 | `window/main.blood` | the window, the files and the checker |
 | `window/lend.blood` | takes a text from another program and puts it back |
@@ -81,4 +82,4 @@ Without `KEY` it is signed with a key for trying out. An app for others needs a 
 
 `blood run make.main` builds it, with `KIT`, `WGPU` and `MODEL` set: see the top of `make/make.blood`. The tests of the window run in the workspace that this makes: `cd out/native; blood test window`.
 
-Not there yet: screen readers (the window kit has them only on Mac), looking for words, more than one text, the settings, and printing. The web page has them all.
+Not there yet: screen readers (the window kit has them only on Mac), older versions of a text, saving as a file, reading aloud and printing. The web page has them all.

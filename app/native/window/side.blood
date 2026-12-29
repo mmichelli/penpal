@@ -9,7 +9,7 @@ const CHOICE: f32 = 42.0
 const WAYS: f32 = 48.0
 
 /// How wide the list is in a window of this width.
-fn side_of(d: Desk, w: f32) -> f32 { if d.editor.panel == .Review { std.num.min<f32>(SIDE, (w * 0.5).round()) } else { 0.0 } }
+fn side_of(d: Desk, w: f32) -> f32 { if is_here(d.editor.panel) { std.num.min<f32>(SIDE, (w * 0.5).round()) } else { 0.0 } }
 
 /// A mark, with its line and where it is in the whole text.
 struct Found { line: u64, mark: u64, place: u64, open: bool }

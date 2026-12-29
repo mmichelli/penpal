@@ -1,0 +1,156 @@
+/// What else can be open at the right: the texts, how it looks, and find. The editor in ../../mix lets only one be open.
+namespace window
+
+/// The fields to write in. Only one of a name is there at a time.
+@derive(Copy, Eq) pub enum Field { Find, With, Search, Rename }
+
+fn is_here(panel: mix.Panel) -> bool { panel == .Review || panel == .Texts || panel == .Look || panel == .Find }
+
+fn key_of(f: Field) -> ui.Id {
+    let name = match f { .Find => "find", .With => "with", .Search => "search", .Rename => "rename" }
+    ui.key("page").child("desk").child("side").child("panel").child(name)
+}
+
+/// Which field has the keys when a panel opens. With none the text has them.
+pub fn field_now(s: mix.Editor) -> Option<Field> {
+    if s.panel == .Find { return .Some(.Find) }
+    if s.panel != .Texts { return .None }
+    if s.renaming != 0 { return .Some(.Rename) }
+    if s.notes.len() > 1 { .Some(.Search) } else { .None }
+}
+
+/// Somebody wrote in a field, or moved in it.
+pub fn Desk.wrote(mut d: Desk, f: Field, change: ui.FieldChange) {
+    let was = if f is .With { d.with.value.clone() } else { d.field.value.clone() }
+    let _ = if f is .With { d.with.apply_change(change) } else { d.field.apply_change(change) }
+    let new = if f is .With { d.with.value.clone() } else { d.field.value.clone() }
+    if new == was { return }
+    let ev = web.Event.text(web.EVENT_INPUT, new)
+    let _ = match f {
+        .Find => d.tell(.Seek, ev)
+        .With => d.tell(.With, ev)
+        .Search => d.tell(.Search, ev)
+        // A name counts when it is finished.
+        .Rename => false
+    }
+}
+
+struct Looks { head: ui.StyleId, item: ui.StyleId, here: ui.StyleId, quiet: ui.StyleId, on: ui.StyleId, off: ui.StyleId, field: ui.StyleId, small: ui.StyleId }
+
+fn looks(mut v: ui.View<Msg>, p: Paint) -> Looks {
+    let pad = ui.Insets.xy(12.0, 8.0)
+    Looks {
+        head: v.style(ui.Style { color: .Some(p.soft), font: ui.Font.sized(14.0, PLAIN) })
+        item: v.style(ui.Style { color: .Some(p.ink), font: ui.Font.sized(16.0, PLAIN), radius: 8.0, bg: .Some(p.card), hover_bg: .Some(p.paper), pad, text_align: .Some(.Left) })
+        here: v.style(ui.Style { color: .Some(p.ink), font: ui.Font.sized(16.0, HEAVY), radius: 8.0, bg: .Some(p.paper), pad, text_align: .Some(.Left) })
+        quiet: v.style(ui.Style { color: .Some(p.soft), font: ui.Font.sized(15.0, PLAIN), radius: 8.0, bg: .Some(p.card), hover_bg: .Some(p.paper), pad })
+        on: v.style(ui.Style { color: .Some(p.paper), font: ui.Font.sized(15.0, FIRM), radius: 8.0, bg: .Some(p.ink), pad })
+        off: v.style(ui.Style { color: .Some(p.ink), font: ui.Font.sized(15.0, PLAIN), radius: 8.0, bg: .Some(p.paper), hover_opacity: .Some(0.7), pad })
+        field: v.style(ui.Style { color: .Some(p.ink), font: ui.Font.sized(16.0, PLAIN), radius: 8.0, bg: .Some(p.paper), border_w: 1.0, border: .Some(p.line), pad: ui.Insets.xy(12.0, 6.0) })
+        small: v.style(ui.Style { color: .Some(p.soft), font: ui.Font.sized(13.0, PLAIN) })
+    }
+}
+
+fn panel(d: Desk, mut v: ui.View<Msg>, p: Paint, w: f32, h: f32) {
+    let ground = v.style(ui.Style { bg: .Some(p.card), clip_children: true })
+    let edge = v.style(ui.Style { bg: .Some(p.line) })
+    let l = looks(mut v, p)
+    v.row("side", ui.Box { style: ground, w: .Fixed(w), h: .Fixed(h) }) { mut v =>
+        v.stack("edge", ui.Box { style: edge, w: .Fixed(1.0), h: .Fill }) { mut v => }
+        v.scroll("panel", ui.Box { w: .Fixed(w - 1.0), h: .Fill, gap: 8.0, pad: ui.Insets.all(20.0) }) { mut v =>
+            match d.editor.panel {
+                .Texts => texts(d, mut v, l)
+                .Look => look(d.editor.look, mut v, l)
+                .Find => find(d, mut v, l)
+                _ => {}
+            }
+        }
+    }
+}
+
+/// The kit shows a field's name in it, in the colour of what is written. So the name stands over it.
+fn write_in(mut v: ui.View<Msg>, l: Looks, key: str, value: ui.TextField, f: Field) {
+    v.text_field(key, "", value, ui.FieldSpec { style: l.field, h: .Fixed(40.0) }, { move change => Msg.Wrote(f, change) })
+}
+
+/// A choice of a few, with its name before it.
+fn few(mut v: ui.View<Msg>, l: Looks, name: str, of: Vec<str>, now: u64, msg: (u64) -> mix.EditorMsg) {
+    v.text("$name-name", name, l.head)
+    v.row(name, ui.Box { h: .Hug, gap: 6.0, pad: ui.Insets { left: 0.0, top: 0.0, right: 0.0, bottom: 10.0 } }) { mut v =>
+        for i in 0..of.len() { v.button_styled("way-$i", of[i], if i == now { l.on } else { l.off }, .Tell(msg(i))) }
+    }
+}
+
+fn look(now: mix.Look, mut v: ui.View<Msg>, l: Looks) {
+    few(mut v, l, "Size", ["1", "2", "3", "4", "5", "6"], now.size, { n => mix.EditorMsg.Size(n) })
+    few(mut v, l, "Space", ["Close", "Roomy", "Open"], now.space, { n => mix.EditorMsg.Space(n) })
+    few(mut v, l, "Lines", ["Short", "Middle", "Long"], now.wide, { n => mix.EditorMsg.Wide(n) })
+    few(mut v, l, "Colours", ["Auto", "Light", "Dark"], now.light, { n => mix.EditorMsg.Light(n) })
+    few(mut v, l, "Focus", ["All of it", "Only this paragraph"], now.focus, { _n => mix.EditorMsg.Focus })
+}
+
+fn find(d: Desk, mut v: ui.View<Msg>, l: Looks) {
+    let f = d.editor.find
+    write_in(mut v, l, "find", d.field, .Find)
+    v.on_key(.Enter, ui.Mods {}, .Tell(.SeekNext))
+    v.on_key(.Enter, ui.Mods { shift: true }, .Tell(.SeekBack))
+    v.on_key(.Down, ui.Mods {}, .Tell(.SeekNext))
+    v.on_key(.Up, ui.Mods {}, .Tell(.SeekBack))
+    v.on_key(.Escape, ui.Mods {}, .Tell(.Close))
+    v.row("many", ui.Box { h: .Hug, gap: 6.0, align: .Center }) { mut v =>
+        v.text("where", if f.what.trim().is_empty() { "Find" } else if f.many == 0 { "None" } else { "${f.at} of ${f.many}" }, l.head)
+        v.spacer("between", .Fill, .Fixed(1.0))
+        v.button_styled("back", "Before", l.quiet, .Tell(.SeekBack))
+        v.button_styled("next", "Next", l.quiet, .Tell(.SeekNext))
+    }
+    v.row("ways", ui.Box { h: .Hug, gap: 6.0 }) { mut v =>
+        v.button_styled("whole", "Whole word", if f.whole { l.on } else { l.off }, .Tell(.Whole))
+        v.button_styled("caps", "Same capitals", if f.caps { l.on } else { l.off }, .Tell(.Caps))
+    }
+    v.spacer("apart", .Fill, .Fixed(8.0))
+    v.text("with-name", "Replace with", l.head)
+    write_in(mut v, l, "with", d.with, .With)
+    v.on_key(.Enter, ui.Mods {}, .Tell(.Replace))
+    v.on_key(.Escape, ui.Mods {}, .Tell(.Close))
+    v.row("replace", ui.Box { h: .Hug, gap: 6.0 }) { mut v =>
+        v.button_styled("one", "Replace", l.off, .Tell(.Replace))
+        v.button_styled("all", "Replace all", l.off, .Tell(.ReplaceAll))
+    }
+}
+
+fn texts(d: Desk, mut v: ui.View<Msg>, l: Looks) {
+    let s = d.editor
+    if s.notes.len() > 1 && s.renaming == 0 {
+        v.text("search-name", "Search in your texts", l.head)
+        write_in(mut v, l, "search", d.field, .Search)
+        v.on_key(.Escape, ui.Mods {}, .Tell(.Close))
+    }
+    v.button_box("new", "+  New text", .Fill, .Fixed(40.0), l.item, .Tell(.NewText))
+    let any = false
+    for i in 0..s.notes.len() {
+        let n = s.notes[i]
+        let line = ""
+        if !s.search.trim().is_empty() {
+            let hits = if i < s.bodies.len() { mix.places(s.bodies[i], s.search, false, false) } else { Vec.new<mix.Hit>() }
+            if hits.is_empty() && mix.places(mix.name_of(n), s.search, false, false).is_empty() { continue }
+            if !hits.is_empty() { line = mix.near(s.bodies[i], hits[0]) }
+        }
+        any = true
+        if s.renaming == n.id {
+            write_in(mut v, l, "rename", d.field, .Rename)
+            v.on_key(.Enter, ui.Mods {}, .Named)
+            v.on_key(.Escape, ui.Mods {}, .Tell(.Rename(0)))
+            continue
+        }
+        // The text that is open is renamed with a click on its name.
+        let here = n.id == s.note
+        v.row("text-${n.id}", ui.Box { h: .Hug, gap: 4.0, align: .Center }) { mut v =>
+            v.button_box("open", mix.behind(mix.name_of(n), 0, 24), .Fill, .Fixed(40.0), if here { l.here } else { l.item }, .Tell(if here { .Rename(n.id) } else { .GoTo(n.id) }))
+            v.button_styled("drop", "Delete", l.quiet, .Tell(.Drop(n.id)))
+        }
+        if !line.is_empty() { v.text("line-${n.id}", line, l.small) }
+    }
+    if !any { v.text("none", "None", l.head) }
+    v.spacer("apart", .Fill, .Fixed(8.0))
+    v.text("where", "Your texts are only on this computer.", l.small)
+}

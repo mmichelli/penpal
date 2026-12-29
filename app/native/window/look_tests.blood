@@ -102,3 +102,48 @@ test "a word that is drawn is chosen on its card, and the last card leaves it" {
         assert d.editor.left == 0
     }
 }
+
+test "find: what is written in the field is found, replaced, and Escape goes back to the text" {
+    let d = desk()
+    d.did(.Text("a cat and a cat"), 0.0)
+    let w = ui.Scene.open<Msg>(256, 900.0, 600.0)
+    on_now(mut w, mut d, .Tell(.Find))
+    play(mut w, mut d, .Commit { text: "cat" })
+    assert d.field.value == "cat" && d.editor.find.many == 2
+    assert d.box.text == "a cat and a cat"
+    d.wrote(.With, ui.FieldChange { operation: .Commit, selection: ui.FieldSelection {}, text: "dog" })
+    on_now(mut w, mut d, .Tell(.ReplaceAll))
+    assert d.box.text == "a dog and a dog"
+    d.did(.Key { key: .Char { ch: 112 }, mods: ui.Mods { cmd: true }, to: 0 }, 0.0)
+    assert d.editor.panel == .Texts && d.field.value == ""
+    on_now(mut w, mut d, .Tell(.Close))
+    play(mut w, mut d, .Commit { text: "!" })
+    assert d.box.text.contains("!")
+}
+
+test "texts: a new one, a name for it, and back to the first" {
+    let d = desk()
+    d.did(.Text("one"), 0.0)
+    let w = ui.Scene.open<Msg>(256, 900.0, 600.0)
+    on_now(mut w, mut d, .Tell(.Open(.Texts)))
+    on_now(mut w, mut d, .Tell(.NewText))
+    answer(mut d, "")
+    assert d.editor.notes.len() == 2 && d.editor.panel == .None
+    on_now(mut w, mut d, .Tell(.Open(.Texts)))
+    on_now(mut w, mut d, .Tell(.Rename(2)))
+    play(mut w, mut d, .Commit { text: "Letter" })
+    on_now(mut w, mut d, .Named)
+    assert mix.name_of(d.editor.notes[1]) == "Letter"
+    on_now(mut w, mut d, .Tell(.GoTo(1)))
+    answer(mut d, "one")
+    assert d.box.text == "one"
+}
+
+/// What a button does, with the keys put where they belong after it.
+fn on_now(mut w: ui.Scene<Msg>, mut d: Desk, move msg: Msg) {
+    let cmds = ui.Cmds.new<Msg>()
+    on(mut d, move msg, mut cmds)
+    w.invalidate()
+    step(mut w, d)
+    while cmds.pop() is .Some(effect) { if effect is .Focus { key } { play(mut w, mut d, .Focus { id: key }) } }
+}
