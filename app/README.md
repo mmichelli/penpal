@@ -71,6 +71,7 @@ Without `KEY` it is signed with a key for trying out. An app for others needs a 
 | `window/rows.blood` | how the text falls into rows |
 | `window/look.blood` | draws the words, the waves and the help |
 | `window/side.blood` | the list at the right, with all that was found |
+| `window/cards.blood` | the words to choose between, with drawings and meanings |
 | `window/desk.blood` | obeys the editor in `mix/` |
 | `window/main.blood` | the window, the files and the checker |
 | `window/lend.blood` | takes a text from another program and puts it back |

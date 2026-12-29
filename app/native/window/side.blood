@@ -31,10 +31,10 @@ fn all_found(s: mix.Editor) -> Vec<Found> {
 const REASON: u64 = 40
 fn more(m: mix.Mark) -> f32 { ((mix.units(mix.reason(m)) - 1) / REASON).to_f32() * 18.0 }
 
-fn tall(m: mix.Mark, open: bool) -> f32 {
+fn tall(s: mix.Editor, m: mix.Mark, open: bool) -> f32 {
     if !open { return SHUT }
-    let n = m.offers.len()
-    SHUT + more(m) + WAYS + if n > 1 { n.to_f32() * CHOICE } else { 0.0 }
+    let drawn = mix.pictured(s, m)
+    SHUT + more(m) + (if drawn && m.kind != "spelling" { 10.0 } else { WAYS }) + if drawn || m.offers.len() > 1 { choices_high(s, m, CHOICE) } else { 0.0 }
 }
 
 /// How far down the list is shown, so that the open one is seen when it has to be.
@@ -54,7 +54,7 @@ fn side(d: Desk, mut v: ui.View<Msg>, p: Paint, w: f32, h: f32) {
     let heads = Vec.with_capacity<bool>(found.len())
     let (all, open_y, open_h) = (0.0f32, 0.0f32, 0.0f32)
     for f in found {
-        let high = tall(s.lines[f.line].found[f.mark], f.open)
+        let high = tall(s, s.lines[f.line].found[f.mark], f.open)
         if f.open {
             open_y = all
             open_h = high
@@ -96,7 +96,7 @@ fn one(d: Desk, mut v: ui.View<Msg>, p: Paint, f: Found, w: f32) {
     let row = v.style(ui.Style { bg: .Some(if f.open { p.paper } else { p.card }), hover_bg: .Some(p.paper) })
     let why = v.style(ui.Style { color: .Some(p.soft), font: ui.Font.sized(14.0, PLAIN) })
     let n = m.offers.len()
-    v.col("one-${line.id}-${m.start}", ui.Box { style: row, w: .Fixed(w), h: .Fixed(tall(m, f.open)) }) { mut v =>
+    v.col("one-${line.id}-${m.start}", ui.Box { style: row, w: .Fixed(w), h: .Fixed(tall(d.editor, m, f.open)) }) { mut v =>
         v.col("words", ui.Box { w: .Fill, h: .Fixed(SHUT + if f.open { more(m) } else { 0.0 }), pad: ui.Insets.xy(20.0, 9.0) }) { mut v =>
             v.text("why", if f.open { mix.reason(m) } else { mix.behind(mix.reason(m), 0, REASON) }, why)
             in_words(mut v, p, line, m, w - 40.0)
@@ -105,12 +105,17 @@ fn one(d: Desk, mut v: ui.View<Msg>, p: Paint, f: Found, w: f32) {
             let word = v.style(ui.Style { color: .Some(p.ink), font: ui.Font.sized(17.0, HEAVY), radius: 8.0, bg: .Some(p.paper), hover_bg: .Some(p.card), pad: ui.Insets.xy(20.0, 8.0), text_align: .Some(.Left) })
             let quiet = v.style(ui.Style { color: .Some(p.soft), font: ui.Font.sized(15.0, PLAIN), radius: 8.0, bg: .Some(p.paper), hover_bg: .Some(p.card), pad: ui.Insets.all(8.0) })
             let fix = v.style(ui.Style { color: .Some(p.paper), font: ui.Font.sized(15.0, HEAVY), radius: 8.0, bg: .Some(p.ink), hover_opacity: .Some(0.86), pad: ui.Insets.xy(16.0, 8.0) })
-            if n > 1 { for i in 0..n { v.button_box("offer-$i", m.offers[i], .Fill, .Fixed(CHOICE), word, .Tell(.Take(i))) } }
+            let drawn = mix.pictured(d.editor, m)
+            if drawn {
+                v.row("cards", ui.Box { w: .Fill, h: .Hug, pad: ui.Insets.xy(12.0, 0.0) }) { mut v =>
+                    v.col("cards", ui.Box { w: .Fill, h: .Hug }) { mut v => cards(d, mut v, p, m, w - 24.0, p.paper, p.card) }
+                }
+            } else if n > 1 { for i in 0..n { v.button_box("offer-$i", m.offers[i], .Fill, .Fixed(CHOICE), word, .Tell(.Take(i))) } }
             v.row("ways", ui.Box { w: .Fill, h: .Fixed(WAYS), gap: 4.0, pad: ui.Insets { left: 12.0, top: 0.0, right: 20.0, bottom: 0.0 } }) { mut v =>
-                v.button_styled("leave", "Ignore", quiet, .Tell(.Leave))
+                if !drawn { v.button_styled("leave", "Ignore", quiet, .Tell(.Leave)) }
                 if m.kind == "spelling" { v.button_styled("own", "Add to dictionary", quiet, .Tell(.Own)) }
                 v.spacer("between", .Fill, .Fixed(1.0))
-                if n == 1 { v.button_styled("fix", if m.offers[0].is_empty() { "Take it out" } else { "Fix" }, fix, .Tell(.Take(0))) }
+                if n == 1 && !drawn { v.button_styled("fix", if m.offers[0].is_empty() { "Take it out" } else { "Fix" }, fix, .Tell(.Take(0))) }
             }
         }
     }

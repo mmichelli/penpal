@@ -87,3 +87,18 @@ test "the open one is scrolled to in the list" {
     d.seek_side = false
     assert side_top(d, 1000.0, 114.0, 400.0, 2000.0) == 1500.0
 }
+
+test "a word that is drawn is chosen on its card, and the last card leaves it" {
+    for leave in [false, true] {
+        let d = marked()
+        d.editor.pictures = [mix.Picture { word: "friend", meaning: "somebody you like", svg: "", group: 1 }, mix.Picture { word: "freind", meaning: "for the test", svg: "", group: 1 }]
+        let w = ui.Scene.open<Msg>(256, 900.0, 500.0)
+        let _ = d.tell(.Review, web.Event.empty())
+        step(mut w, d)
+        let (x, y) = (900.0f32 - 60.0, SHUT + CARD_HIGH * (if leave { 1.5 } else { 0.5 }))
+        play(mut w, mut d, .Down { x, y })
+        play(mut w, mut d, .Up { x, y })
+        assert d.box.text == if leave { "my freind was" } else { "my friend was" }
+        assert d.editor.left == 0
+    }
+}

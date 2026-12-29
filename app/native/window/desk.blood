@@ -24,6 +24,8 @@ pub struct Desk {
     seek: bool = false
     seek_side: bool = false
     side_top: f32 = 0.0
+    /// The drawings that were made until now.
+    drawn: Vec<Drawn> = []
     dark: bool = false
     /// Letters that are still being put together, such as ´ before e.
     composing: str = ""

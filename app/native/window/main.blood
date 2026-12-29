@@ -221,6 +221,15 @@ fn show(home: str, folder: str, lent: Option<Marked>) -> Option<str> needs { std
                 }
             }
         }
+        for picture in to_draw(d) {
+            let scale = match r.window(ui.app.MAIN) { .Some(info) => info.scale, .None => 1.0 }
+            let wide = std.num.max<u64>(16, (DRAWING * scale).round().to_u64())
+            let points = drawing_of(d, picture, wide)
+            let image = ui.ImageId.none()
+            if !points.is_empty() { let _ = r.with_window(ui.app.MAIN, { mut sh => image = sh.upload_image(points.view_of(), wide, wide) }) }
+            d.drawn.push(Drawn { picture, dark: is_dark(d), image })
+            changed = true
+        }
         if !ready { waits = true }
         if changed { r.invalidate_all() }
     }

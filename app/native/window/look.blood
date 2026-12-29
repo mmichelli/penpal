@@ -188,7 +188,7 @@ fn paper(d: Desk, mut v: ui.View<Msg>, p: Paint, w: f32, h: f32) {
             // Under the word, or over it where there is no room.
             let r = row_at(rows, open_at)
             let y = down + r.to_f32() * high
-            let tall = 96.0 + m.offers.len().to_f32() * 44.0
+            let tall = 96.0 + choices_high(d.editor, m, 44.0)
             let x = std.num.max<f32>(12.0, std.num.min<f32>(left + x_at(text, wide, rows[r], open_at) - 14.0, w - CARD - 12.0))
             let under = y + high + 8.0
             let place = if under + tall <= h { under } else if y - tall - 4.0 > 0.0 { y - tall - 4.0 } else { std.num.max<f32>(8.0, h - tall - 8.0) }
@@ -226,17 +226,20 @@ fn help(d: Desk, mut v: ui.View<Msg>, p: Paint, m: mix.Mark, x: f32, y: f32) {
     v.col("beside", ui.Box { style: clear, w: .Fill, h: .Fill, pad: ui.Insets { left: x, top: y, right: 0.0, bottom: 0.0 } }) { mut v =>
         v.col("help", ui.Box { style: card, w: .Fixed(CARD), h: .Hug, gap: 2.0, pad: ui.Insets.all(8.0) }) { mut v =>
             v.text("why", mix.reason(m), why)
-            for i in 0..m.offers.len() { v.button_box("offer-$i", m.offers[i], .Fill, .Fixed(42.0), word, .Tell(.Take(i))) }
-            v.row("other", ui.Box { h: .Hug, gap: 4.0 }) { mut v =>
-                v.button_styled("leave", "Ignore", quiet, .Tell(.Leave))
-                if m.kind == "spelling" { v.button_styled("own", "Add to dictionary", quiet, .Tell(.Own)) }
+            let drawn = mix.pictured(d.editor, m)
+            if drawn { cards(d, mut v, p, m, CARD - 18.0, p.card, p.paper) } else {
+                for i in 0..m.offers.len() { v.button_box("offer-$i", m.offers[i], .Fill, .Fixed(42.0), word, .Tell(.Take(i))) }
             }
+            if !drawn || m.kind == "spelling" { v.row("other", ui.Box { h: .Hug, gap: 4.0 }) { mut v =>
+                if !drawn { v.button_styled("leave", "Ignore", quiet, .Tell(.Leave)) }
+                if m.kind == "spelling" { v.button_styled("own", "Add to dictionary", quiet, .Tell(.Own)) }
+            } }
         }
     }
 }
 
 pub fn draw(_w: ui.app.Main, d: Desk, mut v: ui.View<Msg>) {
-    let p = paint_of(if d.editor.look.light == 0 { d.dark } else { d.editor.look.light == 2 })
+    let p = paint_of(is_dark(d))
     let (w, h) = (v.width(), v.height())
     let page = v.style(ui.Style { bg: .Some(p.paper) })
     let bar = v.style(ui.Style { bg: .Some(p.paper), border_w: 0.0 })
