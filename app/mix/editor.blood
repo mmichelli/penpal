@@ -313,6 +313,14 @@ fn read_short(mut s: Editor) {
     }
 }
 
+/// The whole text was read by all that can read it here, and nothing more will be found.
+pub fn is_read(s: Editor) -> bool {
+    let want = if s.help == .On { ALL } else if s.help == .Part { RULES } else { return false }
+    if !s.began || s.busy { return false }
+    for line in s.lines { if line.read < want && !line.text.trim().is_empty() { return false } }
+    true
+}
+
 /// Sends the next line to the checker: the one that is written, then what is on the screen, and then the rest from the caret
 /// on and round. The quick rules first, and then all of it.
 /// The rules do not wait for the model: a line they have not read goes before one that the model is at, which is asked again after.

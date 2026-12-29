@@ -77,6 +77,7 @@ fn build() needs { std.sys.Fs, std.sys.Env, std.sys.Process, std.sys.Stdio } fai
     run("engine", "cargo", ["build", "--release", "-j6", "--bin", "penpal-checker"])?
     run(".", "cp", ["engine/target/release/penpal-checker", "$OUT/bin/"])?
     for file in ["layers.onnx", "table.bin", "words.json"] { run(".", "cp", ["$model/$file", "$OUT/share/penpal/"])? }
+    run(".", "cp", ["site/icons/icon-192.png", "$OUT/share/penpal/icon.png"])?
     std.sys.write_text("$OUT/share/penpal/rules.txt", "${std.sys.Fs.read_text("checker/rules.txt")?}\n---\n${pictures()?}")?
     std.sys.Stdio.write_out("$OUT/bin/penpal\n")?
 }

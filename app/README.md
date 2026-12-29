@@ -64,6 +64,7 @@ Without `KEY` it is signed with a key for trying out. An app for others needs a 
 
 - `penpal` opens the editor. Texts are kept in `~/.local/share/penpal`. There is one window: a second start brings it to the front.
 - `penpal letter.txt` opens a file, as Ctrl+O does. Ctrl+S writes it, and nothing else does: until then what is new is kept in Penpal. It is written into the same file, with its own line ends and rights. If another program changed it, Penpal asks first. Taking it off the list leaves the file where it is.
+- `penpal fix` puts right what is sure in the same place, without a window. A notice shows which words, with "Undo", and "Look" when there is more to look at. Undo changes back only that part: what was written after it stays.
 - `penpal lend` takes what is marked in another program, or all of the field where nothing is marked, and opens it. Ctrl+Enter puts it back where it came from, and Escape leaves it as it was. A whole text with bold, links or pictures is only copied, because we give back words alone. If the field has changed meanwhile, the text stays on the clipboard. What was on the clipboard comes back too. It needs Hyprland, `wl-copy` and `wl-paste`; elsewhere the text is left on the clipboard.
 
 | File | What it does |
@@ -80,6 +81,7 @@ Without `KEY` it is signed with a key for trying out. An app for others needs a 
 | `window/desk.blood` | obeys the editor in `mix/` |
 | `window/main.blood` | the window, the files and the checker |
 | `window/lend.blood` | takes a text from another program and puts it back |
+| `window/fix.blood` | puts right what is sure without a window, and says so in a notice |
 | `make/make.blood` | builds it all, into `out/penpal` |
 
 **All of `native/` is Blood, and `blood test make` fails if anything else gets in.** Two things it uses are not: the checker, which is Rust as on the web page and runs as a program beside the window, and what is under the window kit, where Blood itself talks to Linux in C and to the graphics card through [wgpu-native](https://github.com/gfx-rs/wgpu-native).

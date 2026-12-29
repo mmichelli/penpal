@@ -1,0 +1,134 @@
+/// `penpal fix`: puts right what is sure, in the field itself. No window opens. A small notice says how much, with an Undo.
+namespace window
+
+/// The first time the model has to be read from the disk. Longer than this nobody waits.
+const PATIENCE: u64 = 20 * 1000 * MS
+
+/// `many` is how many were put right, in words, and empty for none. `left` is how many are for the writer to choose.
+/// `which` shows them.
+struct Fixed { text: str, many: str, which: str, left: u64 }
+
+/// Has the whole text read, and takes what is sure: the same as "Fix all" in the window.
+fn read_and_fix(home: str, folder: str, text: str) -> Option<Fixed> needs { std.sys.Fs, std.sys.Process, std.sys.Clock } {
+    let shelf = Shelf { folder: folder.clone(), lent: .Some(text.clone()) }
+    let d = Desk.open(std.sys.Fs.read_text("$home/share/penpal/rules.txt") catch { _ => "" })
+    d.port("lent", "Put it back")
+    d.begin()
+    let .Some(ear) = start_checker(home) else { return .None }
+    let began = std.sys.Clock.now()
+    let (timer, due) = (0u32, 0u64)
+    let done = false
+    while !done && std.sys.Clock.now() - began < PATIENCE {
+        if due > 0 && std.sys.Clock.now() >= due {
+            due = 0
+            d.hear(.Timeout(timer))
+        }
+        match ear.listen() {
+            .Some(all) => for one in all {
+                let (what, said) = after_line(one)
+                d.port(what, said)
+            }
+            .None => break
+        }
+        for one in std.mem.replace(mut d.todo, []) {
+            match one {
+                .Get { id, key } => d.hear(.Storage(id, shelf.get(key)))
+                .Set { key, value } => shelf.set(key, value)
+                .Wait { id, ms } => {
+                    timer = id
+                    due = std.sys.Clock.now() + ms * MS
+                }
+                .Ask(it) => ear.child.write_all(std.bytes.of_str("${it.len()}\n$it").view_of()) catch { std.sys.IoError { .. } => {} }
+                _ => {}
+            }
+        }
+        done = d.todo.is_empty() && mix.is_read(d.editor)
+        if !done { wait(5) }
+    }
+    stop(.Some(move ear))
+    if !done { return .None }
+    let left = d.editor.left - d.editor.sure
+    if d.editor.sure == 0 { return .Some(Fixed { text: text.clone(), many: "", which: "", left }) }
+    let which = which_words(d.editor)
+    let _ = d.tell(.FixAll, web.Event.empty())
+    .Some(Fixed { text: d.box.text.clone(), many: d.editor.says.clone(), which, left })
+}
+
+/// What is sure, as it was and as it will be. No window shows it, so the notice does: the first few.
+pub fn which_words(s: mix.Editor) -> str {
+    let out = Vec.new<str>()
+    let more = false
+    for line in s.lines {
+        for k in line.shown {
+            let m = line.found[k]
+            if !m.sure || m.offers.is_empty() { continue }
+            if out.len() == 5 { more = true } else { out.push("${m.was} → ${m.offers[0]}") }
+        }
+    }
+    if more { out.push("…") }
+    std.text.join(out, "\n")
+}
+
+/// A notice with buttons, and the one that was pressed. It goes away by itself.
+priv fn notice(home: str, title: str, more: str, buttons: [(str, str)]) -> str needs { std.sys.Process } {
+    let args = ["--app-name=Penpal", "--icon=$home/share/penpal/icon.png", "--expire-time=10000"].to_vec()
+    for b in buttons { args.push("--action=${b.0}=${b.1}") }
+    args.push(title.clone())
+    args.push(more.clone())
+    words(ask("notify-send", args.view_of(), 60 * 1000)).trim().clone()
+}
+
+/// How a text is with a part of it as it was before, or nothing where that part is not there exactly once.
+pub fn with_back(now: str, fixed: str, was: str) -> Option<str> {
+    if fixed.is_empty() || std.text.count(now, fixed) != 1 { return .None }
+    .Some(now.replace(fixed, was))
+}
+
+pub fn fix(home: str, folder: str) needs { std.sys.Env, std.sys.Stdio, ui.WindowHost, std.sys.Fs, std.sys.Process, std.sys.Clock } {
+    let marked = take()
+    if marked.text.trim().is_empty() {
+        let _ = notice(home, "There is no text here", "Click in the text first.", [])
+        return
+    }
+    let .Some(it) = read_and_fix(home, folder, marked.text) else {
+        let _ = notice(home, "Penpal could not read it all", "Nothing was changed.", [])
+        return
+    }
+    let more = if it.left == 0 { "" } else if it.left == 1 { "1 more to look at" } else { "${it.left} more to look at" }
+    let below = if more.is_empty() { it.which.clone() } else { "${it.which}\n$more" }
+    let look = ("look", "Look")
+    let pressed = if it.many.is_empty() {
+        if it.left == 0 { notice(home, "Nothing to fix", "", []) } else { notice(home, "Nothing to fix by itself", more.replace("more ", ""), [look]) }
+    } else if !put(marked, it.text) {
+        notice(home, it.many, "The new text is copied: paste it yourself.\n${it.which}", [])
+    } else if it.left == 0 { notice(home, it.many, below, [("undo", "Undo")]) } else { notice(home, it.many, below, [("undo", "Undo"), look]) }
+    if pressed == "undo" && !undo_put(marked, it.text) { let _ = notice(home, "The text has changed since", "How it was is copied: paste it yourself.", []) }
+    if pressed == "look" && come_to(marked.window) { lend(home, folder) }
+}
+
+/// The text as it was before. Only that part changes back: what was written after it stays.
+fn undo_put(marked: Marked, fixed: str) -> bool needs { std.sys.Process, std.sys.Clock } {
+    let now = if come_to(marked.window) { take_whole(marked.window, clip()) } else { Marked { text: "", window: "", had: clip(), whole: true } }
+    if with_back(now.text, fixed, marked.text) is .Some(text) && !now.window.is_empty() { return put(now, text) }
+    let _ = put(Marked { text: "", window: "", had: now.had, whole: true }, marked.text)
+    false
+}
+
+test "Undo changes back only what was changed" {
+    assert with_back("Dear Anna. I could have won. Bye.", "I could have won.", "I could of won.") is .Some(it) && it == "Dear Anna. I could of won. Bye."
+    assert with_back("Something else.", "I could have won.", "I could of won.") is .None
+    assert with_back("too too", "too", "to") is .None
+}
+
+test "the notice shows what was changed" {
+    let d = desk()
+    d.port("help", "rules")
+    d.port("help", "all")
+    type_all(mut d, "my freind was to fast alot")
+    d.hear(.Timeout(d.editor.keys))
+    assert !mix.is_read(d.editor)
+    let line = d.editor.lines[0]
+    d.port("found", "${line.id} ${line.wrote} all\n3\u{1f}9\u{1f}spelling\u{1f}sure\u{1f}Spelling\u{1f}friend\u{1e}14\u{1f}16\u{1f}grammar\u{1f}sure\u{1f}Sounds alike\u{1f}too\u{1e}22\u{1f}26\u{1f}grammar\u{1f}ask\u{1f}Two words\u{1f}a lot")
+    assert mix.is_read(d.editor)
+    assert which_words(d.editor) == "freind → friend\nto → too"
+}

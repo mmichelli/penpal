@@ -15,11 +15,11 @@ pub struct Marked { text: str, window: str, had: Clip, whole: bool }
 @derive(std.Json) pub struct Front { address: str, tags: Vec<str> }
 
 /// What a program says, and nothing when it can't be run or says no.
-priv fn ask(program: str, args: [str]) -> Vec<u8> needs { std.sys.Process } {
+priv fn ask(program: str, args: [str], ms: u64 = 2000) -> Vec<u8> needs { std.sys.Process } {
     let cmd = std.sys.command(program)
     for a in args { std.sys.arg(mut cmd, a) }
     cmd.stderr = .Null
-    std.sys.timeout(mut cmd, 2000 * MS)
+    std.sys.timeout(mut cmd, ms * MS)
     let out = std.sys.run_bytes(cmd, MOST) catch { std.sys.IoError { .. } => return [] }
     if out.status is .Code { code: 0 } { out.stdout } else { [] }
 }
@@ -124,38 +124,46 @@ pub fn take() -> Marked needs { std.sys.Process, std.sys.Clock } {
     let had = clip()
     let terminal = is_terminal(front)
     let text = copied(if terminal { "CTRL SHIFT" } else { "CTRL" })
-    let whole = text.is_empty() && !terminal
-    // In a terminal the marked text is something that was printed: there is nothing to put it back into.
-    let back = !terminal
-    if whole {
-        text = copied_whole()
-        if has_looks(words(ask("wl-paste", ["--no-newline", "--type", "text/html"]))) { back = false }
-    }
+    if text.is_empty() && !terminal { return take_whole(front.address, had) }
     set_clip(had)
-    Marked { text, window: if !back || text.is_empty() { "" } else { front.address.clone() }, had, whole }
+    // In a terminal the marked text is something that was printed: there is nothing to put it back into.
+    Marked { text, window: if terminal || text.is_empty() { "" } else { front.address.clone() }, had, whole: false }
 }
 
-/// Puts the text where the other one was, or on the clipboard where that can't be done.
-pub fn put(marked: Marked, text: str) needs { std.sys.Process, std.sys.Clock } {
+/// All of the field in the window in front.
+priv fn take_whole(window: str, had: Clip) -> Marked needs { std.sys.Process, std.sys.Clock } {
+    let text = copied_whole()
+    let looks = has_looks(words(ask("wl-paste", ["--no-newline", "--type", "text/html"])))
+    set_clip(had)
+    Marked { text, window: if looks || text.is_empty() { "" } else { window.clone() }, had: had.clone(), whole: true }
+}
+
+/// Brings a window to the front, and says whether it is there now.
+priv fn come_to(window: str) -> bool needs { std.sys.Process, std.sys.Clock } {
+    if window.is_empty() { return false }
+    let _ = ask("hyprctl", ["dispatch", "hl.dsp.focus({ window = \"address:$window\" })"])
+    wait(120)
+    let front = std.json.decode<Front>(words(ask("hyprctl", ["activewindow", "-j"]))) catch { std.json.Bad { .. } => return false }
+    front.address == window
+}
+
+/// Puts the text where the other one was, or on the clipboard where that can't be done. Says whether it is in its place.
+pub fn put(marked: Marked, text: str) -> bool needs { std.sys.Process, std.sys.Clock } {
     let given = Clip { kind: "text/plain;charset=utf-8", bytes: std.bytes.of_str(text) }
     set_clip(given)
-    if marked.window.is_empty() { return }
-    let to = marked.window
-    let _ = ask("hyprctl", ["dispatch", "hl.dsp.focus({ window = \"address:$to\" })"])
-    wait(120)
-    let front = std.json.decode<Front>(words(ask("hyprctl", ["activewindow", "-j"]))) catch { std.json.Bad { .. } => return }
     // The window is gone: then the text stays on the clipboard, and lands in no other window.
-    if front.address != to { return }
+    if !come_to(marked.window) { return false }
     if marked.whole {
         // It may be another field by now, or have other words in it. Then the text stays on the clipboard too.
         let same = copied_whole() == marked.text
         set_clip(given)
-        if !same { return }
+        if !same { return false }
         press("CTRL", "A")
     }
     press("CTRL", "V")
     wait(500)
     set_clip(marked.had)
+    true
 }
 
 test "what was on the clipboard is kept as words, or as the picture it was" {
