@@ -5,6 +5,8 @@
 namespace window
 
 pub struct Paint {
+    /// Pink, round the sheet. The sheet is where somebody writes, and the only place for a wave.
+    ground: ui.Color
     paper: ui.Color, card: ui.Color, ink: ui.Color, soft: ui.Color, line: ui.Color
     /// Pen blue: what can be pressed, and the letters that a reason is about.
     ask: ui.Color
@@ -22,24 +24,24 @@ fn rgb(c: u32) -> ui.Color { ui.Color.from_rgb(c, 1.0) }
 
 fn tone_code(dark: bool, tone: Tone) -> u32 {
     match tone {
-        .Ink => if dark { 0xE8E1D5 } else { 0x2B2620 }
-        .Soft => if dark { 0xADA496 } else { 0x6B6256 }
-        .Blue => if dark { 0x8CB9F2 } else { 0x2468B8 }
+        .Ink => if dark { 0xFCEBEF } else { 0x33202B }
+        .Soft => if dark { 0xC9ADB8 } else { 0x6F5562 }
+        .Blue => if dark { 0x8CB9F2 } else { 0x1F5FAC }
     }
 }
 
-fn card_code(dark: bool) -> u32 { if dark { 0x2A2723 } else { 0xFFFEFA } }
+fn card_code(dark: bool) -> u32 { if dark { 0x432C39 } else { 0xFFFFFF } }
 
 fn paint_of(dark: bool) -> Paint {
     let (ink, soft, ask, card) = (rgb(tone_code(dark, .Ink)), rgb(tone_code(dark, .Soft)), rgb(tone_code(dark, .Blue)), rgb(card_code(dark)))
     if dark {
         Paint {
-            paper: rgb(0x1D1B18), card, ink, soft, line: rgb(0x3D3830), ask, wash: rgb(0x34445A), hover: ui.Color.from_rgb(0xFFFFFF, 0.035)
+            ground: rgb(0x241720), paper: rgb(0x33202B), card, ink, soft, line: rgb(0x5E4351), ask, wash: rgb(0x3D4A66), hover: ui.Color.from_rgb(0xFFFFFF, 0.035)
             selection: rgb(0x35506F), hit: rgb(0x5C4C1C), now: rgb(0x94762A), spelling: rgb(0xF2705C), grammar: rgb(0xF0CB6A), marks: rgb(0xB49AF5)
         }
     } else {
         Paint {
-            paper: rgb(0xFBF8F1), card, ink, soft, line: rgb(0xE6DFD1), ask, wash: rgb(0xE3ECF7), hover: ui.Color.from_rgb(0x000000, 0.09)
+            ground: rgb(0xFBDDE3), paper: rgb(0xFFFAFB), card, ink, soft, line: rgb(0xF0D3DA), ask, wash: rgb(0xE3ECF7), hover: ui.Color.from_rgb(0x000000, 0.09)
             selection: rgb(0xCFE0F5), hit: rgb(0xFBE7A6), now: rgb(0xF7C94B), spelling: rgb(0xA8201A), grammar: rgb(0xBC7C00), marks: rgb(0x6B4BB8)
         }
     }
@@ -87,7 +89,7 @@ const SIDEBAR: str = "M4 5h16v14H4zM14.5 5v14"
 pub struct Art { name: str, image: ui.ImageId }
 
 /// What still has to be drawn, how large, and as what.
-pub struct Need { name: str, svg: str, size: f32 }
+pub struct Need { name: str, svg: str, size: f32, high: f32 }
 
 fn hex(c: u32) -> str {
     let out = "#"
@@ -126,7 +128,10 @@ pub fn needs_art(d: Desk) -> Vec<Need> {
     let out = Vec.new<Need>()
     for i in icons() {
         let name = icon_name(i.path, i.tone, i.size, dark)
-        if art_of(d, name) is .None { out.push(Need { name, svg: icon_svg(i.path, i.tone, i.size, dark), size: i.size }) }
+        if art_of(d, name) is .None { out.push(Need { name, svg: icon_svg(i.path, i.tone, i.size, dark), size: i.size, high: i.size }) }
+    }
+    if art_of(d, name_drawn(d)) is .None {
+        out.push(Need { name: name_drawn(d), svg: mix.WORDMARK.replace("currentColor", hex(tone_code(dark, .Ink))).replace("var(--rose)", if dark { "#F59BB2" } else { "#A32A55" }), size: NAME_WIDE, high: NAME_HIGH })
     }
     let .Some(open) = mix.open_mark(d.editor) else { return move out }
     let (line, k, _start) = open
@@ -136,23 +141,29 @@ pub fn needs_art(d: Desk) -> Vec<Need> {
         let name = drawing_name(d, at)
         if art_of(d, name) is .Some(_) { continue }
         let svg = d.editor.pictures[at].svg.replace("currentColor", hex(tone_code(dark, .Ink))).replace("var(--behind, white)", hex(card_code(dark)))
-        out.push(Need { name, svg, size: DRAWING })
+        out.push(Need { name, svg, size: DRAWING, high: DRAWING })
     }
     move out
 }
 
+/// The name as it is drawn. Smaller than this, its line would look like the wave under a word.
+const NAME_WIDE: f32 = 118.0
+const NAME_HIGH: f32 = 44.0
+fn name_drawn(d: Desk) -> str { "name ${is_dark(d)}" }
+
 fn drawing_name(d: Desk, picture: u64) -> str { "drawing $picture ${is_dark(d)}" }
 
 /// The points of a drawing, or none where it can't be made: then the word stands alone.
-pub fn points_of(text: str, wide: u64) -> Vec<u8> {
-    let made = svg.render(std.bytes.of_str(text).view_of(), wide, wide) catch { _ => return [] }
+pub fn points_of(text: str, wide: u64, high: u64) -> Vec<u8> {
+    let made = svg.render(std.bytes.of_str(text).view_of(), wide, high) catch { _ => return [] }
     move made.pixels
 }
 
-fn picture(d: Desk, mut v: ui.View<Msg>, key: str, name: str, size: f32) {
+fn picture(d: Desk, mut v: ui.View<Msg>, key: str, name: str, size: f32) { picture_of(d, mut v, key, name, size, size) }
+fn picture_of(d: Desk, mut v: ui.View<Msg>, key: str, name: str, w: f32, h: f32) {
     match art_of(d, name) {
-        .Some(image) => v.image(key, ui.Size { w: size, h: size }, image)
-        .None => v.spacer(key, .Fixed(size), .Fixed(size))
+        .Some(image) => v.image(key, ui.Size { w, h }, image)
+        .None => v.spacer(key, .Fixed(w), .Fixed(h))
     }
 }
 

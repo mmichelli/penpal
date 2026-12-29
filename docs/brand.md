@@ -4,7 +4,7 @@
 
 The person is the one who does it. They had something to say all along. Penpal is the quiet help with the words, and a pen pal is someone your letter reaches.
 
-*First version, 29 December 2026. The symbol, new colours and a typeface are being drawn, so the design part describes the app as it is today.*
+*First version, 29 December 2026. The symbol and the colours are new. A typeface of our own is still to come.*
 
 *The jobs and entry points are our best guesses from building Penpal and talking with a teacher of English in Norway: no interviews yet. How to test them is under [the six questions](#six-questions-to-test-this-with).*  
 
@@ -220,16 +220,31 @@ There is no counting of visitors, so we ask. Every month: do five known users st
 
 | Name | Light | Dark | For |
 | --- | --- | --- | --- |
-| **Paper** | `#FBF8F1` | `#1D1B18` | The page. To be replaced. |
-| **Card** | `#FFFEFA` | `#2A2723` | Panels and the help. |
-| **Ink** | `#2B2620` | `#E8E1D5` | Text. Never pure black. |
-| **Soft ink** | `#6B6256` | `#ADA496` | Small notes. |
-| **Pen blue** | `#2468B8` | `#8CB9F2` | What you can press, and the lit letters. |
+| **Pink** | `#FBDDE3` | `#241720` | The ground: round the sheet, and the bar at the top. |
+| **Sheet** | `#FFFAFB` | `#33202B` | Where somebody writes, and the cards on the word page. |
+| **Card** | `#FFFFFF` | `#432C39` | Panels and the help. |
+| **Ink** | `#33202B` | `#FCEBEF` | Text: a very dark plum. Never pure black. |
+| **Soft ink** | `#6F5562` | `#C9ADB8` | Small notes. |
+| **Pen blue** | `#1F5FAC` | `#8CB9F2` | What you can press, and the lit letters. |
+| **Symbol pink** | `#F28BA5` | `#F59BB2` | Only the ground of the symbol. |
+| **Rose** | `#A32A55` | `#F59BB2` | Only the line under the name. |
 | **Spelling red** | `#A8201A` | `#F2705C` | Only the wave under a misspelling. |
 | **Mix-up amber** | `#BC7C00` | `#F0CB6A` | Only the wave under a word that may be mixed up. |
 | **Comma violet** | `#6B4BB8` | `#B49AF5` | Only the wave under commas and full stops. |
 
-Red, amber and violet belong to the waves. They are never used for buttons, headings or decoration, so a mark always means a mark. We don’t use red against green.
+Pink is where we are, blue is what you press. Red, amber and violet belong to the waves, and the waves are only on the sheet. They are never used for buttons, headings or decoration, so a mark always means a mark. Rose is close to the red, so it stays under the name and is never a button. We don’t use red against green.
+
+### The symbol and the name
+
+| <img src="../brand/icon.svg" width="96" alt=""> | <img src="../brand/lockup.svg" width="330" alt="Penpal"> |
+| :-: | :-: |
+| One broad band. It comes in wavy and goes out straight: a message getting clear. | The line waves under “pen” and is straight under “pal”. |
+
+- The files are in [`brand/`](../brand). Don’t redraw them, turn them or give them other colours.
+- Up to 24 pixels use `icon-small.svg`: it has one wave, and a thicker band.
+- The name is at least 110 pixels wide. Smaller than that, its line looks like the mark under a misspelling: use the symbol alone.
+- On dark use the `-dark` files.
+- The band is dark, so the symbol never stands on something as dark as the band.
 
 ### Type
 
@@ -264,7 +279,7 @@ This is the grid the app already has. New things are put on it. They don’t get
 
 ### Corners and shadow
 
-- Buttons 10, cards 14, the panel at the foot of a phone 18, pills fully round.
+- Buttons 10, cards 14, the panel at the foot of a phone 18.
 - One soft, warm shadow, only under what floats.
 - Lines are 1 thick. The one you have chosen gets a blue edge.
 
@@ -277,7 +292,7 @@ This is the grid the app already has. New things are put on it. They don’t get
 
 ### To put right
 
-The word finder still has its own look: cool grey and dark blue, and a second typeface (Space Grotesk). Both should move to the new colours and typeface together, so that they feel like one thing.
+The word finder has a second typeface (Space Grotesk) in its heading. It goes when we have a typeface of our own.
 
 ## Distinct assets: how people know it’s us
 
@@ -286,19 +301,19 @@ A good asset makes people think of Penpal without reading the name. It has to be
 | Asset | Looks like | What we have | Can be ours? | Rule |
 | --- | --- | --- | --- | --- |
 | **The name** | Penpal | Two everyday words. Hard to find by searching, so always show it with the symbol. | Low | Write it Penpal: one word, one capital. |
-| **The symbol** | Being drawn | Should work alone at 16 pixels and in one colour. | To be tested | No other icon in its place, ever. |
+| **The symbol** | <img src="../brand/icon.svg" width="40" alt=""> | A band that goes from wavy to straight. At 16 pixels it is mostly a bar with a bump, and it could be taken for sound. | To be tested | No other icon in its place, ever. |
 | **The “Which one?” card** | Two words, two drawings | We haven’t seen it elsewhere, but we haven’t searched properly yet. | Likely high | The hero of every picture we show. |
 | **The drawing pairs** | 453 drawings in one style | 252 of them are, or contain, free Tabler icons, and all may be used by anyone. Only the way we pair them can be ours. | Medium, in pairs | Always two together, never one alone as decoration. |
 | **The lit letters** | bel<ins>ie</ins>ve | A small thing that explains itself. | Medium | Always pen blue with a line under. |
 | **The wave** | A wavy line under “wierd” | Everybody’s spellcheck has one. Known, but not ours. | Low | Use it to say “checker”, never as the logo. |
-| **Paper and pen blue** | `#FBF8F1` and `#2468B8` | Cream paper has become one of the most common looks of generated pages. It works against us. | Low | To be replaced, together with Inter as our own voice. |
+| **Pink and dark plum** | `#FBDDE3` and `#33202B` | Few tools for writing or for school are pink all over. Not searched properly yet. | Medium | On everything we send out. |
 | **The question** | “Which one?” | Two words that say what we do. | Medium | Use it as a headline, on posters, as a post. |
 
 ### Put our weight on three
 
 1. **The “Which one?” card.** People try to answer it, and then they know what Penpal does.
 2. **The drawings, in pairs.** 453 of them in one style, always two and two.
-3. **The symbol,** when it is ready.
+3. **The symbol.**
 
 Everything we send out has the symbol and at least one of the other two.
 
@@ -317,10 +332,10 @@ An asset works when people think of us and nobody else. A cliché makes them thi
 
 | The sign | Where we have it | What we do | A problem for us? |
 | --- | --- | --- | --- |
-| **Cream paper** | The editor | Replace. Three guides we read name cream, mostly with book letters and a clay colour. Ours has other letters, but starts from the same place. | Yes |
+| **Cream paper** | Nowhere now | Replaced by a white sheet on pink. | Done |
 | **Inter for everything** | Both pages | Get our own typeface for name, headings and posters. People may still write in a plain one. | Yes |
 | **The same rounded box everywhere** | The word finder: a white rounded card for every group | Let the drawings carry the page. Use a box only for what floats over the text. | Yes |
-| **Small round pills** | “7 to look at / Fix 6” | Give it the square shape of our other buttons. | Partly |
+| **Small round pills** | Nowhere now | “7 to look at / Fix all” has the shape of our other buttons. | Done |
 | **Thin line icons** | The drawings, and 252 use a free icon set | Always in pairs. Then redraw the 20 most common pairs with a character of our own. | Partly |
 | **Arrows on links** | “7 to look at →” | Keep arrows only where they mean next and back. | Partly |
 | **A coloured line on top of every block** | This guide, first version | Removed. | Done |

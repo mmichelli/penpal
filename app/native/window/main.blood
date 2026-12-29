@@ -251,9 +251,10 @@ fn show(home: str, folder: str, lent: Option<Marked>, file: str) -> Option<str> 
         for need in needs_art(d) {
             let scale = match r.window(ui.app.MAIN) { .Some(info) => info.scale, .None => 1.0 }
             let wide = std.num.max<u64>(16, (need.size * scale).round().to_u64())
-            let points = points_of(need.svg, wide)
+            let high = std.num.max<u64>(16, (need.high * scale).round().to_u64())
+            let points = points_of(need.svg, wide, high)
             let image = ui.ImageId.none()
-            if !points.is_empty() { let _ = r.with_window(ui.app.MAIN, { mut sh => image = sh.upload_image(points.view_of(), wide, wide) }) }
+            if !points.is_empty() { let _ = r.with_window(ui.app.MAIN, { mut sh => image = sh.upload_image(points.view_of(), wide, high) }) }
             d.art.push(Art { name: need.name.clone(), image })
             changed = true
         }

@@ -140,17 +140,27 @@ fn help(d: Desk, mut v: ui.View<Msg>, p: Paint, m: mix.Mark, cards: Vec<Card>) {
     }
 }
 
+/// The edges of a line are soft, and that can move a colour by one.
+fn near_to(a: u8, b: u8) -> bool { a <= b + 1 && b <= a + 1 }
+
 test "a drawing is made in the colours of the window" {
-    let points = points_of(icon_svg("M0 12h24", .Blue, 20.0, false), 24)
+    let points = points_of(icon_svg("M0 12h24", .Blue, 20.0, false), 24, 24)
     assert points.len() == 24 * 24 * 4
     let middle = (12 * 24 + 12) * 4
-    assert points[middle] == 0x24 && points[middle + 1] == 0x68 && points[middle + 2] == 0xB8 && points[middle + 3] > 150
+    assert near_to(points[middle], 0x1F) && near_to(points[middle + 1], 0x5F) && near_to(points[middle + 2], 0xAC) && points[middle + 3] > 150
 }
 
 test "every icon can be drawn" {
     for i in icons() {
         let any = false
-        for b in points_of(icon_svg(i.path, i.tone, i.size, true), 24) { if b > 0 { any = true } }
+        for b in points_of(icon_svg(i.path, i.tone, i.size, true), 24, 24) { if b > 0 { any = true } }
         assert any
     }
+}
+
+test "the name can be drawn" {
+    let d = desk()
+    let any = false
+    for need in needs_art(d) { if need.name == name_drawn(d) { for b in points_of(need.svg, 118, 44) { if b > 0 { any = true } } } }
+    assert any
 }

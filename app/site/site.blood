@@ -159,7 +159,7 @@ fn build() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malf
     let w = web.View.new<mix.EditorMsg>()
     mix.editor_draw(mix.Editor.open(start), mut w)
     write_page(Page {
-        file: "write/index.html", name: "editor", title: "Write"
+        file: "write/index.html", name: "editor", title: "Penpal"
         about: "A calm place to write, with help for the words. Your text stays on your device."
         style: "editor.css", hooks: ["past.js", "write.js"]
         links: "<link rel=\"manifest\" href=\"app.webmanifest\">\n<link rel=\"apple-touch-icon\" href=\"icon-apple.png\">\n"

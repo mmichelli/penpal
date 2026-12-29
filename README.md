@@ -1,3 +1,5 @@
+<p align="center"><img src="brand/lockup.svg" width="330" alt="Penpal"></p>
+
 # Words that are easy to mix up
 
 To, two or too? There, their or they're?

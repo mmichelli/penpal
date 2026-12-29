@@ -128,6 +128,7 @@ fn paper(d: Desk, mut v: ui.View<Msg>, p: Paint, at: Place, w: f32, h: f32) {
     let last = std.num.min(rows.len(), first_row + (h / high).to_u64() + 4)
     let clip = v.style(ui.Style { clip_children: true })
     v.stack("paper", ui.Box { w: .Fixed(w), h: .Fixed(h), style: clip }) { mut v =>
+        let _ = v.paint_rect(ui.PaintRect { at: ui.Rect.new(left - EDGE, 0.0, room + EDGE * 2.0, h), fill: p.paper })
         let (low, top_end) = (d.box.low(), d.box.high())
         if text.is_empty() {
             let _ = v.paint_text("Write here…", ui.PaintText { at: ui.Rect.new(left, down, room, high), color: p.soft, font })
@@ -203,7 +204,7 @@ fn paper(d: Desk, mut v: ui.View<Msg>, p: Paint, at: Place, w: f32, h: f32) {
             let y = down + row_at(rows, open_at).to_f32() * high
             let cards = cards_of(d, mut v, m, HELP - PAD * 2.0)
             let tall = help_high(d, m, cards)
-            let x = left + room + EDGE
+            let x = left + room + EDGE + AWAY
             let place = std.num.max<f32>(CHECKS_TOP + CHECKS + 12.0, std.num.min<f32>(y - 8.0, h - tall - AWAY))
             // Without a margin it is under the word, or over it where there is no room.
             if !at.margin {
@@ -263,7 +264,7 @@ fn sidebar_button(d: Desk, mut v: ui.View<Msg>, p: Paint) {
 }
 
 fn bar(d: Desk, mut v: ui.View<Msg>, p: Paint, at: Place, w: f32) {
-    let look = v.style(ui.Style { bg: .Some(p.paper) })
+    let look = v.style(ui.Style { bg: .Some(p.ground) })
     let now = d.editor.panel
     let found = d.editor.left > 0 || d.editor.some
     v.row("bar", ui.Box { style: look, w: .Fixed(w), h: .Fixed(BAR), gap: 4.0, align: .Center, pad: ui.Insets.xy(8.0, 0.0) }) { mut v =>
@@ -271,6 +272,7 @@ fn bar(d: Desk, mut v: ui.View<Msg>, p: Paint, at: Place, w: f32) {
         if d.editor.lent.is_empty() { icon_button(d, mut v, p, "texts", "Your texts", mix.TEXTS, .Ink, 24.0, ROW, now == .Texts, .Open(.Texts)) } else {
             button(mut v, p, "give", d.editor.lent, .Main, 40.0, .GiveBack)
         }
+        if d.editor.lent.is_empty() && w >= 760.0 { picture_of(d, mut v, "name", name_drawn(d), NAME_WIDE, NAME_HIGH) }
         // A text that is a file too says which, and has a button for as long as the file is older.
         if d.tied() is .Some(tie) {
             let soft = v.style(ui.Style { color: .Some(p.soft), font: normal(BODY) })
@@ -285,7 +287,7 @@ fn bar(d: Desk, mut v: ui.View<Msg>, p: Paint, at: Place, w: f32) {
         if now != .Review { sidebar_button(d, mut v, p) }
     }
     if found && at.margin && now != .Review {
-        over(mut v, "checks-at", at.left + at.room + EDGE, CHECKS_TOP) { mut v => checks(d, mut v, p) }
+        over(mut v, "checks-at", at.left + at.room + EDGE + AWAY, CHECKS_TOP) { mut v => checks(d, mut v, p) }
     }
 }
 
@@ -308,7 +310,7 @@ fn state(mut v: ui.View<Msg>, p: Paint, says: str, h: f32) {
     let lines = lines_of(mut v, says, normal(NOTE), 332.0)
     let high = lines.len().to_f32() * 19.0
     over(mut v, "state-at", 12.0, h - high - 20.0) { mut v =>
-        let ground = v.style(ui.Style { bg: .Some(p.paper), radius: ROUND })
+        let ground = v.style(ui.Style { bg: .Some(p.ground), radius: ROUND })
         v.stack("state", ui.Box { style: ground, w: .Fixed(360.0), h: .Fixed(high + 8.0) }) { mut v =>
             for i in 0..lines.len() { let _ = say(mut v, lines[i], LEFT, 4.0 + i.to_f32() * 19.0, 19.0, normal(NOTE), p.soft) }
         }
@@ -319,7 +321,7 @@ pub fn draw(_w: ui.app.Main, d: Desk, mut v: ui.View<Msg>) {
     let p = paint_of(is_dark(d))
     let (w, h) = (v.width(), v.height())
     let at = place_of(d, w, h)
-    let ground = v.style(ui.Style { bg: .Some(p.paper) })
+    let ground = v.style(ui.Style { bg: .Some(p.ground) })
     v.stack("page", ui.Box { style: ground, w: .Fill, h: .Fill }) { mut v =>
         paper(d, mut v, p, at, w - at.list, h)
         bar(d, mut v, p, at, w - at.list)
