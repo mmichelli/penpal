@@ -1,0 +1,63 @@
+/// What is done in people's own folders: a list, a file that is read, and one that is written when they ask for it.
+namespace window
+
+const LARGEST: u64 = 2 * 1000 * 1000
+
+/// Where a path really is, also through a link.
+fn real(path: str) -> str needs { std.sys.Fs } { std.sys.Fs.resolve(path) catch { _ => path.clone() } }
+
+/// The folders and texts in a folder, by name. Hidden ones are left out.
+fn entries(folder: str) -> Option<Vec<Entry>> needs { std.sys.Fs } {
+    let all = std.sys.Fs.list(folder) catch { std.sys.IoError { .. } => return .None }
+    let out = Vec.new<Entry>()
+    for e in all {
+        if e.name.starts_with(".") { continue }
+        let kind = if e.kind is .Symlink {
+            let at = real(std.path.join(folder, e.name))
+            let there = std.sys.Fs.stat(at) catch { std.sys.IoError { .. } => continue }
+            there.kind
+        } else { e.kind }
+        let dir = kind is .Dir
+        if dir || (kind is .File && is_text(e.name)) { out.push(Entry { name: e.name.clone(), folder: dir }) }
+    }
+    out.sort_by_key({ e => "${if e.folder { "0" } else { "1" }}${std.text.lower(e.name)}" })
+    .Some(move out)
+}
+
+fn read_file(path: str) -> Got needs { std.sys.Fs } {
+    let at = real(path)
+    let there = std.sys.Fs.stat(at) catch { std.sys.IoError { .. } => return .Gone }
+    if !(there.kind is .File) { return .NoText }
+    if there.len > LARGEST { return .Large }
+    let text = std.sys.Fs.read_text(at) catch { std.sys.IoError { .. } => return .Gone, std.Malformed { .. } => return .NoText }
+    if text.contains("\u{0}") { .NoText } else { .Text(text) }
+}
+
+/// Writes into the file that is there, so that it stays the same file with the same rights.
+/// The language's own ways to write put a new file in its place, and that would also break a link.
+fn write_file(path: str, text: str, was: Option<str>, over: bool) -> Wrote needs { std.sys.Fs } {
+    let at = real(path)
+    let there = std.sys.Fs.exists(at) catch { _ => return .Failed }
+    if there && !over {
+        let .Some(old) = was else { return .There }
+        match read_file(at) {
+            .Text(now) => if now != old { return .Changed(now) }
+            _ => return .There
+        }
+    }
+    let bytes = std.bytes.of_str(text)
+    let fd = std.sys.Fs.open(at, if there { .WriteOnly } else { .CreateNew }) catch { std.sys.IoError { .. } => return .Failed }
+    let done = fill(fd, bytes.view_of())
+    std.sys.Fs.close(move fd) catch { std.sys.IoError { .. } => done = false }
+    if done { .Done } else { .Failed }
+}
+
+/// The new text first, and only then what was longer before is cut off: the file is never empty in between.
+fn fill(fd: std.os.Fd, bytes: [u8]) -> bool needs { std.sys.Fs } {
+    try {
+        std.sys.Fs.write_all(fd, bytes)?
+        std.sys.Fs.truncate(fd, bytes.len)?
+        std.sys.Fs.sync(fd, .Stable)?
+        true
+    } catch { std.sys.IoError { .. } => false }
+}

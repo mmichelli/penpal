@@ -1,0 +1,469 @@
+/// Files: a text that somebody opened from a folder, or saved in one. Penpal keeps every text itself, and writes in a file only when asked to.
+/// This file decides and draws. `disk.blood` does what has to be done in the folders.
+namespace window
+
+/// A text that is a file too. `saved` is what was in the file when we last saw it, with the line ends of the editor.
+pub struct Tie { note: u64, path: str, saved: str = "", ends: Ends = Ends {} }
+
+/// How a file ends its lines, and whether it begins with the mark that Windows puts first. Both are kept as they were.
+@derive(Copy, Eq) pub struct Ends { crlf: bool = false, mark: bool = false }
+
+pub struct Entry { name: str, folder: bool }
+
+/// What the panel is there for: to find a file, to say where one goes, or to ask before something is lost.
+@derive(Copy, Eq) pub enum FileAsk { Open, Save, There, Changed }
+
+pub struct Files {
+    ties: Vec<Tie> = []
+    home: str = "/"
+    folder: str = "/"
+    inside: Vec<Entry> = []
+    ask: FileAsk = .Open
+    /// The file that is asked about, and what is in it now.
+    path: str = ""
+    theirs: str = ""
+}
+
+/// Why a file is read: somebody opens it, or its text came on the page and it may be another one now.
+@derive(Copy, Eq) pub enum Why { Open, Look }
+
+pub enum Got { Text(str), NoText, Large, Gone }
+/// `Changed` has what is in the file now.
+pub enum Wrote { Done, There, Changed(str), Failed }
+
+pub enum FileMsg {
+    /// Another folder is shown.
+    Into(str)
+    Pick(str)
+    /// The first file that is shown, or the name that was written.
+    Enter
+    Over
+    Theirs
+    Rename
+}
+
+const MARK: str = "\u{feff}"
+
+/// A file as the editor has it: a line ends in one way.
+pub fn plain(raw: str) -> (str, Ends) {
+    let mark = raw.starts_with(MARK)
+    let text = if mark { raw[MARK.len()..raw.len()].clone() } else { raw.clone() }
+    (text.replace("\r\n", "\n").replace("\r", "\n"), Ends { crlf: text.contains("\r\n"), mark })
+}
+
+pub fn as_file(text: str, ends: Ends) -> str {
+    let lines = if ends.crlf { text.replace("\n", "\r\n") } else { text.clone() }
+    if ends.mark { "$MARK$lines" } else { lines }
+}
+
+pub fn name_in(path: str) -> str {
+    let part = path.split("/")
+    part[part.len() - 1].clone()
+}
+
+fn above(path: str) -> str { std.path.parent(path) catch { std.NotFound { .. } => "/" } }
+
+/// Only these are shown. Others can have more in them than words.
+pub fn is_text(name: str) -> bool {
+    let low = std.text.lower(name)
+    low.ends_with(".txt") || low.ends_with(".md")
+}
+
+/// What was kept: where each text is a file, one on a line.
+pub fn Files.from(kept: str, folder: str, home: str) -> Files {
+    let ties = Vec.new<Tie>()
+    for line in kept.split("\n") {
+        let part = line.split("\t")
+        if part.len() == 3 { ties.push(Tie { note: number(part[0]), path: part[2].clone(), ends: Ends { crlf: part[1].contains("r"), mark: part[1].contains("m") } }) }
+    }
+    Files { ties, home: home.clone(), folder: if folder.is_empty() { "$home/Documents" } else { folder.clone() } }
+}
+
+fn Files.kept(f: Files) -> str {
+    let out = ""
+    for t in f.ties { out.push("${t.note}\t-${if t.ends.crlf { "r" } else { "" }}${if t.ends.mark { "m" } else { "" }}\t${t.path}\n") }
+    out
+}
+
+/// A folder as people say it: their own is ~.
+fn Files.short(f: Files, path: str) -> str {
+    if path == f.home { "~" } else if path.starts_with("${f.home}/") { "~${path[f.home.len()..path.len()]}" } else { path.clone() }
+}
+
+fn Files.folder_name(f: Files, path: str) -> str { if path == f.home { "Home" } else if path == "/" { "This computer" } else { name_in(path) } }
+
+fn Desk.note_ids(d: Desk) -> Vec<u64> {
+    let ids = Vec.new<u64>()
+    for n in d.editor.notes { ids.push(n.id) }
+    move ids
+}
+
+fn Desk.file_of(d: Desk, note: u64) -> Option<Tie> {
+    for t in d.files.ties { if t.note == note { return .Some(t.clone()) } }
+    .None
+}
+
+/// The file of the text that is on the page.
+pub fn Desk.tied(d: Desk) -> Option<Tie> { if d.editor.lent.is_empty() { d.file_of(d.editor.note) } else { .None } }
+
+pub fn Desk.unsaved(d: Desk) -> bool { if d.tied() is .Some(t) { t.saved != d.box.text } else { false } }
+
+/// Where a text in the list is a file, and whether the file is older.
+fn Desk.kept_in(d: Desk, i: u64) -> str {
+    let id = d.editor.notes[i].id
+    let .Some(t) = d.file_of(id) else { return "" }
+    let older = if id == d.editor.note { d.unsaved() } else { i < d.editor.bodies.len() && !d.editor.bodies[i].is_empty() && d.editor.bodies[i] != t.saved }
+    "${if older { "Not saved in " } else { "" }}${d.files.short(above(t.path))}"
+}
+
+fn Desk.keep_ties(mut d: Desk) { d.todo.push(.Set { key: "write.files", value: d.files.kept() }) }
+
+fn Desk.untie(mut d: Desk, note: u64) {
+    if d.file_of(note) is .None { return }
+    let left = Vec.new<Tie>()
+    for t in d.files.ties { if t.note != note { left.push(t.clone()) } }
+    d.files.ties = move left
+    d.keep_ties()
+    d.todo.push(.Set { key: "write.disk.$note", value: "" })
+}
+
+/// From now on this text is that file. No other text is it any more.
+fn Desk.tie(mut d: Desk, note: u64, path: str, saved: str, ends: Ends) {
+    let others = Vec.new<u64>()
+    for t in d.files.ties { if t.note == note || t.path == path { others.push(t.note) } }
+    for id in others { if id != note { d.untie(id) } }
+    let left = Vec.new<Tie>()
+    for t in d.files.ties { if t.note != note { left.push(t.clone()) } }
+    left.push(Tie { note, path: path.clone(), saved: saved.clone(), ends })
+    d.files.ties = move left
+    d.keep_ties()
+    d.todo.push(.Set { key: "write.disk.$note", value: saved.clone() })
+}
+
+/// Says what happened. There is nothing to undo about it.
+fn Desk.says(mut d: Desk, what: str) {
+    d.editor.back = .None
+    d.port("says", what)
+}
+
+fn Desk.ask_file(mut d: Desk, ask: FileAsk, name: str) {
+    d.files.ask = ask
+    d.editor.panel = .Files
+    d.field.set(name)
+    d.field.select_all()
+    if ask == .Open || ask == .Save { d.todo.push(.List(d.files.folder.clone())) }
+}
+
+/// Ctrl+O shows the folder, and hides it again.
+fn Desk.pick(mut d: Desk) {
+    if !d.editor.lent.is_empty() { return }
+    if d.editor.panel == .Files && d.files.ask == .Open { d.editor.panel = .None } else { d.ask_file(.Open, "") }
+}
+
+/// Ctrl+S: into the file it came from, or else first the question where.
+fn Desk.save_file(mut d: Desk, name: str) {
+    if !d.editor.lent.is_empty() { return }
+    match d.tied() {
+        .Some(t) => d.write(t.path, .Some(as_file(t.saved, t.ends)), false)
+        .None => d.ask_file(.Save, name)
+    }
+}
+
+fn Desk.write(mut d: Desk, path: str, was: Option<str>, over: bool) {
+    d.files.path = path.clone()
+    let ends = if d.tied() is .Some(t) { t.ends } else { Ends {} }
+    d.todo.push(.Write { path: path.clone(), text: as_file(d.box.text, ends), was: was.clone(), over })
+}
+
+/// The file that a written name stands for. A name without an ending is a text.
+fn Desk.named(d: Desk) -> str {
+    let name = d.field.value.trim().replace("/", " ").trim()
+    if name.is_empty() || name.starts_with(".") { return "" }
+    std.path.join(d.files.folder, if is_text(name) { name.clone() } else { "$name.txt" })
+}
+
+pub fn Desk.did_file(mut d: Desk, msg: FileMsg) {
+    match msg {
+        .Into(folder) => {
+            if d.files.ask == .Open { d.field.set("") }
+            d.todo.push(.List(folder.clone()))
+        }
+        .Pick(path) => if d.files.ask == .Save { d.field.set(name_in(path)) } else { d.todo.push(.Read { path: path.clone(), why: .Open }) }
+        .Enter => if d.files.ask == .Save {
+            let path = d.named()
+            if !path.is_empty() { d.write(path, .None, false) }
+        } else {
+            for e in d.shown() {
+                let path = std.path.join(d.files.folder, e.name)
+                d.did_file(if e.folder { .Into(path) } else { .Pick(path) })
+                return
+            }
+        }
+        .Over => {
+            let path = d.files.path.clone()
+            d.write(path, .None, true)
+        }
+        // What was on the page can be had back with Undo.
+        .Theirs => if d.tied() is .Some(t) {
+            let (text, ends) = plain(d.files.theirs)
+            d.tie(t.note, t.path, text, ends)
+            d.port("file", text)
+            d.editor.panel = .None
+        }
+        .Rename => {
+            let name = name_in(d.files.path)
+            d.ask_file(.Save, name)
+        }
+    }
+}
+
+/// Folders first, and then the texts. What is written in the field makes it fewer.
+fn Desk.shown(d: Desk) -> Vec<Entry> {
+    let out = Vec.new<Entry>()
+    let part = if d.files.ask == .Open { std.text.lower(d.field.value.trim()) } else { "" }
+    for e in d.files.inside { if part.is_empty() || std.text.lower(e.name).contains(part) { out.push(e.clone()) } }
+    move out
+}
+
+pub fn Desk.listed(mut d: Desk, folder: str, inside: Option<Vec<Entry>>) {
+    match inside {
+        .Some(all) => {
+            if d.files.folder != folder { d.todo.push(.Set { key: "write.folder", value: folder.clone() }) }
+            d.files.folder = folder.clone()
+            d.files.inside = all.clone()
+        }
+        // The folder from last time is gone, or it can't be looked into.
+        .None => if folder == d.files.folder && folder != d.files.home { d.todo.push(.List(d.files.home.clone())) } else { d.says("That folder can’t be opened") }
+    }
+}
+
+pub fn Desk.gotten(mut d: Desk, path: str, got: Got, why: Why) {
+    let raw = match got {
+        .Text(it) => it.clone()
+        // On the page it stays as it is, also when its file is gone.
+        _ => {
+            if why == .Open { d.says(match got { .Large => "That file is too big: at most 2 MB", .Gone => "That file can’t be opened", _ => "That is not a text file" }) }
+            return
+        }
+    }
+    let (text, ends) = plain(raw)
+    if why == .Look {
+        // Only what nobody has changed here follows the file. Else it is asked about when it is saved.
+        if d.tied() is .Some(t) && t.path == path && !d.unsaved() && t.saved != text {
+            d.tie(t.note, path, text, ends)
+            d.port("file", text)
+        }
+        return
+    }
+    for t in d.files.ties {
+        if t.path == path && d.note_ids().contains(t.note) {
+            let note = t.note
+            d.editor.panel = .None
+            if note == d.editor.note { d.todo.push(.Read { path: path.clone(), why: .Look }) } else { let _ = d.tell(.GoTo(note), web.Event.empty()) }
+            return
+        }
+    }
+    d.editor.panel = .None
+    d.port("opened", "${name_in(path)}\n$text")
+    d.tie(d.editor.note, path, text, ends)
+}
+
+pub fn Desk.written(mut d: Desk, path: str, raw: str, how: Wrote) {
+    match how {
+        .Done => {
+            let (text, ends) = plain(raw)
+            d.tie(d.editor.note, path, text, ends)
+            d.editor.panel = .None
+            d.says("Saved")
+        }
+        .There => d.ask_file(.There, "")
+        .Changed(theirs) => {
+            d.files.theirs = theirs.clone()
+            d.ask_file(.Changed, "")
+        }
+        .Failed => d.says("It can’t be saved there. Your text is still in Penpal.")
+    }
+}
+
+/// More than this is not drawn: a part of the name finds the others.
+const MOST_SHOWN: u64 = 200
+
+fn files(d: Desk, mut v: ui.View<Msg>, p: Paint, room: f32) {
+    let f = d.files
+    if f.ask == .There || f.ask == .Changed {
+        question(d, mut v, p, room)
+        return
+    }
+    let here = f.folder_name(f.folder)
+    if f.ask == .Save {
+        heading(mut v, p, "Save as a file", "")
+        field(d, mut v, p, "file", "Name", d.field, .File, room, LEFT)
+        v.row("main", ui.Box { w: .Fill, h: .Fixed(ROW + 12.0), align: .Center, pad: ui.Insets.xy(LEFT, 0.0) }) { mut v =>
+            button_for(mut v, p, "save", fitting(mut v, "Save in $here", strong(BODY), room - 80.0), .Main, 40.0, .Files(.Enter))
+        }
+        rule(mut v, p, "line")
+    } else { field(d, mut v, p, "file", "Search in $here", d.field, .File, room, LEFT + ICON + GAP) }
+    heading(mut v, p, fitting(mut v, f.short(f.folder), strong(NOTE), room - LEFT * 2.0), "")
+    if f.folder != "/" {
+        let up = above(f.folder)
+        item_for(d, mut v, p, "up", mix.BACK, .Soft, f.folder_name(up), .Fill, false, .Files(.Into(up)))
+    }
+    let all = d.shown()
+    for i in 0..std.num.min(all.len(), MOST_SHOWN) {
+        let e = all[i]
+        let path = std.path.join(f.folder, e.name)
+        let name = fitting(mut v, e.name, normal(BODY), room - LEFT * 2.0 - ICON - GAP)
+        // Where one is saved the others are there to be seen: a press takes the name over.
+        item_for(d, mut v, p, "entry-${e.name}", if e.folder { mix.FOLDER } else { mix.TEXTS }, .Soft, name, .Fill, false, .Files(if e.folder { .Into(path) } else { .Pick(path) }))
+    }
+    if all.is_empty() { v.stack("none", ui.Box { w: .Fill, h: .Fixed(ROW) }) { mut v => let _ = say(mut v, "No texts here", LEFT + ICON + GAP, 0.0, ROW, normal(BODY), p.soft) } }
+    note(mut v, p, "kinds", if all.len() > MOST_SHOWN { "And ${all.len() - MOST_SHOWN} more: write a part of the name." } else { "Folders, .txt and .md are shown." })
+}
+
+/// Before something is lost: what is the matter, and the ways out.
+fn question(d: Desk, mut v: ui.View<Msg>, p: Paint, room: f32) {
+    let there = d.files.ask == .There
+    let ink = v.style(ui.Style { color: .Some(p.ink), font: normal(BODY), pad: ui.Insets { left: LEFT, top: 4.0, right: LEFT, bottom: 10.0 } })
+    heading(mut v, p, fitting(mut v, name_in(d.files.path), strong(NOTE), room - LEFT * 2.0), "")
+    v.text_box("why", if there { "There is already a file with this name." } else { "This file was changed in another program." }, .Fill, .Hug, ink)
+    if there {
+        item_for(d, mut v, p, "name", mix.BACK, .Blue, "Choose another name", .Fill, false, .Files(.Rename))
+        item_for(d, mut v, p, "over", mix.SAVE, .Soft, "Replace it with this text", .Fill, false, .Files(.Over))
+    } else {
+        item_for(d, mut v, p, "theirs", mix.TEXTS, .Blue, "Show what is in the file", .Fill, false, .Files(.Theirs))
+        item_for(d, mut v, p, "over", mix.SAVE, .Soft, "Replace it with this text", .Fill, false, .Files(.Over))
+        item_for(d, mut v, p, "copy", mix.PLUS, .Soft, "Save this text as another file", .Fill, false, .Files(.Rename))
+    }
+}
+
+test "a file keeps its line ends and its first mark" {
+    let (text, ends) = plain("\u{feff}one\r\ntwo\r\n")
+    assert text == "one\ntwo\n"
+    assert as_file("$text!", ends) == "\u{feff}one\r\ntwo\r\n!"
+    let (same, unix) = plain("one\ntwo")
+    assert as_file(same, unix) == "one\ntwo"
+}
+
+test "where the texts are files is kept, and read back" {
+    let f = Files.from("", "", "/home/a")
+    f.ties.push(Tie { note: 3, path: "/home/a/Æ letter.txt", ends: Ends { crlf: true, mark: false } })
+    f.ties.push(Tie { note: 4, path: "/x/b.md" })
+    let back = Files.from(f.kept(), "/x", "/home/a")
+    assert back.ties.len() == 2 && back.ties[0].note == 3 && back.ties[0].path == "/home/a/Æ letter.txt"
+    assert back.ties[0].ends.crlf && !back.ties[1].ends.crlf
+    assert f.folder == "/home/a/Documents" && back.folder == "/x"
+    assert f.short("/home/a/x") == "~/x" && f.short("/home/ab") == "/home/ab"
+}
+
+/// What a file has in it, and "-" for one that is not there.
+fn has(kept: Map<str, str>, path: str) -> str { kept.get(path) ?? "-" }
+
+/// The device: gives the text that is asked for, and keeps what is set.
+fn device(mut d: Desk, mut kept: Map<str, str>) {
+    for _ in 0..4 {
+        let todo = std.mem.replace(mut d.todo, [])
+        for one in todo {
+            match one {
+                .Set { key, value } => { let _ = kept.insert(key.clone(), value.clone()) }
+                .Get { id, key } => d.hear(.Storage(id, kept.get(key) ?? ""))
+                .Read { path, why } => d.gotten(path, if has(kept, path) != "-" { .Text(has(kept, path)) } else { .Gone }, why)
+                .Write { path, text, was, over } => {
+                    let now = has(kept, path)
+                    let how = if now == "-" || over { Wrote.Done } else if was is .Some(old) { if old == now { Wrote.Done } else { Wrote.Changed(now) } } else { Wrote.There }
+                    if how is .Done { let _ = kept.insert(path.clone(), text.clone()) }
+                    d.written(path, text, how)
+                }
+                _ => {}
+            }
+        }
+    }
+}
+
+fn ctrl(mut d: Desk, letter: u32) { d.did(.Key { key: .Char { ch: letter }, mods: ui.Mods { cmd: true }, to: 0 }, 0.0) }
+
+test "a file is opened, changed and saved, with its own line ends" {
+    let d = desk()
+    let kept = Map.new<str, str>()
+    let _ = kept.insert("/f/letter.txt", "one\r\ntwo")
+    device(mut d, mut kept)
+    ctrl(mut d, 111)
+    assert d.editor.panel == .Files && d.files.ask == .Open
+    d.did_file(.Pick("/f/letter.txt"))
+    device(mut d, mut kept)
+    assert d.box.text == "one\ntwo" && d.editor.panel == .None && !d.unsaved()
+    assert d.editor.notes.len() == 1 && mix.name_of(d.editor.notes[0]) == "letter.txt"
+    d.box.go(d.box.text.len(), false)
+    d.did(.Text("!"), 0.0)
+    assert d.unsaved()
+    assert has(kept, "/f/letter.txt") == "one\r\ntwo"
+    ctrl(mut d, 115)
+    device(mut d, mut kept)
+    assert has(kept, "/f/letter.txt") == "one\r\ntwo!" && !d.unsaved()
+}
+
+test "a file that was changed in another program is not written over unasked" {
+    let d = desk()
+    let kept = Map.new<str, str>()
+    let _ = kept.insert("/f/a.txt", "mine")
+    device(mut d, mut kept)
+    d.did_file(.Pick("/f/a.txt"))
+    device(mut d, mut kept)
+    d.did(.Text("x"), 0.0)
+    let _ = kept.insert("/f/a.txt", "theirs")
+    ctrl(mut d, 115)
+    device(mut d, mut kept)
+    assert has(kept, "/f/a.txt") == "theirs"
+    assert d.editor.panel == .Files && d.files.ask == .Changed
+    d.did_file(.Theirs)
+    assert d.box.text == "theirs" && !d.unsaved()
+    // And back again.
+    let _ = d.tell(.Undo, web.Event.empty())
+    assert d.box.text.contains("x") && d.unsaved()
+}
+
+test "a new name saves as a new file, and one that is there is asked about" {
+    let d = desk()
+    let kept = Map.new<str, str>()
+    let _ = kept.insert("/f/b.txt", "old")
+    device(mut d, mut kept)
+    d.files.folder = "/f"
+    d.did(.Text("Hi"), 0.0)
+    ctrl(mut d, 115)
+    assert d.files.ask == .Save && d.field.value == "Hi.txt"
+    d.field.set("b")
+    d.did_file(.Enter)
+    device(mut d, mut kept)
+    assert d.files.ask == .There && has(kept, "/f/b.txt") == "old"
+    d.did_file(.Rename)
+    d.field.set("c")
+    d.did_file(.Enter)
+    device(mut d, mut kept)
+    assert has(kept, "/f/c.txt") == "Hi" && has(kept, "/f/b.txt") == "old"
+    assert d.editor.panel == .None && !d.unsaved()
+}
+
+test "a text with the number of one that is gone does not get its file" {
+    let d = desk()
+    let kept = Map.new<str, str>()
+    let _ = kept.insert("/f/a.txt", "a")
+    device(mut d, mut kept)
+    d.did(.Text("first"), 0.0)
+    d.did_file(.Pick("/f/a.txt"))
+    device(mut d, mut kept)
+    let id = d.editor.note
+    let _ = d.tell(.Drop(id), web.Event.empty())
+    device(mut d, mut kept)
+    let _ = d.tell(.NewText, web.Event.empty())
+    device(mut d, mut kept)
+    assert d.editor.note == id
+    assert d.tied() is .None
+    assert has(kept, "/f/a.txt") == "a"
+}
+
+test "a lent text is no file" {
+    let d = desk()
+    d.port("lent", "Put it back")
+    ctrl(mut d, 111)
+    ctrl(mut d, 115)
+    assert d.editor.panel == .None
+}

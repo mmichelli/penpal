@@ -15,7 +15,7 @@ pub enum Back { None, Put { start: u64, long: u64, old: str }, Text { note: Note
 
 /// What is open over the text. Only one thing can be: find is one of them, so that it and a panel
 /// can never both be there.
-@derive(Copy, Eq) pub enum Panel { None, Texts, Look, More, Keys, Past, Review, Find }
+@derive(Copy, Eq) pub enum Panel { None, Texts, Look, More, Keys, Past, Review, Find, Files }
 
 /// How the page looks: each a step from the smallest.
 @derive(Copy, Eq) pub struct Look { size: u64 = 1, space: u64 = 1, wide: u64 = 1, light: u64 = 0, focus: u64 = 0 }
@@ -571,6 +571,24 @@ fn turn_to(mut s: Editor, id: u64, mut cmds: web.Cmds<EditorMsg>) {
     cmds.storage_get(KEPT_PLACE, "write.place.$id")
     cmds.storage_get(KEPT_TEXT, "write.text.$id")
     cmds.storage_get(KEPT_FIXES, "write.fixes.$id")
+}
+
+/// One more text, and it is the one on the page.
+fn new_text(mut s: Editor, name: str, text: str, mut cmds: web.Cmds<EditorMsg>) {
+    save(mut s, mut cmds)
+    let id: u64 = 0
+    for n in s.notes { id = std.num.max(id, n.id) }
+    id += 1
+    s.notes.push(Note { id, name: name.clone(), first: first_line(text) })
+    save_notes(s, mut cmds)
+    cmds.storage_set("write.text.$id", text)
+    cmds.storage_set("write.place.$id", "0 0")
+    cmds.storage_set("write.fixes.$id", "")
+    shut(mut s)
+    s.back = Back.None
+    s.says = ""
+    turn_to(mut s, id, mut cmds)
+    cmds.port("text", "focus")
 }
 
 /// The text is here, and so the page shows it.
@@ -1224,6 +1242,8 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
             shut(mut s)
         }
         .Save => {
+            // The name of the file is the first line, as it is now.
+            save(mut s, mut cmds)
             cmds.port("text", "file\n${file_name(s)}\n${s.text}")
             shut(mut s)
         }
@@ -1266,21 +1286,7 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
                 speak_on(mut s, mut cmds)
             }
         }
-        .NewText => {
-            save(mut s, mut cmds)
-            let id: u64 = 0
-            for n in s.notes { id = std.num.max(id, n.id) }
-            s.notes.push(Note { id: id + 1, name: "", first: "" })
-            save_notes(s, mut cmds)
-            cmds.storage_set("write.text.${id + 1}", "")
-            cmds.storage_set("write.place.${id + 1}", "0 0")
-            cmds.storage_set("write.fixes.${id + 1}", "")
-            shut(mut s)
-            s.back = Back.None
-            s.says = ""
-            turn_to(mut s, id + 1, mut cmds)
-            cmds.port("text", "focus")
-        }
+        .NewText => new_text(mut s, "", "", mut cmds)
         .GoTo(id) => {
             save(mut s, mut cmds)
             save_place(s, mut cmds)
@@ -1413,6 +1419,18 @@ pub fn editor_hear(mut s: Editor, move event: web.HostEvent, mut cmds: web.Cmds<
             }
             "file" => {
                 whole(mut s, p.data, "Opened", mut cmds)
+                true
+            }
+            // A file that gets a text of its own: its name, and what is in it.
+            "opened" => {
+                let at = p.data.find("\n") catch { _ => return false }
+                // A page where nothing was written yet does not stay behind in the list.
+                if s.text.is_empty() {
+                    let left = Vec.new<Note>()
+                    for n in s.notes { if n.id != s.note || !n.name.is_empty() { left.push(n.clone()) } }
+                    s.notes = move left
+                }
+                new_text(mut s, p.data[0..at].clone(), p.data[at + 1..p.data.len()].clone(), mut cmds)
                 true
             }
             "versions" => {

@@ -271,6 +271,12 @@ fn bar(d: Desk, mut v: ui.View<Msg>, p: Paint, at: Place, w: f32) {
         if d.editor.lent.is_empty() { icon_button(d, mut v, p, "texts", "Your texts", mix.TEXTS, .Ink, 24.0, ROW, now == .Texts, .Open(.Texts)) } else {
             button(mut v, p, "give", d.editor.lent, .Main, 40.0, .GiveBack)
         }
+        // A text that is a file too says which, and has a button for as long as the file is older.
+        if d.tied() is .Some(tie) {
+            let soft = v.style(ui.Style { color: .Some(p.soft), font: normal(BODY) })
+            if w >= 760.0 { v.text("file", fitting(mut v, name_in(tie.path), normal(BODY), 200.0), soft) }
+            if d.unsaved() { button(mut v, p, "save", "Save", .Blue, 36.0, .Save) }
+        }
         v.spacer("before", .Fill, .Fixed(1.0))
         if found && !at.margin && now != .Review { checks(d, mut v, p) }
         v.spacer("after", .Fill, .Fixed(1.0))

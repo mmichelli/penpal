@@ -2,7 +2,7 @@
 namespace window
 
 /// The fields to write in. Only one of a name is there at a time.
-@derive(Copy, Eq) pub enum Field { Find, With, Search, Rename }
+@derive(Copy, Eq) pub enum Field { Find, With, Search, Rename, File }
 
 /// The older versions are only on the web page until now.
 fn is_here(panel: mix.Panel) -> bool { panel != .Past }
@@ -11,14 +11,16 @@ fn is_here(panel: mix.Panel) -> bool { panel != .Past }
 fn in_menu(panel: mix.Panel) -> bool { panel == .More || panel == .Look || panel == .Keys }
 
 fn key_of(f: Field) -> ui.Id {
-    let name = match f { .Find => "find", .With => "with", .Search => "search", .Rename => "rename" }
+    let name = match f { .Find => "find", .With => "with", .Search => "search", .Rename => "rename", .File => "file" }
     let list = ui.key("page").child("panel-at").child("panel").child("in")
     let row = if f is .Find { list.child("top") } else if f is .With { list.child("replace") } else { list }
     row.child("$name-row").child(name)
 }
 
 /// Which field has the keys when a panel opens. With none the text has them.
-pub fn field_now(s: mix.Editor) -> Option<Field> {
+pub fn field_now(d: Desk) -> Option<Field> {
+    let s = d.editor
+    if s.panel == .Files { return if d.files.ask == .Open || d.files.ask == .Save { .Some(.File) } else { .None } }
     if s.panel == .Find { return .Some(.Find) }
     if s.panel != .Texts { return .None }
     if s.renaming != 0 { return .Some(.Rename) }
@@ -38,6 +40,8 @@ pub fn Desk.wrote(mut d: Desk, f: Field, change: ui.FieldChange) {
         .Search => d.tell(.Search, ev)
         // A name counts when it is finished.
         .Rename => false
+        // So does the name of a file, and a search in a folder is only looked at where it is drawn.
+        .File => false
     }
 }
 
@@ -47,7 +51,7 @@ fn panel(d: Desk, mut v: ui.View<Msg>, p: Paint, w: f32, h: f32) {
     let look = floats(mut v, p)
     let wide = std.num.min<f32>(PANEL, w - AWAY * 2.0)
     // Each opens under its own button.
-    let x = if d.editor.panel == .Texts { AWAY } else { w - wide - AWAY }
+    let x = if d.editor.panel == .Texts || d.editor.panel == .Files { AWAY } else { w - wide - AWAY }
     over(mut v, "panel-at", x, BAR + 2.0) { mut v =>
         v.col("panel", ui.Box { style: look, w: .Fixed(wide), h: .Hug }) { mut v =>
             v.scroll("in", ui.Box { w: .Fixed(wide), h: .Hug, max_h: h - BAR - 14.0, pad: ui.Insets.all(RIM) }) { mut v =>
@@ -58,6 +62,7 @@ fn panel(d: Desk, mut v: ui.View<Msg>, p: Paint, w: f32, h: f32) {
                     .Find => find(d, mut v, p, room)
                     .More => menu(d, mut v, p)
                     .Keys => keys(d, mut v, p)
+                    .Files => files(d, mut v, p, room)
                     _ => {}
                 }
             }
@@ -71,6 +76,7 @@ fn menu(d: Desk, mut v: ui.View<Msg>, p: Paint) {
     let chosen = s.until > s.caret
     heading(mut v, p, "This text", if chosen { "${mix.count_words(mix.cut(s.text, s.caret, s.until))} of $all" } else { all })
     item(d, mut v, p, "copy", mix.COPY, .Soft, "Copy the text", .Fill, false, .Copy)
+    if s.lent.is_empty() { item(d, mut v, p, "save", mix.SAVE, .Soft, if d.tied() is .Some(_) { "Save the file" } else { "Save as a file" }, .Fill, false, .Save) }
     rule(mut v, p, "page-line")
     heading(mut v, p, "The page", "")
     item(d, mut v, p, "look", mix.LOOKS, .Soft, "How it looks", .Fill, false, .Open(.Look))
@@ -126,7 +132,7 @@ fn keys(d: Desk, mut v: ui.View<Msg>, p: Paint) {
     for group in [
         "Mistakes\nCtrl B|Show or hide the list\nCtrl Shift M|The same\nF8|The next word to look at\nShift F8|The one before\nCtrl .|Open it, or take what is suggested\nCtrl Shift .|Ignore it\nEsc|Back to the text"
         "Writing\nCtrl Z|Undo\nCtrl Shift Z|Redo\nAlt ↑ ↓|Move the line\nShift Alt ↑ ↓|Copy the line\nCtrl L|Choose the line\nCtrl X|Cut the line, if nothing is chosen\nCtrl Enter|A new line below\nCtrl Shift K|Delete the line"
-        "Going places\nCtrl P|Your texts\nCtrl N|New text\nF2|A new name for it\nCtrl F|Find\nCtrl H|Find and replace\nF3|The next\nCtrl ,|How it looks\nCtrl + −|Bigger and smaller text\nF1|More"
+        "Going places\nCtrl P|Your texts\nCtrl N|New text\nCtrl O|Open a file\nCtrl S|Save as a file\nF2|A new name for it\nCtrl F|Find\nCtrl H|Find and replace\nF3|The next\nCtrl ,|How it looks\nCtrl + −|Bigger and smaller text\nF1|More"
     ] {
         let lines = group.split("\n")
         rule(mut v, p, "line-${lines[0]}")
@@ -174,6 +180,7 @@ fn texts(d: Desk, mut v: ui.View<Msg>, p: Paint, room: f32) {
         field(d, mut v, p, "search", "Search in your texts", d.field, .Search, room, after)
     }
     item(d, mut v, p, "new", mix.PLUS, .Blue, "New text", .Fill, false, .NewText)
+    item(d, mut v, p, "file", mix.FOLDER, .Soft, "Open a file", .Fill, false, .Load)
     let any = false
     for i in 0..s.notes.len() {
         let n = s.notes[i]
@@ -182,7 +189,7 @@ fn texts(d: Desk, mut v: ui.View<Msg>, p: Paint, room: f32) {
             let hits = if i < s.bodies.len() { mix.places(s.bodies[i], s.search, false, false) } else { Vec.new<mix.Hit>() }
             if hits.is_empty() && mix.places(mix.name_of(n), s.search, false, false).is_empty() { continue }
             if !hits.is_empty() { line = mix.near(s.bodies[i], hits[0]) }
-        }
+        } else { line = d.kept_in(i) }
         any = true
         if s.renaming == n.id {
             field(d, mut v, p, "rename", "", d.field, .Rename, room, after)

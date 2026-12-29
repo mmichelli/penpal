@@ -62,7 +62,8 @@ Without `KEY` it is signed with a key for trying out. An app for others needs a 
 
 `native/` is Penpal in a window of its own. There is no web page and no browser in it: Blood draws every letter, with [the window kit](https://github.com/anomalyco/blood/tree/main/pkg/ui) of the language. What the editor knows and decides is the same `mix/` as on the web page.
 
-- `penpal` opens the editor. Texts are kept in `~/.local/share/penpal`.
+- `penpal` opens the editor. Texts are kept in `~/.local/share/penpal`. There is one window: a second start brings it to the front.
+- `penpal letter.txt` opens a file, as Ctrl+O does. Ctrl+S writes it, and nothing else does: until then what is new is kept in Penpal. It is written into the same file, with its own line ends and rights. If another program changed it, Penpal asks first. Taking it off the list leaves the file where it is.
 - `penpal lend` takes what is marked in another program and opens it. Ctrl+Enter puts it back where it came from, and Escape leaves it as it was. What was on the clipboard comes back too. It needs Hyprland, `wl-copy` and `wl-paste`; elsewhere the text is left on the clipboard.
 
 | File | What it does |
@@ -74,6 +75,8 @@ Without `KEY` it is signed with a key for trying out. An app for others needs a 
 | `window/side.blood` | the list at the right, with all that was found |
 | `window/help.blood` | the help beside a word, and the cards with drawings and meanings |
 | `window/panels.blood` | your texts, find and replace, the menu, how it looks, and the keys |
+| `window/files.blood` | texts that are files: which, whether they are saved, and the panel with the folders |
+| `window/disk.blood` | reads folders and files, and writes them |
 | `window/desk.blood` | obeys the editor in `mix/` |
 | `window/main.blood` | the window, the files and the checker |
 | `window/lend.blood` | takes a text from another program and puts it back |
@@ -83,4 +86,4 @@ Without `KEY` it is signed with a key for trying out. An app for others needs a 
 
 `blood run make.main` builds it, with `KIT`, `WGPU` and `MODEL` set: see the top of `make/make.blood`. The tests of the window run in the workspace that this makes: `cd out/native; blood test window`.
 
-Not there yet: screen readers (the window kit has them only on Mac), older versions of a text, saving as a file, reading aloud and printing. The web page has them all.
+Not there yet: screen readers (the window kit has them only on Mac), older versions of a text, reading aloud and printing. The web page has them all.

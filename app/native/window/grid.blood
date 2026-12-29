@@ -109,8 +109,8 @@ fn icons() -> Vec<Icon> {
     let out = Vec.new<Icon>()
     for path in [mix.TEXTS, mix.FIND, mix.MORE, mix.UP, mix.DOWN, mix.CROSS, SIDEBAR] { out.push(Icon { path: path.clone(), tone: .Ink, size: 24.0 }) }
     for path in [mix.BACK, mix.ON, mix.UNDO] { out.push(Icon { path: path.clone(), tone: .Soft, size: 22.0 }) }
-    for path in [mix.TEXTS, mix.FIND, mix.BIN, mix.BACK, mix.COPY, mix.LOOKS, mix.KEYS, mix.IGNORE, mix.BOOK] { out.push(Icon { path: path.clone(), tone: .Soft, size: ICON }) }
-    out.push(Icon { path: mix.PLUS, tone: .Blue, size: ICON })
+    for path in [mix.TEXTS, mix.FIND, mix.BIN, mix.BACK, mix.COPY, mix.LOOKS, mix.KEYS, mix.IGNORE, mix.BOOK, mix.FOLDER, mix.SAVE, mix.PLUS] { out.push(Icon { path: path.clone(), tone: .Soft, size: ICON }) }
+    for path in [mix.PLUS, mix.BACK, mix.TEXTS] { out.push(Icon { path: path.clone(), tone: .Blue, size: ICON }) }
     out.push(Icon { path: mix.TICK, tone: .Blue, size: 18.0 })
     move out
 }
@@ -181,19 +181,23 @@ fn icon_button(d: Desk, mut v: ui.View<Msg>, p: Paint, key: str, name: str, path
 
 /// A line in a list of things to do: an icon, and then what it does.
 fn item(d: Desk, mut v: ui.View<Msg>, p: Paint, key: str, path: str, tone: Tone, name: str, w: ui.Sizing, on: bool, msg: mix.EditorMsg) {
+    item_for(d, mut v, p, key, path, tone, name, w, on, .Tell(msg))
+}
+fn item_for(d: Desk, mut v: ui.View<Msg>, p: Paint, key: str, path: str, tone: Tone, name: str, w: ui.Sizing, on: bool, move msg: Msg) {
     let look = v.style(ui.Style { radius: ROUND, bg: .Some(if on { p.wash } else { clear() }), hover_bg: .Some(if on { p.wash } else { p.hover }) })
     let ink = v.style(ui.Style { color: .Some(if tone == .Blue { p.ask } else { p.ink }), font: if on || tone == .Blue { strong(BODY) } else { normal(BODY) } })
     v.row(key, ui.Box { style: look, w, h: .Fixed(ROW), gap: GAP, align: .Center, pad: ui.Insets.xy(LEFT, 0.0) }) { mut v =>
         icon(d, mut v, path, tone, ICON)
         v.text("name", name, ink)
     }
-    v.on_click(.Tell(msg))
+    v.on_click(msg)
 }
 
 /// What a button is for: the main thing, something else that can be done, one that is chosen, or a small one.
 @derive(Copy, Eq) enum Kind { Main, Blue, Plain, Chosen, Small, SmallChosen }
 
-fn button(mut v: ui.View<Msg>, p: Paint, key: str, name: str, kind: Kind, h: f32, msg: mix.EditorMsg) {
+fn button(mut v: ui.View<Msg>, p: Paint, key: str, name: str, kind: Kind, h: f32, msg: mix.EditorMsg) { button_for(mut v, p, key, name, kind, h, .Tell(msg)) }
+fn button_for(mut v: ui.View<Msg>, p: Paint, key: str, name: str, kind: Kind, h: f32, move msg: Msg) {
     let small = kind == .Small || kind == .SmallChosen
     let chosen = kind == .Chosen || kind == .SmallChosen
     let color = match kind { .Main => p.paper, .Blue => p.ask, .Small => p.soft, _ => p.ink }
@@ -206,7 +210,7 @@ fn button(mut v: ui.View<Msg>, p: Paint, key: str, name: str, kind: Kind, h: f32
         hover_opacity: if kind == .Main { .Some(0.88) } else { .None }
     })
     v.row(key, ui.Box { style: look, w: .Hug, h: .Fixed(h), align: .Center, justify: .Center, pad: ui.Insets.xy(if kind == .Main { 20.0 } else { LEFT }, 0.0) }) { mut v => v.text("name", name, ink) }
-    v.on_click(.Tell(msg))
+    v.on_click(msg)
 }
 
 /// The line between two groups.
@@ -236,12 +240,12 @@ fn note(mut v: ui.View<Msg>, p: Paint, key: str, text: str) {
 /// A field is a line, not a box. It is blue for as long as the keys go there.
 fn field(d: Desk, mut v: ui.View<Msg>, p: Paint, key: str, inside: str, value: ui.TextField, f: Field, w: f32, left: f32) {
     let look = v.style(ui.Style { color: .Some(p.ink), caret_ink: .Some(p.ask), font: normal(BODY), bg: .Some(clear()), border_w: 0.0, pad: ui.Insets { left, top: 10.0, right: 8.0, bottom: 10.0 } })
-    let here = field_now(d.editor) is .Some(now) && now == f
+    let here = field_now(d) is .Some(now) && now == f
     v.stack("$key-row", ui.Box { w: .Fixed(w), h: .Fixed(ROW) }) { mut v =>
         // The kit would show a field's name in it in the colour of what is written.
         if value.value.is_empty() { let _ = say(mut v, inside, left, 10.0, 24.0, normal(BODY), p.soft) }
         let _ = v.paint_rect(ui.PaintRect { at: ui.Rect.new(0.0, ROW - (if here { 2.0 } else { 1.0 }), w, if here { 2.0 } else { 1.0 }), fill: if here { p.ask } else { p.line } })
-        if f == .Search {
+        if inside.starts_with("Search") {
             over(mut v, "icon-at", LEFT, 12.0) { mut v => icon(d, mut v, mix.FIND, .Soft, ICON) }
         }
         v.text_field(key, "", value, ui.FieldSpec { style: look, h: .Fixed(ROW) }, { move change => Msg.Wrote(f, change) })
@@ -264,10 +268,11 @@ fn field_keys(mut v: ui.View<Msg>, f: Field) {
             v.on_key(.Enter, ui.Mods { cmd: true, opt: true }, .Tell(.ReplaceAll))
         }
         .Rename => v.on_key(.Enter, ui.Mods {}, .Named)
+        .File => v.on_key(.Enter, ui.Mods {}, .Files(.Enter))
         .Search => {}
     }
-    // p f h b n and the comma
-    for ch in [112u32, 102, 104, 98, 110, 44] { v.on_key(.Char { ch }, ui.Mods { cmd: true }, .Press(.Char { ch }, ui.Mods { cmd: true })) }
+    // p f h b n o s and the comma
+    for ch in [112u32, 102, 104, 98, 110, 111, 115, 44] { v.on_key(.Char { ch }, ui.Mods { cmd: true }, .Press(.Char { ch }, ui.Mods { cmd: true })) }
     v.on_key(.F { n: 1 }, ui.Mods {}, .Press(.F { n: 1 }, ui.Mods {}))
     if f == .Find || f == .With {
         for mods in [ui.Mods {}, ui.Mods { shift: true }] { v.on_key(.F { n: 3 }, mods, .Press(.F { n: 3 }, mods)) }

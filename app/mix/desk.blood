@@ -930,6 +930,8 @@ pub fn editor_draw(s: Editor, mut v: web.View<EditorMsg>) {
                         .Review => ()
                         .None => ()
                         .Find => ()
+                        // Only the app has folders to show.
+                        .Files => ()
                     }
                 }
             }

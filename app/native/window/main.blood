@@ -90,15 +90,18 @@ fn Shelf.set(mut s: Shelf, key: str, value: str) needs { std.sys.Fs } {
     std.sys.Fs.write_atomic("${s.folder}/$key", std.bytes.of_str(value).view_of()) catch { std.sys.IoError { .. } => {} }
 }
 
+/// Where a second start leaves the file that it was asked to open.
+const DOOR: str = "door"
+
 fn prefers_dark() -> bool needs { std.sys.Process } {
     words(ask("gsettings", ["get", "org.gnome.desktop.interface", "color-scheme"])).contains("dark")
 }
 
 fn on(mut d: Desk, move msg: Msg, mut cmds: ui.Cmds<Msg>) {
-    let was = field_now(d.editor)
+    let was = field_now(d)
     let to_text = ui.key("page").child("paper")
     // A button does not take the keys from where somebody writes: a field, if one is open, and else the text.
-    let button = msg is .Begin || msg is .Tell(_) || msg is .Named || msg is .Press(_, _)
+    let button = msg is .Begin || msg is .Tell(_) || msg is .Named || msg is .Press(_, _) || msg is .Files(_)
     let replaced = msg is .Tell(.Replace) || msg is .Tell(.ReplaceAll) || msg is .Tell(.Replacing)
     match move msg {
         .Begin | .Wake => {}
@@ -109,15 +112,16 @@ fn on(mut d: Desk, move msg: Msg, mut cmds: ui.Cmds<Msg>) {
             d.seek_side = false
         }
         .Wrote(field, change) => d.wrote(field, change)
+        .Files(it) => d.did_file(it)
         .Press(key, mods) => d.press(key, mods, d.box.caret)
         .Named => { let _ = d.tell(.Renamed, web.Event.text(web.EVENT_INPUT, d.field.value.clone())) }
     }
-    let now = field_now(d.editor)
+    let now = field_now(d)
     if button || now != was { cmds.focus(match now { .Some(field) => key_of(if replaced { .With } else { field }), .None => to_text }) }
 }
 
 /// Shows the window until it is closed, and gives back what goes to the other program.
-fn show(home: str, folder: str, lent: Option<Marked>) -> Option<str> needs { std.sys.Stdio, ui.WindowHost, std.sys.Fs, std.sys.Process, std.sys.Clock } {
+fn show(home: str, folder: str, lent: Option<Marked>, file: str) -> Option<str> needs { std.sys.Env, std.sys.Stdio, ui.WindowHost, std.sys.Fs, std.sys.Process, std.sys.Clock } {
     let rules = std.sys.Fs.read_text("$home/share/penpal/rules.txt") catch { _ => "" }
     let shelf = Shelf { folder: folder.clone(), lent: .None }
     let d = Desk.open(rules)
@@ -125,6 +129,11 @@ fn show(home: str, folder: str, lent: Option<Marked>) -> Option<str> needs { std
     if lent is .Some(m) {
         shelf.lent = .Some(m.text.clone())
         d.port("lent", if m.window.is_empty() { "Copy and close" } else { "Put it back" })
+    }
+    if lent is .None {
+        d.files = Files.from(shelf.get("write.files"), shelf.get("write.folder"), std.sys.home_dir() ?? "/")
+        for i in 0..d.files.ties.len() { d.files.ties[i].saved = shelf.get("write.disk.${d.files.ties[i].note}") }
+        if !file.is_empty() { d.todo.push(.Read { path: file.clone(), why: .Open }) }
     }
     d.begin()
     let ear = start_checker(home)
@@ -145,6 +154,7 @@ fn show(home: str, folder: str, lent: Option<Marked>) -> Option<str> needs { std
         let more = r.next(mut d, { _s, mut sh =>
             if small { sh.window(ui.app.MAIN, "Penpal", 760.0, 560.0) } else { sh.window(ui.app.MAIN, "Penpal", 1160.0, 800.0) }
             if due > 0 { sh.at("pause", due, .Wake) }
+            if !small { sh.every("door", std.time.seconds(1), .Wake) }
             if listens { sh.every("ear", std.time.millis(15), .Wake) }
         }, draw, on)
         if !more { break }
@@ -157,6 +167,13 @@ fn show(home: str, folder: str, lent: Option<Marked>) -> Option<str> needs { std
             let _ = r.send(mut d, ui.app.MAIN, .Begin, on)
         }
         let changed = false
+        // Penpal was started once more: the file it was started with is opened here.
+        let knocked = if small { false } else { std.sys.Fs.exists("$folder/$DOOR") catch { _ => false } }
+        if knocked {
+            let path = std.sys.Fs.read_text("$folder/$DOOR") catch { _ => "" }
+            std.sys.Fs.remove("$folder/$DOOR") catch { _ => {} }
+            if !path.is_empty() { d.todo.push(.Read { path, why: .Open }) }
+        }
         if due > 0 && r.now_ns() >= due {
             due = 0
             d.hear(.Timeout(timer))
@@ -193,6 +210,7 @@ fn show(home: str, folder: str, lent: Option<Marked>) -> Option<str> needs { std
                 }
             }
         }
+        let (panel, field) = (d.editor.panel, field_now(d))
         while !d.todo.is_empty() {
             let todo = std.mem.replace(mut d.todo, [])
             changed = true
@@ -222,9 +240,14 @@ fn show(home: str, folder: str, lent: Option<Marked>) -> Option<str> needs { std
                         r.request_quit()
                     }
                     .Close => r.request_quit()
+                    .List(at) => d.listed(at, entries(at))
+                    .Read { path, why } => d.gotten(real(path), read_file(path), why)
+                    .Write { path, text, was, over } => d.written(path, text, write_file(path, text, was, over))
                 }
             }
         }
+        // A file came, or a question about one: the keys go where they belong now.
+        if d.editor.panel != panel || field_now(d) != field { let _ = r.send(mut d, ui.app.MAIN, .Begin, on) }
         for need in needs_art(d) {
             let scale = match r.window(ui.app.MAIN) { .Some(info) => info.scale, .None => 1.0 }
             let wide = std.num.max<u64>(16, (need.size * scale).round().to_u64())
@@ -253,8 +276,19 @@ pub fn main() -> u8 {
             let args = std.os.args()
             if args.len() > 0 && args[0] == "lend" {
                 let marked = take()
-                if show(home, folder, .Some(marked.clone())) is .Some(text) { put(marked, text) }
-            } else { let _ = show(home, folder, .None) }
+                if show(home, folder, .Some(marked.clone()), "") is .Some(text) { put(marked, text) }
+                return 0
+            }
+            let file = if args.len() > 0 { real(args[0]) } else { "" }
+            // Two windows would write over each other's texts, so there is only one.
+            let lock = std.sys.Fs.open("$folder/lock", .ReadWriteCreate)?
+            let first = true
+            std.sys.Fs.lock(lock, .ExclusiveNonBlocking) catch { _ => first = false }
+            if first { let _ = show(home, folder, .None, file) } else {
+                std.sys.Fs.write("$folder/$DOOR", std.bytes.of_str(file)) catch { std.sys.IoError { .. } => {} }
+                let _ = ask("hyprctl", ["dispatch", "hl.dsp.focus({ window = \"title:^Penpal$$\" })"])
+            }
+            std.sys.Fs.close(move lock)?
             0
         } catch { _ => 1 }
     }

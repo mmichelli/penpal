@@ -12,6 +12,11 @@ pub enum Todo {
     Paste
     Give(str)
     Close
+    /// What is in a folder.
+    List(str)
+    Read { path: str, why: Why }
+    /// `was` is what the file had in it when we last saw it. Without that it must be a new file, unless it may be written `over`.
+    Write { path: str, text: str, was: Option<str>, over: bool }
 }
 
 pub struct Desk {
@@ -37,6 +42,7 @@ pub struct Desk {
     /// A place where the mouse went down on the text.
     down: u64 = mix.NONE
     todo: Vec<Todo> = []
+    files: Files = Files {}
 }
 
 /// What somebody does in the text. The places were found where it was drawn, for only there the rows are known.
@@ -63,6 +69,7 @@ pub enum Msg {
     /// A key that means the same in a field as in the text.
     Press(ui.KeyIn, ui.Mods)
     Named
+    Files(FileMsg)
     /// Something is ready outside: `main` looks after it.
     Wake
 }
@@ -90,7 +97,11 @@ pub fn Desk.tell(mut d: Desk, msg: mix.EditorMsg, ev: web.Event) -> bool {
     let cmds = web.Cmds.new<mix.EditorMsg>()
     let (line, at) = (d.editor.open_line, d.editor.open_at)
     let panel = d.editor.panel
+    let before = d.note_ids()
     let _ = mix.editor_on(mut d.editor, msg, ev, mut cmds)
+    // A new text may get the number of one that is gone, but never its file.
+    if !(msg is .Undo) { for id in d.note_ids() { if !before.contains(id) { d.untie(id) } } }
+    if msg is .Drop(id) && d.file_of(id) is .Some(_) { d.editor.says = "Off the list. The file is still there." }
     // Who asks for the list gets it, also when there is nothing in it.
     if msg is .Review && panel != .Review && d.editor.panel == .None { d.editor.panel = .Review }
     // Those are only on the web page until now.
@@ -169,6 +180,8 @@ fn Desk.order(mut d: Desk, data: str) {
             d.follow = true
             d.top = if part.len() > 1 { number(part[1]).to_f32() } else { 0.0 }
             d.at()
+            // Another program may have written in the file since last time.
+            if d.tied() is .Some(tie) { d.todo.push(.Read { path: tie.path.clone(), why: .Look }) }
         }
         "choose" => {
             let part = rest.split(" ")
@@ -184,6 +197,11 @@ fn Desk.order(mut d: Desk, data: str) {
             d.field.select_all()
         }
         "give" => d.todo.push(.Give(rest))
+        "pick" => d.pick()
+        "file" => {
+            let (name, _text) = after_line(rest)
+            d.save_file(name)
+        }
         // The rest is about a page: its fields, its voice, its older versions.
         _ => {}
     }
