@@ -1,0 +1,129 @@
+//! Names of shops, brands and people: known as they are written in `names.txt`, and put right where only a capital, an
+//! apostrophe or a hyphen is missing. An abbreviation in capitals is nobody's misspelling.
+
+use erle_core::check::{Found, Kind};
+use std::collections::HashMap;
+use std::sync::OnceLock;
+
+struct Name {
+    written: &'static str,
+    /// A word or another name as well: known, but never put in place of what stands there.
+    also: bool,
+}
+
+/// The most words in one name.
+const LONGEST: usize = 2;
+
+/// By their letters and figures alone: "cocacola".
+fn names() -> &'static HashMap<String, Name> {
+    static NAMES: OnceLock<HashMap<String, Name>> = OnceLock::new();
+    NAMES.get_or_init(|| {
+        let lines = include_str!("names.txt").lines().map(str::trim).filter(|line| !line.is_empty() && !line.starts_with('#'));
+        lines.map(|line| (line.trim_start_matches('?'), line.starts_with('?'))).map(|(written, also)| (bare(written), Name { written, also })).collect()
+    })
+}
+
+fn bare(name: &str) -> String {
+    name.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect()
+}
+
+/// "NRK", "PS5", "M&S": two to five capitals and figures, in a text that is not all in capitals.
+fn shortened(word: &str, shouted: bool) -> bool {
+    let capitals = word.chars().filter(|c| c.is_uppercase()).count();
+    !shouted && capitals > 1 && word.chars().count() <= 5 && word.chars().all(|c| c.is_uppercase() || c.is_ascii_digit() || c == '&')
+}
+
+/// `yours` says whether somebody has said that a word is right as it is.
+pub fn put_right(text: &str, found: &mut Vec<Found>, yours: impl Fn(&str) -> bool) {
+    let letters: Vec<char> = text.chars().collect();
+    let shouted = !letters.iter().any(|c| c.is_lowercase());
+    let mut words: Vec<(usize, usize)> = Vec::new();
+    let mut at = 0;
+    for run in letters.split(|c| c.is_whitespace()) {
+        if let (Some(first), Some(last)) = (run.iter().position(|c| c.is_alphanumeric()), run.iter().rposition(|c| c.is_alphanumeric())) {
+            words.push((at + first, at + last + 1));
+        }
+        at += run.len() + 1;
+    }
+    let mut n = 0;
+    while n < words.len() {
+        let start = words[n].0;
+        // The longest name that begins here, on one line and with nothing but a space inside it.
+        let name = (1..=LONGEST.min(words.len() - n)).rev().find_map(|many| {
+            let end = words[n + many - 1].1;
+            let one = (1..many).all(|k| words[n + k].0 == words[n + k - 1].1 + 1 && letters[words[n + k].0 - 1] == ' ');
+            let said: String = letters[start..end].iter().collect();
+            let whole = said.replace('’', "'");
+            // "Lidl's" is Lidl.
+            let short = whole.strip_suffix("'s").unwrap_or(&whole);
+            let name = names().get(&bare(&whole)).map(|name| (name, whole.chars().count())).or_else(|| names().get(&bare(short)).map(|name| (name, short.chars().count())));
+            name.filter(|_| one).map(|(name, long)| (name, start + long, whole.chars().take(long).collect::<String>(), many))
+        });
+        let on = |f: &Found, end: usize| f.start < end && f.end > start;
+        match name {
+            Some((name, end, said, many)) if said == name.written => {
+                found.retain(|f| !on(f, end) || adds_a_sign(&letters, f));
+                n += many;
+            }
+            Some((name, end, said, many)) if !name.also && !shouted && !yours(&said) => {
+                found.retain(|f| !on(f, end));
+                found.push(Found { start, end, kind: Kind::Marks, why: "It is a name".into(), offers: vec![name.written.into()], sure: false });
+                n += many;
+            }
+            _ => {
+                let end = words[n].1;
+                if shortened(&letters[start..end].iter().collect::<String>(), shouted) {
+                    found.retain(|f| !on(f, end) || f.kind != Kind::Spelling);
+                }
+                n += 1;
+            }
+        }
+    }
+    found.sort_by_key(|f| f.start);
+}
+
+/// Something is missing after the name, and the name itself stays.
+fn adds_a_sign(letters: &[char], found: &Found) -> bool {
+    let was: String = letters[found.start..found.end].iter().collect();
+    found.offers.first().is_some_and(|to| to.len() > was.len() && to.starts_with(&was) && to[was.len()..].starts_with([',', '?', '.', ' ']))
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::Engine;
+
+    fn told(text: &str) -> Vec<(String, String)> {
+        let found = Engine::default().check(text, None);
+        found.into_iter().map(|f| (text.chars().skip(f.start).take(f.end - f.start).collect(), f.offers.first().cloned().unwrap_or_default())).collect()
+    }
+
+    #[test]
+    fn a_name_is_right_as_it_is_written() {
+        for text in [
+            "I paid with Vipps.", "We shop at Rema 1000 and Aldi.", "Lidl's bread is good.", "I drank a Coca-Cola.", "Mohammed and Sigrid met Jakob.",
+            "I watched NRK on my PS5.", "The M&S sandwich was good.", "She works at DNB.", "We took the EMT course.", "The next bus is late.",
+        ] {
+            assert_eq!(told(text), [], "{text}");
+        }
+    }
+
+    #[test]
+    fn what_a_name_lacks_is_offered() {
+        for (text, was, to) in [
+            ("I paid with vipps.", "vipps", "Vipps"),
+            ("I drank a coca cola.", "coca cola", "Coca-Cola"),
+            ("I drank a cocacola.", "cocacola", "Coca-Cola"),
+            ("We ate at mcdonalds yesterday.", "mcdonalds", "McDonald's"),
+            ("We live in the uk now.", "uk", "UK"),
+        ] {
+            assert_eq!(told(text), [(was.to_string(), to.to_string())], "{text}");
+        }
+    }
+
+    #[test]
+    fn small_letters_are_not_changed_where_it_is_a_word() {
+        for text in ["I ate a kiwi.", "My boots are wet.", "Who is next?"] {
+            assert_eq!(told(text), [], "{text}");
+        }
+    }
+}

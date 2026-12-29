@@ -9,6 +9,8 @@ use erle_tidy::typing::{Fix, Slip, Typing};
 use std::cell::RefCell;
 
 mod apostrophe;
+mod brands;
+mod short;
 
 /// Between the parts of one finding, between its offers, and between findings.
 const PART: char = '\u{1f}';
@@ -107,6 +109,8 @@ impl Engine {
         let whole: Vec<(usize, usize)> = found.iter().filter(|f| beside_it(text, f)).map(|f| (f.start, f.end)).collect();
         found.retain(|f| whole.iter().all(|&(start, end)| (f.start, f.end) == (start, end) || f.end <= start || f.start >= end));
         found.iter_mut().filter(|f| f.kind == Kind::Spelling).for_each(|f| f.why = "Spelling".into());
+        short::put_right(text, &mut found, |word| self.names.spells(word));
+        brands::put_right(text, &mut found, |word| self.names.spells(word));
         found
     }
 
