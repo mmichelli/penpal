@@ -4,16 +4,32 @@ namespace window
 const LARGEST: u64 = 2 * 1000 * 1000
 
 /// Where a path really is, also through a link.
-fn real(path: str) -> str needs { std.sys.Fs } { std.sys.Fs.resolve(path) catch { _ => path.clone() } }
+fn real(path: str) -> str needs { std.sys.Fs } { slashes(std.sys.Fs.resolve(path) catch { _ => path.clone() }) }
+
+/// A path as the rest of the program writes it. Windows also understands it with these.
+fn slashes(path: str) -> str {
+    if !std.os.windows() { return path.clone() }
+    path.replace("\\\\?\\UNC\\", "\\\\").replace("\\\\?\\", "").replace("\\", "/")
+}
+
+/// Windows has no folder with everything in it. Its disks stand there instead.
+fn disks() -> Vec<Entry> needs { std.sys.Fs } {
+    let out = Vec.new<Entry>()
+    for letter in "C D E F G H I J K L M N O P Q R S T U V W X Y Z A B".split(" ") {
+        if std.sys.Fs.exists("$letter:/") catch { _ => false } { out.push(Entry { name: "$letter:", folder: true }) }
+    }
+    out
+}
 
 /// The folders and texts in a folder, by name. Hidden ones are left out.
 fn entries(folder: str) -> Option<Vec<Entry>> needs { std.sys.Fs } {
+    if folder == "/" && std.os.windows() { return .Some(disks()) }
     let all = std.sys.Fs.list(folder) catch { std.sys.IoError { .. } => return .None }
     let out = Vec.new<Entry>()
     for e in all {
         if e.name.starts_with(".") { continue }
         let kind = if e.kind is .Symlink {
-            let at = real(std.path.join(folder, e.name))
+            let at = real(inside(folder, e.name))
             let there = std.sys.Fs.stat(at) catch { std.sys.IoError { .. } => continue }
             there.kind
         } else { e.kind }

@@ -9,12 +9,12 @@ const PATIENCE: u64 = 20 * 1000 * MS
 struct Fixed { text: str, many: str, which: str, left: u64 }
 
 /// Has the whole text read, and takes what is sure: the same as "Fix all" in the window.
-fn read_and_fix(home: str, folder: str, text: str) -> Option<Fixed> needs { std.sys.Fs, std.sys.Process, std.sys.Clock } {
-    let shelf = Shelf { folder: folder.clone(), lent: .Some(text.clone()) }
-    let d = Desk.open(std.sys.Fs.read_text("$home/share/penpal/rules.txt") catch { _ => "" })
+fn read_and_fix(at: Places, text: str) -> Option<Fixed> needs { std.sys.Fs, std.sys.Process, std.sys.Clock } {
+    let shelf = Shelf { folder: at.texts.clone(), lent: .Some(text.clone()) }
+    let d = Desk.open(std.sys.Fs.read_text("${at.share}/rules.txt") catch { _ => "" })
     d.port("lent", "Put it back")
     d.begin()
-    let .Some(ear) = start_checker(home) else { return .None }
+    let .Some(ear) = start_checker(at) else { return .None }
     let began = std.sys.Clock.now()
     let (timer, due) = (0u32, 0u64)
     let done = false
@@ -70,8 +70,8 @@ pub fn which_words(s: mix.Editor) -> str {
 }
 
 /// A notice with buttons, and the one that was pressed. It goes away by itself.
-priv fn notice(home: str, title: str, more: str, buttons: [(str, str)]) -> str needs { std.sys.Process } {
-    let args = ["--app-name=Penpal", "--icon=$home/share/penpal/icon.png", "--expire-time=10000"].to_vec()
+priv fn notice(at: Places, title: str, more: str, buttons: [(str, str)]) -> str needs { std.sys.Process } {
+    let args = ["--app-name=Penpal", "--icon=${at.share}/icon.png", "--expire-time=10000"].to_vec()
     for b in buttons { args.push("--action=${b.0}=${b.1}") }
     args.push(title.clone())
     args.push(more.clone())
@@ -84,26 +84,26 @@ pub fn with_back(now: str, fixed: str, was: str) -> Option<str> {
     .Some(now.replace(fixed, was))
 }
 
-pub fn fix(home: str, folder: str) needs { std.sys.Env, std.sys.Stdio, ui.WindowHost, std.sys.Fs, std.sys.Process, std.sys.Clock } {
+pub fn fix(at: Places) needs { std.sys.Env, std.sys.Stdio, ui.WindowHost, std.sys.Fs, std.sys.Process, std.sys.Clock } {
     let marked = take()
     if marked.text.trim().is_empty() {
-        let _ = notice(home, "There is no text here", "Click in the text first.", [])
+        let _ = notice(at, "There is no text here", "Click in the text first.", [])
         return
     }
-    let .Some(it) = read_and_fix(home, folder, marked.text) else {
-        let _ = notice(home, "Penpal could not read it all", "Nothing was changed.", [])
+    let .Some(it) = read_and_fix(at, marked.text) else {
+        let _ = notice(at, "Penpal could not read it all", "Nothing was changed.", [])
         return
     }
     let more = if it.left == 0 { "" } else if it.left == 1 { "1 more to look at" } else { "${it.left} more to look at" }
     let below = if more.is_empty() { it.which.clone() } else { "${it.which}\n$more" }
     let look = ("look", "Look")
     let pressed = if it.many.is_empty() {
-        if it.left == 0 { notice(home, "Nothing to fix", "", []) } else { notice(home, "Nothing to fix by itself", more.replace("more ", ""), [look]) }
+        if it.left == 0 { notice(at, "Nothing to fix", "", []) } else { notice(at, "Nothing to fix by itself", more.replace("more ", ""), [look]) }
     } else if !put(marked, it.text) {
-        notice(home, it.many, "The new text is copied: paste it yourself.\n${it.which}", [])
-    } else if it.left == 0 { notice(home, it.many, below, [("undo", "Undo")]) } else { notice(home, it.many, below, [("undo", "Undo"), look]) }
-    if pressed == "undo" && !undo_put(marked, it.text) { let _ = notice(home, "The text has changed since", "How it was is copied: paste it yourself.", []) }
-    if pressed == "look" && come_to(marked.window) { lend(home, folder) }
+        notice(at, it.many, "The new text is copied: paste it yourself.\n${it.which}", [])
+    } else if it.left == 0 { notice(at, it.many, below, [("undo", "Undo")]) } else { notice(at, it.many, below, [("undo", "Undo"), look]) }
+    if pressed == "undo" && !undo_put(marked, it.text) { let _ = notice(at, "The text has changed since", "How it was is copied: paste it yourself.", []) }
+    if pressed == "look" && come_to(marked.window) { lend(at) }
 }
 
 /// The text as it was before. Only that part changes back: what was written after it stays.

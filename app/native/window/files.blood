@@ -58,10 +58,23 @@ pub fn as_file(text: str, ends: Ends) -> str {
 
 pub fn name_in(path: str) -> str {
     let part = path.split("/")
-    part[part.len() - 1].clone()
+    let last = part[part.len() - 1]
+    if last.is_empty() && part.len() > 1 { part[part.len() - 2].clone() } else { last.clone() }
 }
 
-fn above(path: str) -> str { std.path.parent(path) catch { std.NotFound { .. } => "/" } }
+/// The folder that it is in. A disk of Windows is `C:/`, and all of them are in `/`.
+fn above(path: str) -> str {
+    let part = path.split("/")
+    if part.len() < 2 || part[part.len() - 1].is_empty() { return "/" }
+    let up = path[0..path.len() - part[part.len() - 1].len() - 1]
+    if up.is_empty() { "/" } else if up.ends_with(":") { "$up/" } else { up.clone() }
+}
+
+/// Something in a folder.
+fn inside(folder: str, name: str) -> str {
+    if folder == "/" && name.ends_with(":") { return "$name/" }
+    if folder.ends_with("/") { "$folder$name" } else { "$folder/$name" }
+}
 
 /// Only these are shown. Others can have more in them than words.
 pub fn is_text(name: str) -> bool {
@@ -177,9 +190,10 @@ fn Desk.write(mut d: Desk, path: str, was: Option<str>, over: bool) {
 
 /// The file that a written name stands for. A name without an ending is a text.
 fn Desk.named(d: Desk) -> str {
-    let name = d.field.value.trim().replace("/", " ").trim()
+    // On Windows a colon in a name would hide the text in another file.
+    let name = d.field.value.trim().replace("/", " ").replace(if std.os.windows() { ":" } else { "/" }, " ").replace(if std.os.windows() { "\\" } else { "/" }, " ").trim()
     if name.is_empty() || name.starts_with(".") { return "" }
-    std.path.join(d.files.folder, if is_text(name) { name.clone() } else { "$name.txt" })
+    inside(d.files.folder, if is_text(name) { name.clone() } else { "$name.txt" })
 }
 
 pub fn Desk.did_file(mut d: Desk, msg: FileMsg) {
@@ -194,7 +208,7 @@ pub fn Desk.did_file(mut d: Desk, msg: FileMsg) {
             if !path.is_empty() { d.write(path, .None, false) }
         } else {
             for e in d.shown() {
-                let path = std.path.join(d.files.folder, e.name)
+                let path = inside(d.files.folder, e.name)
                 d.did_file(if e.folder { .Into(path) } else { .Pick(path) })
                 return
             }
@@ -311,7 +325,7 @@ fn files(d: Desk, mut v: ui.View<Msg>, p: Paint, room: f32) {
     let all = d.shown()
     for i in 0..std.num.min(all.len(), MOST_SHOWN) {
         let e = all[i]
-        let path = std.path.join(f.folder, e.name)
+        let path = inside(f.folder, e.name)
         let name = fitting(mut v, e.name, normal(BODY), room - LEFT * 2.0 - ICON - GAP)
         // Where one is saved the others are there to be seen: a press takes the name over.
         item_for(d, mut v, p, "entry-${e.name}", if e.folder { mix.FOLDER } else { mix.TEXTS }, .Soft, name, .Fill, false, .Files(if e.folder { .Into(path) } else { .Pick(path) }))
@@ -334,6 +348,14 @@ fn question(d: Desk, mut v: ui.View<Msg>, p: Paint, room: f32) {
         item_for(d, mut v, p, "over", mix.SAVE, .Soft, "Replace it with this text", .Fill, false, .Files(.Over))
         item_for(d, mut v, p, "copy", mix.PLUS, .Soft, "Save this text as another file", .Fill, false, .Files(.Rename))
     }
+}
+
+test "folders go up to the top, also on a disk of Windows" {
+    assert above("/home/a") == "/home" && above("/home") == "/" && above("/") == "/"
+    assert above("C:/Users/a") == "C:/Users" && above("C:/Users") == "C:/" && above("C:/") == "/"
+    assert inside("/", "home") == "/home" && inside("/a", "b.txt") == "/a/b.txt"
+    assert inside("/", "C:") == "C:/" && inside("C:/", "Users") == "C:/Users"
+    assert name_in("C:/") == "C:" && name_in("/a/b.txt") == "b.txt"
 }
 
 test "a file keeps its line ends and its first mark" {
