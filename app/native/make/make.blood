@@ -91,6 +91,7 @@ fn build() needs { std.sys.Fs, std.sys.Env, std.sys.Process, std.sys.Stdio } fai
     let name = if std.os.windows() { "Penpal" } else { "penpal" }
     for folder in ["$out/$bin", "$out/share/penpal"] { std.sys.Fs.make_dir_all(folder)? }
     run(WORK, blood, ["pkg", "lock"])?
+    run(WORK, blood, ["pkg", "fetch"])?
     run(WORK, blood, ["build", "window.main", "-o", "../../$out/$bin$name$end"])?
     run("engine", "cargo", ["build", "--release", "-j6", "--bin", "penpal-checker"])?
     copy("engine/target/release/penpal-checker$end", "$out/${bin}penpal-checker$end")?

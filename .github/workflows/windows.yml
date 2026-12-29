@@ -53,7 +53,7 @@ jobs:
           gunzip -c write/checker-table-*.gz > model/table.bin
           gunzip -c write/checker-words-*.gz > model/words.json
       - name: Build
-        run: cd app && KIT="$(cygpath -m "$PWD/../kit/pkg")" MODEL="$(cygpath -m "$PWD/../model")" blood run make.main
+        run: cd app && blood pkg fetch && KIT="$(cygpath -m "$PWD/../kit/pkg")" MODEL="$(cygpath -m "$PWD/../model")" blood run make.main
       - name: Tests
         run: cd app/out/native && blood test window
       - name: Write in it
