@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Penpal for Android</title>
+<meta name="description" content="The editor as an app for Android. It has no access to the internet, so what you write stays on your phone.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'">
+<style>
+:root { color-scheme: light dark; --ground: light-dark(#FFFFFF, #241720); --card: light-dark(#FDEFF2, #33202B); --ink: light-dark(#33202B, #FCEBEF); --soft: light-dark(#6F5562, #C9ADB8); --line: light-dark(#F0D3DA, #5E4351); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 18px/1.6 system-ui, sans-serif; }
+main { max-width: 680px; margin: auto; padding: 40px 16px 64px; }
+h1 { font-size: clamp(32px, 6vw, 48px); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 12px; }
+h2 { font-size: 24px; margin: 40px 0 8px; }
+a { color: inherit; text-underline-offset: 4px; }
+ol, ul { padding-left: 1.3em; }
+li { margin: 6px 0; }
+code { font: .9em ui-monospace, monospace; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+table { border-collapse: collapse; width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-top: 1px solid var(--line); }
+tr:first-child > * { border-top: 0; }
+th { width: 42%; font-weight: 600; }
+.soft { color: var(--soft); }
+.get { display: inline-block; padding: 14px 22px; border-radius: 12px; background: light-dark(#6B3FA0, #CBABF7); color: light-dark(#FFFFFF, #241720); font-weight: 600; text-decoration: none; }
+.get:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+img { display: block; width: 100%; max-width: 300px; height: auto; margin: 24px 0; border: 1px solid var(--line); border-radius: 12px; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="write/">The editor in your browser</a></p>
+<h1>Penpal for Android</h1>
+<p>The same editor, as an app on your phone. It has no access to the internet, so what you write stays on your phone.</p>
+<p><a class="get" href="https://github.com/mmichelli/penpal/releases/download/android-0.1/Penpal.apk">Download Penpal</a></p>
+<p class="soft">45 MB, for Android 10 and newer.</p>
+<img src="android.png" width="540" height="1070" alt="Penpal on a phone. Below the text is a list of two words to look at, each with a better word and a button to fix it.">
+
+<h2>Three steps</h2>
+<ol>
+<li>Open the file when it has been downloaded.</li>
+<li>Your phone may ask if your browser is allowed to install apps, because Penpal isn’t in the Play Store. Say yes only if you downloaded it from this page. You can turn it off again afterwards.</li>
+<li>Choose <strong>Install</strong>, and open <strong>Penpal</strong>.</li>
+</ol>
+<p>Does your phone still say no? Some phones, and many school phones, stop every app from outside the store. Then <a href="write/">use the editor in your browser</a>. It helps with your text in the same way.</p>
+
+<h2>In other apps too</h2>
+<p>Mark some text in another app, and choose <strong>Penpal</strong> in the small menu over it. Fix the text, and choose <strong>Put it back</strong>. Not every app shows this menu.</p>
+
+<h2>This is the first version</h2>
+<p>We have tested it, but not on many phones yet. It doesn’t update by itself, so look here for a newer one now and then. Install it over the old one, and your texts stay.</p>
+<p>Something wrong? <a href="https://github.com/mmichelli/penpal/issues">Tell us on GitHub</a>.</p>
+
+<h2>Your texts</h2>
+<p>They are kept in the app, and are not the same as the texts in your browser. If you remove the app, they go too. Save the ones you want to keep as files first.</p>
+</main>
+</body>
+</html>

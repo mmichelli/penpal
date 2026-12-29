@@ -16,6 +16,7 @@ Drawings, short meanings and example sentences for 453 English words that look o
 
 - **Write with it:** [the editor](https://penpal.michelli.no/write/) marks words that may be wrong or mixed up, and shows the drawings to choose from. See [below](#the-editor).
 - **On Windows:** [the editor as a program](https://penpal.michelli.no/windows.html), which works without internet.
+- **On Android:** [the editor as an app](https://penpal.michelli.no/android.html), which has no access to the internet.
 - **Host it yourself:** [how a school can put it on its own server](https://penpal.michelli.no/host.html).
 - **Read it:** open `index.html` in a browser. Find a word, hear it read aloud, or print the page.
 - **Use the drawings:** each is an SVG in `drawings/`, named after its word (`its-short.svg` is "it's"). They take the colour of the text around them when placed inline.

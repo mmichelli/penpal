@@ -56,7 +56,7 @@ the model. The pages run on [blood-web](https://github.com/anomalyco/blood-web) 
 
 The app asks for no permissions, not even the internet. So Android itself makes sure that no text leaves the phone. That also means links open in the phone's browser.
 
-Without `KEY` it is signed with a key for trying out. An app for others needs a key of its own from the first day, because Android only takes a new version that is signed with the same key.
+Without `KEY` it is signed with a key for trying out. An app for others needs a key of its own from the first day, because Android only takes a new version that is signed with the same key. Ours is kept outside the repo. For every new version, make `CODE` one higher, and mark the release as not the latest: the Windows page points at the latest.
 
 ## The app for Linux
 
