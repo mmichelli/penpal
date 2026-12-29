@@ -1,0 +1,360 @@
+/// The editor's brain (../../mix) in a window. The brain gives small orders, as it does to the web page, and here they are obeyed.
+/// Nothing in this file reaches the computer: what has to be done there is put in `todo`, and `main` does it.
+namespace window
+
+pub enum Todo {
+    Get { id: u32, key: str }
+    Set { key: str, value: str }
+    Wait { id: u32, ms: u64 }
+    /// A message for the checker.
+    Ask(str)
+    Copy(str)
+    Paste
+    Give(str)
+    Close
+}
+
+pub struct Desk {
+    editor: mix.Editor
+    box: Box = Box {}
+    /// How far the text is scrolled, and whether the caret has to be seen now.
+    top: f32 = 0.0
+    follow: bool = false
+    /// The word that is open has to be seen now: in the text, and in the list.
+    seek: bool = false
+    seek_side: bool = false
+    side_top: f32 = 0.0
+    dark: bool = false
+    /// Letters that are still being put together, such as ´ before e.
+    composing: str = ""
+    /// The text has the keys.
+    awake: bool = true
+    /// A place where the mouse went down on the text.
+    down: u64 = mix.NONE
+    todo: Vec<Todo> = []
+}
+
+/// What somebody does in the text. The places were found where it was drawn, for only there the rows are known.
+pub enum Act {
+    Text(str)
+    Composing(str)
+    Key { key: ui.KeyIn, mods: ui.Mods, to: u64 }
+    Down { to: u64, keep: bool, clicks: u32 }
+    Drag(u64)
+    Up(u64)
+    Roll
+    Awake(bool)
+}
+
+pub enum Msg {
+    Begin
+    Tell(mix.EditorMsg)
+    /// `top` is where the text was scrolled to when it happened.
+    Did { act: Act, top: f32 }
+    /// The list at the right is scrolled to here.
+    Side(f32)
+    /// Something is ready outside: `main` looks after it.
+    Wake
+}
+
+pub fn Desk.open(rules: str) -> Desk { Desk { editor: mix.Editor.open(rules) } }
+
+pub fn Desk.begin(mut d: Desk) {
+    let cmds = web.Cmds.new<mix.EditorMsg>()
+    mix.editor_begin(mut cmds)
+    let _ = d.obey(move cmds)
+}
+
+pub fn Desk.hear(mut d: Desk, move event: web.HostEvent) {
+    let cmds = web.Cmds.new<mix.EditorMsg>()
+    let _ = mix.editor_hear(mut d.editor, move event, mut cmds)
+    let _ = d.obey(move cmds)
+}
+
+pub fn Desk.port(mut d: Desk, event: str, data: str) {
+    d.hear(.Port(web.PortEvent { id: "text", event: event.clone(), data: data.clone() }))
+}
+
+/// Tells the brain, and says whether it took care of it.
+pub fn Desk.tell(mut d: Desk, msg: mix.EditorMsg, ev: web.Event) -> bool {
+    let cmds = web.Cmds.new<mix.EditorMsg>()
+    let (line, at) = (d.editor.open_line, d.editor.open_at)
+    let _ = mix.editor_on(mut d.editor, msg, ev, mut cmds)
+    if d.editor.open_line != mix.NONE && (d.editor.open_line != line || d.editor.open_at != at) {
+        d.seek = true
+        d.seek_side = true
+    }
+    d.obey(move cmds)
+}
+
+fn after_line(data: str) -> (str, str) {
+    let at = data.find("\n") catch { _ => return (data.clone(), "") }
+    (data[0..at].clone(), data[at + 1..data.len()].clone())
+}
+
+fn number(text: str) -> u64 { std.num.parse_u64(text) catch { _ => 0 } }
+
+fn Desk.obey(mut d: Desk, move cmds: web.Cmds<mix.EditorMsg>) -> bool {
+    let taken = cmds.prevent_def
+    for one in cmds.host {
+        let data = std.text.from_utf8_lossy(one.payload)
+        let (first, rest) = after_line(data)
+        match one.kind {
+            web.CMD_STORAGE_GET => d.todo.push(.Get { id: one.req_id, key: data })
+            web.CMD_STORAGE_SET => d.todo.push(.Set { key: first, value: rest })
+            web.CMD_TIMEOUT => d.todo.push(.Wait { id: one.req_id, ms: number(data) })
+            web.CMD_CLIPBOARD_WRITE => d.todo.push(.Copy(data))
+            web.CMD_PORT => if first == "engine" { d.todo.push(.Ask(rest)) } else if first == "text" { d.order(rest) }
+            _ => {}
+        }
+    }
+    for msg in cmds.queued { let _ = d.tell(msg, web.Event.empty()) }
+    taken
+}
+
+/// Where the caret was, once the changed parts are as long as they are now: triples of start, end and new length.
+fn moved(caret: u64, moves: str) -> u64 {
+    let part = moves.split(" ")
+    let (more, less, i) = (0u64, 0u64, 0u64)
+    while i + 2 < part.len() {
+        let (start, end, long) = (number(part[i]), number(part[i + 1]), number(part[i + 2]))
+        if caret < start || (caret == start && start != end) { break }
+        // In a word that was changed: after it, so that what is written next does not land inside it.
+        if caret < end { return start + more - less + long }
+        more += long
+        less += end - start
+        i += 3
+    }
+    caret + more - less
+}
+
+fn Desk.byte(d: Desk, place: u64) -> u64 { mix.byte_at(d.box.text, place) }
+fn Desk.unit(d: Desk, place: u64) -> u64 { mix.units(d.box.text[0..place]) }
+
+fn Desk.order(mut d: Desk, data: str) {
+    let (order, rest) = after_line(data)
+    match order {
+        "put" => {
+            let (start, a) = after_line(rest)
+            let (end, b) = after_line(a)
+            let (moves, new) = after_line(b)
+            let caret = d.unit(d.box.caret)
+            d.box.put(d.byte(number(start)), d.byte(number(end)), new, false)
+            d.box.go(d.byte(moved(caret, moves)), false)
+            d.typed()
+        }
+        "is" => {
+            let (where, text) = after_line(rest)
+            let part = where.split(" ")
+            d.box = Box.with(text)
+            d.box.go(d.byte(number(part[0])), false)
+            d.follow = true
+            d.top = if part.len() > 1 { number(part[1]).to_f32() } else { 0.0 }
+            d.at()
+        }
+        "choose" => {
+            let part = rest.split(" ")
+            if part.len() == 2 { d.box.choose(d.byte(number(part[0])), d.byte(number(part[1]))) }
+            d.follow = true
+            d.at()
+        }
+        "give" => d.todo.push(.Give(rest))
+        // The rest is about a page: its fields, its voice, its older versions.
+        _ => {}
+    }
+}
+
+/// The text is another one now.
+fn Desk.typed(mut d: Desk) {
+    d.follow = true
+    d.port("typed", "${d.unit(d.box.caret)}\n${d.box.text}")
+}
+
+/// The caret is somewhere else.
+fn Desk.at(mut d: Desk) { d.place("at") }
+fn Desk.place(mut d: Desk, what: str) {
+    d.port(what, "${d.unit(d.box.low())} ${d.unit(d.box.high())} ${d.top.to_u64()} text")
+}
+
+/// A key as a browser says it, for the brain knows only those.
+pub fn key_name(key: ui.KeyIn, shift: bool) -> (str, str) {
+    match key {
+        .Tab => ("Tab", "Tab"), .Enter => ("Enter", "Enter"), .Escape => ("Escape", "Escape")
+        .Backspace => ("Backspace", "Backspace"), .Delete => ("Delete", "Delete"), .Insert => ("Insert", "Insert")
+        .Space => (" ", "Space"), .Home => ("Home", "Home"), .End => ("End", "End")
+        .PageUp => ("PageUp", "PageUp"), .PageDown => ("PageDown", "PageDown")
+        .Left => ("ArrowLeft", "ArrowLeft"), .Right => ("ArrowRight", "ArrowRight")
+        .Up => ("ArrowUp", "ArrowUp"), .Down => ("ArrowDown", "ArrowDown")
+        .F { n } => ("F$n", "F$n")
+        .Char { ch } => {
+            let small = if ch >= 65 && ch <= 90 { ch + 32 } else { ch }
+            let code = if small >= 97 && small <= 122 { "Key${std.text.from_scalar(small - 32)}" } else if ch == 46 || ch == 58 { "Period" } else { "" }
+            (std.text.from_scalar(if shift && small >= 97 && small <= 122 { small - 32 } else { small }), code)
+        }
+        .Hotkey { .. } => ("", "")
+    }
+}
+
+fn Desk.press(mut d: Desk, key: ui.KeyIn, mods: ui.Mods, to: u64) {
+    let ctrl = mods.cmd || mods.ctrl
+    let (name, code) = key_name(key, mods.shift)
+    let lent = !d.editor.lent.is_empty()
+    if lent && ctrl && key is .Enter {
+        let _ = d.tell(.GiveBack, web.Event.empty())
+        return
+    }
+    let bits: u32 = (if mods.shift { 1 } else { 0 }) + (if ctrl { 2 } else { 0 }) + (if mods.opt { 4 } else { 0 })
+    if d.tell(.Key, web.Event.text(web.EVENT_KEYDOWN, "$name\t$code\t$bits\t0\t0")) { return }
+    let was = d.box.text.clone()
+    let (caret, from) = (d.box.caret, d.box.from)
+    match key {
+        // Nothing was open that it could close.
+        .Escape => if lent { d.todo.push(.Close) }
+        .Left => d.box.step(false, ctrl, mods.shift)
+        .Right => d.box.step(true, ctrl, mods.shift)
+        .Up | .Down | .Home | .End | .PageUp | .PageDown => d.box.go(to, mods.shift)
+        .Backspace => d.box.erase(false, ctrl)
+        .Delete => d.box.erase(true, ctrl)
+        .Enter => if !ctrl { d.box.type_in("\n") }
+        .Space => if !ctrl { d.box.type_in(" ") }
+        .Char { .. } => if ctrl && !mods.opt {
+            match name {
+                "a" => d.box.choose(0, d.box.text.len())
+                "z" => { let _ = d.box.undo() }
+                "y" | "Z" => { let _ = d.box.redo() }
+                "c" => d.take_copy()
+                "x" => if d.box.caret != d.box.from {
+                    d.take_copy()
+                    d.box.type_in("")
+                }
+                "v" => d.todo.push(.Paste)
+                _ => {}
+            }
+        }
+        _ => {}
+    }
+    if d.box.text != was { d.typed() } else if d.box.caret != caret || d.box.from != from {
+        d.follow = name != "a"
+        d.at()
+    }
+}
+
+fn Desk.take_copy(mut d: Desk) { if d.box.caret != d.box.from { d.todo.push(.Copy(d.box.chosen())) } }
+
+pub fn Desk.pasted(mut d: Desk, text: str) {
+    if text.is_empty() { return }
+    d.box.put(d.box.low(), d.box.high(), text.replace("\r\n", "\n").replace("\r", "\n"), false)
+    d.typed()
+}
+
+pub fn Desk.did(mut d: Desk, act: Act, top: f32) {
+    // The mouse only passes over the text.
+    if act is .Drag(_) && d.down == mix.NONE { return }
+    d.top = top
+    d.follow = false
+    d.seek = false
+    match act {
+        .Text(new) => {
+            d.composing = ""
+            d.box.type_in(new)
+            d.typed()
+        }
+        .Composing(text) => d.composing = text.clone()
+        .Key { key, mods, to } => d.press(key, mods, to)
+        .Down { to, keep, clicks } => {
+            d.down = to
+            let (a, z) = if clicks == 2 { word_at(d.box.text, to) } else if clicks > 2 { line_at(d.box.text, to) } else { (to, to) }
+            if clicks > 1 { d.box.choose(a, z) } else { d.box.go(to, keep) }
+            d.at()
+        }
+        .Drag(to) => if d.down != mix.NONE && to != d.box.caret {
+            d.box.go(to, true)
+            d.at()
+        }
+        // A tap on a word that may be wrong opens the help for it.
+        .Up(_) => {
+            d.down = mix.NONE
+            if d.box.caret == d.box.from { d.place("tap") }
+        }
+        .Roll => {}
+        .Awake(on) => d.awake = on
+    }
+}
+
+/// The window closes: what was written is kept.
+pub fn Desk.leave(mut d: Desk) { d.hear(.Visibility(false)) }
+
+fn desk() -> Desk {
+    let d = Desk.open("ask older [then=than]\n---\n")
+    d.begin()
+    // A device that has nothing yet.
+    for _ in 0..3 { answer(mut d, "") }
+    move d
+}
+
+/// Obeys what is asked for, with one text on the device.
+fn answer(mut d: Desk, text: str) {
+    let todo = std.mem.replace(mut d.todo, [])
+    for one in todo {
+        if one is .Get { id, key } {
+            d.hear(.Storage(id, if key == "write.text.1" { text.clone() } else { "" }))
+        }
+    }
+}
+
+fn type_all(mut d: Desk, text: str) { for c in text.split("") { if !c.is_empty() { d.did(.Text(c.clone()), 0.0) } } }
+
+test "what is typed is in the box and in the brain" {
+    let d = desk()
+    type_all(mut d, "Hei på deg")
+    assert d.box.text == "Hei på deg"
+    assert d.editor.text == "Hei på deg"
+    assert d.editor.caret == 10
+    d.did(.Key { key: .Backspace, mods: ui.Mods {}, to: 0 }, 0.0)
+    assert d.editor.text == "Hei på de"
+}
+
+test "Fix all changes the text, and undo gives it back" {
+    let d = desk()
+    d.port("help", "rules")
+    d.port("help", "all")
+    type_all(mut d, "Blåbær. my freind was to fast")
+    d.hear(.Timeout(d.editor.keys))
+    let asked = ""
+    for one in d.todo { if one is .Ask(it) { if it.starts_with("rules") { asked = it.clone() } } }
+    let (_what, rest) = after_line(asked)
+    let (about, line) = after_line(rest)
+    assert line == "Blåbær. my freind was to fast"
+    let id = about.split(" ")
+    d.port("found", "${id[0]} ${id[1]} all\n11\u{1f}17\u{1f}spelling\u{1f}sure\u{1f}Spelling\u{1f}friend\u{1e}22\u{1f}24\u{1f}grammar\u{1f}sure\u{1f}Sounds alike\u{1f}too")
+    assert d.editor.sure == 2
+    let _ = d.tell(.FixAll, web.Event.empty())
+    assert d.box.text == "Blåbær. my friend was too fast"
+    assert d.box.undo()
+    assert d.box.text == "Blåbær. my freind was to fast"
+}
+
+test "a lent text goes back with Ctrl and Enter, and Escape leaves it as it was" {
+    let d = desk()
+    d.port("lent", "Put it back")
+    type_all(mut d, "Hi")
+    d.todo = []
+    d.did(.Key { key: .Enter, mods: ui.Mods { cmd: true }, to: 0 }, 0.0)
+    assert d.todo.len() == 1 && d.todo[0] is .Give(it) && it == "Hi"
+    d.todo = []
+    d.did(.Key { key: .Escape, mods: ui.Mods {}, to: 0 }, 0.0)
+    assert d.todo.len() == 1 && d.todo[0] is .Close
+}
+
+test "Enter in a list begins the next item" {
+    let d = desk()
+    type_all(mut d, "- milk")
+    d.did(.Key { key: .Enter, mods: ui.Mods {}, to: 0 }, 0.0)
+    assert d.box.text == "- milk\n- "
+}
+
+test "a caret in a changed word lands after it" {
+    assert moved(5, "3 8 9") == 12
+    assert moved(2, "3 8 9") == 2
+    assert moved(20, "3 8 9 10 12 1") == 23
+}

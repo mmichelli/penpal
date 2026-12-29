@@ -1,0 +1,263 @@
+/// `penpal` opens the editor, and `penpal lend` puts right what is marked in another program.
+namespace window
+
+/// The checker: a program of its own beside this one, so that writing never waits for it.
+struct Ear {
+    child: std.sys.IoChild
+    got: std.bytes.Bytes
+}
+
+fn start_checker(folder: str) -> Option<Ear> needs { std.sys.Process } {
+    let cmd = std.sys.command("$folder/bin/penpal-checker")
+    std.sys.arg(mut cmd, "$folder/share/penpal")
+    let options = std.sys.SpawnOptions { stdin: .Pipe, stdout: .Capture, stderr: .Null, own_group: false, reset_sigpipe: true }
+    let child = std.sys.spawn_io(cmd, options) catch { std.sys.IoError { .. } => return .None }
+    .Some(Ear { child: move child, got: std.bytes.Bytes.new() })
+}
+
+/// The first whole message in what has come, and how much of it that was. Each is its length, a new line, and the text.
+pub fn message(got: [u8]) -> Option<(str, u64)> {
+    let (i, long) = (0u64, 0u64)
+    while i < got.len && got[i] != 10 {
+        if got[i] < 48 || got[i] > 57 { return .None }
+        long = long * 10 + (got[i] - 48).to_u64()
+        i += 1
+    }
+    if i >= got.len || got.len < i + 1 + long { return .None }
+    .Some((std.text.from_utf8_lossy(got[i + 1..i + 1 + long]), i + 1 + long))
+}
+
+/// What the checker has said since last time. Nothing is waited for. Without an answer it is gone.
+fn Ear.listen(mut e: Ear) -> Option<Vec<str>> {
+    loop {
+        let n = e.child.read_stdout_within(mut e.got, 0) catch { std.sys.IoError { kind, .. } => if kind is .TimedOut { break } else { return .None } }
+        if n == 0 { return .None }
+    }
+    let out = Vec.new<str>()
+    let at: u64 = 0
+    while message(e.got.view_of()[at..e.got.len()]) is .Some(one) {
+        let (text, long) = one
+        out.push(text)
+        at += long
+    }
+    if at > 0 {
+        let rest = std.bytes.Bytes.new()
+        rest.push_bytes(e.got.view_of()[at..e.got.len()])
+        e.got = move rest
+    }
+    .Some(move out)
+}
+
+/// The checker has nothing to finish: it is stopped where it is.
+fn stop(move ear: Option<Ear>) needs { std.sys.Process } {
+    match move ear {
+        .Some(e) => {
+            let Ear { child, .. } = e
+            std.sys.IoChild.abort(move child)
+        }
+        .None => {}
+    }
+}
+
+/// The names of what is kept are plain, and no other becomes a file.
+fn is_name(key: str) -> bool {
+    for i in 0..key.len() {
+        let b = key.byte(i)
+        if b != 46 && !std.text.is_ascii_alnum(b) { return false }
+    }
+    key.starts_with("write.")
+}
+
+/// Where the texts are kept. A lent text is kept nowhere: `lent` is all there is of it.
+struct Shelf { folder: str, lent: Option<str> }
+
+fn Shelf.get(s: Shelf, key: str) -> str needs { std.sys.Fs } {
+    if s.lent is .Some(text) {
+        if key == "write.text.1" { return text.clone() }
+        if key != "write.words" && key != "write.look" && key != "write.kept" { return "" }
+    }
+    if !is_name(key) { return "" }
+    std.sys.Fs.read_text("${s.folder}/$key") catch { _ => "" }
+}
+
+fn Shelf.set(mut s: Shelf, key: str, value: str) needs { std.sys.Fs } {
+    if s.lent is .Some(_) && key != "write.words" && key != "write.look" && key != "write.kept" {
+        if key == "write.text.1" { s.lent = .Some(value.clone()) }
+        return
+    }
+    if !is_name(key) { return }
+    // When it can't be written the editor finds out: it reads its text back.
+    std.sys.Fs.write_atomic("${s.folder}/$key", std.bytes.of_str(value).view_of()) catch { std.sys.IoError { .. } => {} }
+}
+
+fn prefers_dark() -> bool needs { std.sys.Process } {
+    words(ask("gsettings", ["get", "org.gnome.desktop.interface", "color-scheme"])).contains("dark")
+}
+
+fn on(mut d: Desk, move msg: Msg, mut cmds: ui.Cmds<Msg>) {
+    match move msg {
+        .Begin => cmds.focus(ui.key("page").child("desk").child("paper"))
+        .Tell(it) => {
+            let _ = d.tell(it, web.Event.empty())
+            // A button does not take the caret out of the text.
+            cmds.focus(ui.key("page").child("desk").child("paper"))
+        }
+        .Did { act, top } => d.did(act, top)
+        .Side(top) => {
+            d.side_top = top
+            d.seek_side = false
+        }
+        .Wake => {}
+    }
+}
+
+/// Shows the window until it is closed, and gives back what goes to the other program.
+fn show(home: str, folder: str, lent: Option<Marked>) -> Option<str> needs { std.sys.Stdio, ui.WindowHost, std.sys.Fs, std.sys.Process, std.sys.Clock } {
+    let rules = std.sys.Fs.read_text("$home/share/penpal/rules.txt") catch { _ => "" }
+    let shelf = Shelf { folder: folder.clone(), lent: .None }
+    let d = Desk.open(rules)
+    d.dark = prefers_dark()
+    if lent is .Some(m) {
+        shelf.lent = .Some(m.text.clone())
+        d.port("lent", if m.window.is_empty() { "Copy and close" } else { "Put it back" })
+    }
+    d.begin()
+    let ear = start_checker(home)
+    if ear is .None { d.port("help", "failed") }
+    // The checker still has something to say: it is getting ready, or it was asked something.
+    let waits = true
+    let ready = false
+    let (timer, due) = (0u32, 0u64)
+    let given: Option<str> = .None
+    let r = ui.app.Runner.open<ui.app.Main, Msg>()
+    defer r.close()
+    r.font(PLAIN, "Inter")
+    r.font(FIRM, "Inter", 1)
+    r.font(HEAVY, "Inter", 2)
+    let begun = false
+    loop {
+        let listens = waits && ear is .Some(_)
+        let small = lent is .Some(_)
+        let more = r.next(mut d, { _s, mut sh =>
+            if small { sh.window(ui.app.MAIN, "Penpal", 720.0, 520.0) } else { sh.window(ui.app.MAIN, "Penpal", 960.0, 760.0) }
+            if due > 0 { sh.at("pause", due, .Wake) }
+            if listens { sh.every("ear", std.time.millis(15), .Wake) }
+        }, draw, on)
+        if !more { break }
+        if r.open_error_count() > 0 && r.window_handle(ui.app.MAIN) == 0 {
+            std.sys.Stdio.eprintln("Penpal can't open a window here.")
+            break
+        }
+        if !begun {
+            begun = true
+            let _ = r.send(mut d, ui.app.MAIN, .Begin, on)
+        }
+        let changed = false
+        if due > 0 && r.now_ns() >= due {
+            due = 0
+            d.hear(.Timeout(timer))
+            changed = true
+        }
+        if listens {
+            let said = match move ear {
+                .Some(e) => {
+                    let all = e.listen()
+                    ear = .Some(move e)
+                    move all
+                }
+                .None => {
+                    ear = .None
+                    Option<Vec<str>>.None
+                }
+            }
+            match said {
+                .Some(all) => for one in all {
+                    let (what, text) = after_line(one)
+                    if what == "found" { waits = false }
+                    if what == "help" && (text == "all" || text == "part") {
+                        ready = true
+                        waits = false
+                    }
+                    d.port(what, text)
+                    changed = true
+                }
+                .None => {
+                    stop(move ear)
+                    ear = .None
+                    d.port("help", "failed")
+                    changed = true
+                }
+            }
+        }
+        while !d.todo.is_empty() {
+            let todo = std.mem.replace(mut d.todo, [])
+            changed = true
+            for one in todo {
+                match one {
+                    .Get { id, key } => d.hear(.Storage(id, shelf.get(key)))
+                    .Set { key, value } => shelf.set(key, value)
+                    .Wait { id, ms } => {
+                        timer = id
+                        due = r.now_ns() + ms * MS
+                    }
+                    .Ask(text) => {
+                        if !text.starts_with("names") { waits = true }
+                        // Where it can't be sent the checker is gone, and that is heard when it is listened to.
+                        match move ear {
+                            .Some(e) => {
+                                e.child.write_all(std.bytes.of_str("${text.len()}\n$text").view_of()) catch { std.sys.IoError { .. } => {} }
+                                ear = .Some(move e)
+                            }
+                            .None => ear = .None
+                        }
+                    }
+                    .Copy(text) => { let _ = ui.engine.host_clipboard_write(r.window_handle(ui.app.MAIN), text) }
+                    .Paste => d.pasted(ui.engine.host_clipboard_read(r.window_handle(ui.app.MAIN)) ?? "")
+                    .Give(text) => {
+                        given = .Some(text.clone())
+                        r.request_quit()
+                    }
+                    .Close => r.request_quit()
+                }
+            }
+        }
+        if !ready { waits = true }
+        if changed { r.invalidate_all() }
+    }
+    stop(move ear)
+    d.leave()
+    for one in std.mem.replace(mut d.todo, []) { if one is .Set { key, value } { shelf.set(key, value) } }
+    given
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host, ui.WindowHost } {
+        try {
+            let program = std.sys.Fs.resolve(std.sys.Process.self_path()?)?
+            let home = std.path.normalize("$program/../..")
+            let folder = std.os.env("PENPAL_TEXTS") ?? "${std.sys.home_dir() ?? "."}/.local/share/penpal"
+            std.sys.Fs.make_dir_all(folder)?
+            let args = std.os.args()
+            if args.len() > 0 && args[0] == "lend" {
+                let marked = take()
+                if show(home, folder, .Some(marked.clone())) is .Some(text) { put(marked, text) }
+            } else { let _ = show(home, folder, .None) }
+            0
+        } catch { _ => 1 }
+    }
+}
+
+test "messages come in parts, and only whole ones count" {
+    let got = std.bytes.of_str("10\nhelp\nrules8\nhelp\na")
+    let .Some(one) = message(got.view_of()) else { fail std.Malformed { at: 0 } }
+    let (text, long) = one
+    assert text == "help\nrules" && long == 13
+    assert message(got.view_of()[13..got.len()]) is .None
+    assert message(std.bytes.of_str("1").view_of()) is .None
+}
+
+test "only plain names become files" {
+    assert is_name("write.text.1")
+    assert !is_name("write.../x")
+    assert !is_name("other")
+}

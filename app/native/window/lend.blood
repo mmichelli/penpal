@@ -1,0 +1,123 @@
+/// The text that is marked in another program: taken with that program's own copy, and put back with its own paste.
+namespace window
+
+const MOST: u64 = 64 * 1024 * 1024
+const MS: u64 = 1000 * 1000
+
+/// What was on the clipboard before. It goes back when we are done with the clipboard.
+struct Clip { kind: str, bytes: Vec<u8> }
+
+/// `window` is where the text goes back to, and empty where nothing can be put back.
+pub struct Marked { text: str, window: str, had: Clip }
+
+/// The window in front, as Hyprland tells it.
+@derive(std.Json) pub struct Front { address: str, tags: Vec<str> }
+
+/// What a program says, and nothing when it can't be run or says no.
+priv fn ask(program: str, args: [str]) -> Vec<u8> needs { std.sys.Process } {
+    let cmd = std.sys.command(program)
+    for a in args { std.sys.arg(mut cmd, a) }
+    cmd.stderr = .Null
+    std.sys.timeout(mut cmd, 2000 * MS)
+    let out = std.sys.run_bytes(cmd, MOST) catch { std.sys.IoError { .. } => return [] }
+    if out.status is .Code { code: 0 } { out.stdout } else { [] }
+}
+
+priv fn words(bytes: Vec<u8>) -> str { std.text.from_utf8(bytes) catch { std.Malformed { .. } => "" } }
+
+priv fn clip() -> Clip needs { std.sys.Process } {
+    let kind = to_keep(words(ask("wl-paste", ["--list-types"])))
+    if kind.is_empty() { return Clip { kind, bytes: [] } }
+    let bytes = ask("wl-paste", ["--no-newline", "--type", kind.clone()])
+    Clip { kind, bytes }
+}
+
+/// Which of the kinds on the clipboard to keep: words if there are any, or else the first one.
+pub fn to_keep(kinds: str) -> str {
+    let all = kinds.lines()
+    for kind in all { if kind.starts_with("text/plain") { return kind.clone() } }
+    all.get(0) catch { std.NotFound { .. } => "" }
+}
+
+/// Puts something on the clipboard. The clipboard's history is asked not to keep it.
+priv fn set_clip(it: Clip) needs { std.sys.Process } {
+    let cmd = std.sys.command("wl-copy")
+    std.sys.arg(mut cmd, "--sensitive")
+    if it.kind.is_empty() {
+        std.sys.arg(mut cmd, "--clear")
+    } else {
+        std.sys.arg(mut cmd, "--type")
+        std.sys.arg(mut cmd, it.kind)
+    }
+    // wl-copy stays behind to hand it out, so its output must not be waited for.
+    let options = std.sys.SpawnOptions { stdin: .Pipe, stdout: .Null, stderr: .Null, own_group: false, reset_sigpipe: true }
+    try {
+        let child = std.sys.spawn_io(cmd, options)?
+        child.write_all(it.bytes) catch { std.sys.IoError { .. } => {} }
+        let _ = std.sys.IoChild.close_exit(move child)?
+    } catch { std.sys.IoError { .. } => {} }
+}
+
+/// Presses keys in the window in front. Hyprland does it, because the keys of the shortcut may still be held down.
+priv fn press(mods: str, key: str) needs { std.sys.Process, std.sys.Clock } {
+    for state in ["down", "up"] {
+        let _ = ask("hyprctl", ["dispatch", "hl.dsp.send_key_state({ mods = \"$mods\", key = \"$key\", state = \"$state\" })"])
+        wait(40)
+    }
+}
+
+priv fn wait(ms: i64) needs { std.sys.Clock } { std.sys.Clock.sleep(std.time.millis(ms)) }
+
+pub fn is_terminal(front: Front) -> bool {
+    for tag in front.tags { if tag == "terminal" || tag == "terminal*" { return true } }
+    false
+}
+
+/// Copies what is marked. Where we can't press keys there is still what was marked last with the mouse.
+pub fn take() -> Marked needs { std.sys.Process, std.sys.Clock } {
+    let none = Front { address: "", tags: [] }
+    let front = std.json.decode<Front>(words(ask("hyprctl", ["activewindow", "-j"]))) catch { std.json.Bad { .. } => none }
+    let nothing = Clip { kind: "", bytes: [] }
+    if front.address.is_empty() {
+        return Marked { text: words(ask("wl-paste", ["--primary", "--no-newline"])), window: "", had: nothing }
+    }
+    let had = clip()
+    set_clip(nothing)
+    let terminal = is_terminal(front)
+    press(if terminal { "CTRL SHIFT" } else { "CTRL" }, "C")
+    let text = ""
+    for _ in 0..12 {
+        text = words(ask("wl-paste", ["--no-newline", "--type", "text"]))
+        if !text.is_empty() { break }
+        wait(50)
+    }
+    set_clip(had)
+    // In a terminal the marked text is something that was printed: there is nothing to put it back into.
+    Marked { text, window: if terminal || text.is_empty() { "" } else { front.address.clone() }, had }
+}
+
+/// Puts the text where the marked one was, or on the clipboard where that can't be done.
+pub fn put(marked: Marked, text: str) needs { std.sys.Process, std.sys.Clock } {
+    set_clip(Clip { kind: "text/plain;charset=utf-8", bytes: std.bytes.of_str(text) })
+    if marked.window.is_empty() { return }
+    let to = marked.window
+    let _ = ask("hyprctl", ["dispatch", "hl.dsp.focus({ window = \"address:$to\" })"])
+    wait(120)
+    let front = std.json.decode<Front>(words(ask("hyprctl", ["activewindow", "-j"]))) catch { std.json.Bad { .. } => return }
+    // The window is gone: then the text stays on the clipboard, and lands in no other window.
+    if front.address != to { return }
+    press("CTRL", "V")
+    wait(500)
+    set_clip(marked.had)
+}
+
+test "what was on the clipboard is kept as words, or as the picture it was" {
+    assert to_keep("text/html\ntext/plain;charset=utf-8\nUTF8_STRING\n") == "text/plain;charset=utf-8"
+    assert to_keep("image/png\nimage/bmp\n") == "image/png"
+    assert to_keep("") == ""
+}
+
+test "a terminal is known by its tag" {
+    assert is_terminal(Front { address: "0x1", tags: ["terminal*"] })
+    assert !is_terminal(Front { address: "0x1", tags: ["chromium-based-browser*"] })
+}

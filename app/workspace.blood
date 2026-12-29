@@ -1,1 +1,1 @@
-Workspace { members: ["checker", "mix", "finder", "editor", "site"] }
+Workspace { members: ["checker", "mix", "finder", "editor", "site", "native/make"] }

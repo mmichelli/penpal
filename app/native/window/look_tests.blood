@@ -1,0 +1,89 @@
+/// The window without a screen: clicks and keys go through what was drawn, as they do in the real one.
+namespace window
+
+fn turn(mut d: Desk, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {
+    on(mut d, move msg, mut cmds)
+    cmds
+}
+
+fn sketch(d: Desk, mut v: ui.View<Msg>) { draw(ui.app.MAIN, d, mut v) }
+
+fn step(mut w: ui.Scene<Msg>, d: Desk) {
+    let shell = ui.FakeShell {}
+    let _ = w.step_with(d, mut shell, ui.OutlineText {}, sketch)
+}
+
+fn play(mut w: ui.Scene<Msg>, mut d: Desk, ev: ui.Input) {
+    w.input_with(mut d, ev, sketch, turn)
+    step(mut w, d)
+}
+
+/// A window of 700 by 500 with a text in which "freind" is marked.
+fn marked() -> Desk {
+    let d = desk()
+    d.port("help", "rules")
+    d.port("help", "all")
+    d.did(.Text("my freind was"), 0.0)
+    d.hear(.Timeout(d.editor.keys))
+    let line = d.editor.lines[0]
+    d.port("found", "${line.id} ${line.wrote} all\n3\u{1f}9\u{1f}spelling\u{1f}sure\u{1f}Spelling\u{1f}friend")
+    move d
+}
+
+/// The middle of a letter on the screen, with the widths that the test draws with.
+fn spot(mut w: ui.Scene<Msg>, d: Desk, place: u64) -> (f32, f32) {
+    let font = ui.Font.sized(size_of(d), PLAIN)
+    let wide = wide_of(mut w.draft, d.box.text, font)
+    let room = std.num.min<f32>(700.0 - EDGE * 2.0, size_of(d) * 32.0)
+    let row = rows_of(d.box.text, wide, room)[0]
+    let left = ((700.0 - room) / 2.0).round()
+    (left + x_at(d.box.text, wide, row, place) + 2.0, EDGE + 15.0)
+}
+
+test "a click on a marked word opens its help, and a drag chooses" {
+    let d = marked()
+    assert d.editor.sure == 1
+    let w = ui.Scene.open<Msg>(256, 700.0, 500.0)
+    step(mut w, d)
+    let (x, y) = spot(mut w, d, 5)
+    play(mut w, mut d, .Down { x, y })
+    play(mut w, mut d, .Up { x, y })
+    assert d.box.caret == 5
+    assert mix.open_mark(d.editor).is_some()
+
+    let (from, _a) = spot(mut w, d, 0)
+    let (to, _b) = spot(mut w, d, 2)
+    play(mut w, mut d, .Down { x: from, y })
+    play(mut w, mut d, .Move { x: to, y })
+    play(mut w, mut d, .Up { x: to, y })
+    assert d.box.chosen() == "my"
+    play(mut w, mut d, .Commit { text: "our" })
+    assert d.box.text == "our freind was"
+}
+
+test "the list shows what was found, and a fix in it changes the text" {
+    let d = marked()
+    let w = ui.Scene.open<Msg>(256, 900.0, 500.0)
+    let _ = d.tell(.Review, web.Event.empty())
+    step(mut w, d)
+    assert d.editor.panel == .Review
+    let found = all_found(d.editor)
+    assert found.len() == 1 && found[0].open
+    // "Fix" is at the right in the row of buttons under the words.
+    let (x, y) = (900.0f32 - 40.0, SHUT + WAYS * 0.4)
+    play(mut w, mut d, .Down { x, y })
+    play(mut w, mut d, .Up { x, y })
+    assert d.box.text == "my friend was"
+    play(mut w, mut d, .Commit { text: "x" })
+    assert d.box.text.contains("x")
+}
+
+test "the open one is scrolled to in the list" {
+    let d = Desk.open("")
+    d.seek_side = true
+    assert side_top(d, 1000.0, 114.0, 400.0, 2000.0) == 714.0
+    d.side_top = 1500.0
+    assert side_top(d, 1000.0, 114.0, 400.0, 2000.0) == 1000.0
+    d.seek_side = false
+    assert side_top(d, 1000.0, 114.0, 400.0, 2000.0) == 1500.0
+}

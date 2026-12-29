@@ -57,3 +57,27 @@ the model. The pages run on [blood-web](https://github.com/anomalyco/blood-web) 
 The app asks for no permissions, not even the internet. So Android itself makes sure that no text leaves the phone. That also means links open in the phone's browser.
 
 Without `KEY` it is signed with a key for trying out. An app for others needs a key of its own from the first day, because Android only takes a new version that is signed with the same key.
+
+## The app for Linux
+
+`native/` is Penpal in a window of its own. There is no web page and no browser in it: Blood draws every letter, with [the window kit](https://github.com/anomalyco/blood/tree/main/pkg/ui) of the language. What the editor knows and decides is the same `mix/` as on the web page.
+
+- `penpal` opens the editor. Texts are kept in `~/.local/share/penpal`.
+- `penpal lend` takes what is marked in another program and opens it. Ctrl+Enter puts it back where it came from, and Escape leaves it as it was. What was on the clipboard comes back too. It needs Hyprland, `wl-copy` and `wl-paste`; elsewhere the text is left on the clipboard.
+
+| File | What it does |
+|---|---|
+| `window/box.blood` | the text, the caret and undo |
+| `window/rows.blood` | how the text falls into rows |
+| `window/look.blood` | draws the words, the waves and the help |
+| `window/side.blood` | the list at the right, with all that was found |
+| `window/desk.blood` | obeys the editor in `mix/` |
+| `window/main.blood` | the window, the files and the checker |
+| `window/lend.blood` | takes a text from another program and puts it back |
+| `make/make.blood` | builds it all, into `out/penpal` |
+
+**All of `native/` is Blood, and `blood test make` fails if anything else gets in.** Two things it uses are not: the checker, which is Rust as on the web page and runs as a program beside the window, and what is under the window kit, where Blood itself talks to Linux in C and to the graphics card through [wgpu-native](https://github.com/gfx-rs/wgpu-native).
+
+`blood run make.main` builds it, with `KIT`, `WGPU` and `MODEL` set: see the top of `make/make.blood`. The tests of the window run in the workspace that this makes: `cd out/native; blood test window`.
+
+Not there yet: screen readers (the window kit has them only on Mac), looking for words, more than one text, the settings, and printing. The web page has them all.
