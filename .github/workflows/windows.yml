@@ -12,6 +12,8 @@ concurrency:
   cancel-in-progress: true
 env:
   BLOOD_VERSION: 0.0.25
+  # Also for older computers, as schools have.
+  BLOOD_CPU: x86-64
 jobs:
   build:
     runs-on: windows-2025
@@ -27,7 +29,7 @@ jobs:
         id: made
         with:
           path: app/out/penpal-windows
-          key: made-${{ hashFiles('app/native/**', 'app/mix/**', 'app/checker/**', 'app/engine/Cargo.lock', 'app/engine/*.patch', 'app/engine/get-*.sh', 'app/engine/src/**', 'app/site/icons/**', 'fonts/**', 'words.json', 'drawings/**') }}
+          key: made-2-${{ hashFiles('app/native/**', 'app/mix/**', 'app/checker/**', 'app/engine/Cargo.lock', 'app/engine/*.patch', 'app/engine/get-*.sh', 'app/engine/src/**', 'app/site/icons/**', 'fonts/**', 'words.json', 'drawings/**') }}
       - name: The window kit
         if: steps.made.outputs.cache-hit != 'true'
         uses: actions/checkout@v7
@@ -66,6 +68,14 @@ jobs:
       - name: Build
         if: steps.made.outputs.cache-hit != 'true'
         run: cd app && blood pkg fetch && KIT="$(cygpath -m "$PWD/../kit/pkg")" MODEL="$(cygpath -m "$PWD/../model")" blood run make.main
+      - name: The one file of Microsoft's that a computer can be without
+        if: steps.made.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          $studio = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          $file = Get-ChildItem "$studio\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT\vcruntime140.dll" | Select-Object -Last 1
+          if (-not $file) { throw 'vcruntime140.dll is not there' }
+          Copy-Item $file app/out/penpal-windows/
       - name: Tests
         if: steps.made.outputs.cache-hit != 'true'
         run: cd app/out/native && blood test window

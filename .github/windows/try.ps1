@@ -39,6 +39,12 @@ Write-Host "Kept: $(Text)"
 if ((Text) -notmatch 'my freind was') { throw 'What was written is not kept' }
 if (-not (Get-Process penpal-checker -ErrorAction SilentlyContinue)) { throw 'The checker does not run' }
 
+foreach ($one in $it, (Get-Process penpal-checker)) {
+    $from = ($one.Modules | Where-Object ModuleName -eq 'vcruntime140.dll').FileName
+    Write-Host "$($one.ProcessName) uses $from"
+    if ($from -notlike '*penpal-windows*') { throw 'It needs a file that other computers can be without' }
+}
+
 Press '{F8}'
 Shot 'help'
 Press '^.' 3
