@@ -290,6 +290,19 @@ test "another word gets the capitals and the form of the one that was there" {
     assert w.page.others.senses[0].offers == ["begun"]
 }
 
+test "a becomes an where the other word needs it, and Undo gives both back" {
+    let w = others_for("🫐 It was a big day.", 13, "big\na|important,huge|a big day")
+    does(mut w, .Swap(0, 0))
+    assert w.box == "🫐 It was an important day."
+    does(mut w, .Undo)
+    assert w.box == "🫐 It was a big day."
+    w = others_for("An old idea.", 4, "old\na|useful,honest,universal,early|x")
+    does(mut w, .Swap(0, 0))
+    assert w.box == "A useful idea."
+    assert says_vowel("honest") && says_vowel("early") && says_vowel("unimportant") && says_vowel("unusual")
+    assert !says_vowel("universal") && !says_vowel("one-off") && !says_vowel("huge")
+}
+
 test "an old answer, or one after the card was closed, shows nothing" {
     let w = others_for("A big dog.", 3, "small\na|little|x")
     assert !w.page.others.came

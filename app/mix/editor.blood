@@ -1767,10 +1767,39 @@ fn hear_others(mut s: Editor, data: str) -> bool {
 fn swap(mut s: Editor, sense: u64, pick: u64, mut cmds: web.Cmds<EditorMsg>) -> bool {
     if sense >= s.others.senses.len() || pick >= s.others.senses[sense].offers.len() { return false }
     let new = s.others.senses[sense].offers[pick].clone()
+    let (id, begins, ends) = (s.others.line, s.others.start, s.others.end)
     let was = s.others.was.clone()
-    instead(mut s, s.others.line, s.others.start, s.others.end, was, new, mut cmds)
+    for line in s.lines {
+        if line.id != id { continue }
+        let words = cut(line.text, 0, begins).split(" ")
+        let n = words.len()
+        if n < 2 || !words[n - 1].is_empty() { break }
+        let a = words[n - 2].clone()
+        let right = if says_vowel(new) { "an" } else { "a" }
+        if (small(a) != "a" && small(a) != "an") || small(a) == right { break }
+        // "a big day" becomes "an important day".
+        begins -= units(a) + 1
+        was = "$a $was"
+        new = "${if a.starts_with("A") { if right == "an" { "An" } else { "A" } } else { right }} $new"
+        break
+    }
+    instead(mut s, id, begins, ends, was, new, mut cmds)
     true
 }
+
+/// Whether a word is said with a vowel first, so that "an" stands before it: an hour, but a university.
+fn says_vowel(word: str) -> bool {
+    let w = small(word)
+    for h in SILENT_H { if w.starts_with(h) { return true } }
+    for y in SAID_YOU { if w.starts_with(y) { return w.starts_with("unin") || w.starts_with("unim") } }
+    for v in VOWELS { if w.starts_with(v) { return true } }
+    false
+}
+
+const VOWELS: Vec<str> = ["a", "e", "i", "o", "u"]
+const SILENT_H: Vec<str> = ["hour", "honest", "honour", "heir"]
+/// Said as "you" or "won".
+const SAID_YOU: Vec<str> = ["uni", "use", "usa", "usu", "uti", "eu", "one", "once"]
 
 /// What whoever writes chose stands in the text instead of what was there, and Undo gives that back.
 fn instead(mut s: Editor, id: u64, begins: u64, ends: u64, was: str, new: str, mut cmds: web.Cmds<EditorMsg>) {
