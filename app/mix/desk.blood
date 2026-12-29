@@ -755,8 +755,8 @@ fn in_words(mut v: web.View<EditorMsg>, line: Line, m: Mark) {
     v.span { v =>
         // Few words before it, and fewer before a long one, so that what comes is not cut off.
         let long = units(m.was) + if m.offers.is_empty() { 0 } else { units(m.offers[0]) }
-        v.class(if long > 22 { "words long" } else { "words" })
-        v.text(before(line.text, m.start, if long > 22 { 6 } else { std.num.min(16, 28 - long) }))
+        v.class(if long > 20 { "words long" } else { "words" })
+        v.text(before(line.text, m.start, if long > 20 { 6 } else { std.num.min(16, 22 - long) }))
         v.el("s", { v => v.text(m.was) })
         if !m.offers.is_empty() && !m.offers[0].is_empty() {
             v.text(" ")
