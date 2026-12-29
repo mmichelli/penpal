@@ -4,13 +4,13 @@ namespace window
 
 /// Where things are. On Linux the programs are in `bin`, and on Windows the one to start stands at the top.
 fn Places.now() -> Places needs { std.sys.Fs, std.sys.Env, std.sys.Process } fails { std.sys.IoError } {
-    let program = std.sys.Fs.resolve(std.sys.Process.self_path()?)?
+    let program = slashes(std.sys.Fs.resolve(std.sys.Process.self_path()?)?)
     let own = std.sys.home_dir() ?? "."
     let (home, checker, texts) = if std.os.windows() {
-        let home = std.path.normalize("$program/..")
+        let home = above(program)
         (home.clone(), "$home/penpal-checker.exe", "${std.os.env("LOCALAPPDATA") ?? own}/Penpal")
     } else {
-        let home = std.path.normalize("$program/../..")
+        let home = above(above(program))
         (home.clone(), "$home/bin/penpal-checker", "$own/.local/share/penpal")
     }
     Places { share: "$home/share/penpal", checker, texts: std.os.env("PENPAL_TEXTS") ?? texts }
@@ -166,14 +166,17 @@ fn show(at: Places, lent: Option<Marked>, file: str) -> Option<str> needs { std.
     let given: Option<str> = .None
     let r = ui.app.Runner.open<ui.app.Main, Msg>()
     defer r.close()
-    r.font(PLAIN, "Inter")
-    r.font(HEAVY, "Inter", 2)
+    r.font(PLAIN, "${at.share}/inter-regular.ttf")
+    r.font(HEAVY, "${at.share}/inter-semibold.ttf")
     let begun = false
     loop {
         let listens = waits && ear is .Some(_)
         let small = lent is .Some(_)
-        let more = r.next(mut d, { _s, mut sh =>
-            if small { sh.window(ui.app.MAIN, "Penpal", 760.0, 560.0) } else { sh.window(ui.app.MAIN, "Penpal", 1160.0, 800.0) }
+        let more = r.next(mut d, { s, mut sh =>
+            let looks = if small { ui.app.WindowSpec.standard(760.0, 560.0) } else { ui.app.WindowSpec.standard(1160.0, 800.0) }
+            // The system draws the top of the window, light or dark as the rest of it.
+            looks.theme = if is_dark(s) { .Dark } else { .Light }
+            sh.window_with(ui.app.MAIN, "Penpal", looks)
             if due > 0 { sh.at("pause", due, .Wake) }
             if !small { sh.every("door", std.time.seconds(1), .Wake) }
             if listens { sh.every("ear", std.time.millis(15), .Wake) }
