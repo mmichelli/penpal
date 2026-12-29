@@ -16,6 +16,8 @@ pub struct Fix {
     open: u64 = NONE
     /// From an earlier time that this text was open.
     old: bool = false
+    /// The higher, the later.
+    when: u64 = 0
 }
 
 /// A step: the text between two places becomes another one.
@@ -23,7 +25,45 @@ pub struct Step { start: u64, end: u64, new: str }
 
 pub fn after_step(text: str, one: Step) -> str { "${text[0..byte_at(text, one.start)]}${one.new}${text[byte_at(text, one.end)..text.len()]}" }
 
-pub fn now_at(text: str, one: Fix) -> str { cut(text, one.start, one.start + one.long) }
+/// A text with a finger in it. Places are in UTF-16 units and the text is in bytes, so a place has to be counted out: from
+/// the finger, and not from the first letter each time.
+pub struct Paper { text: str, long: u64, byte: u64 = 0, unit: u64 = 0 }
+
+pub fn paper(text: str) -> Paper { Paper { text: text.clone(), long: units(text) } }
+
+/// The finger goes to that place, or to the end. In the middle of a letter of two units it goes behind it.
+fn point(mut p: Paper, place: u64) -> u64 {
+    while p.unit < place && p.byte < p.text.len() {
+        let b = p.text.byte(p.byte)
+        p.byte += if b < 128 { 1 } else if b < 224 { 2 } else if b < 240 { 3 } else { 4 }
+        p.unit += if b >= 240 { 2 } else { 1 }
+    }
+    while p.unit > place {
+        let last = p.byte - 1
+        while last > 0 && p.text.byte(last) >= 128 && p.text.byte(last) < 192 { last -= 1 }
+        let long: u64 = if p.text.byte(last) >= 240 { 2 } else { 1 }
+        if p.unit - long < place { break }
+        p.byte = last
+        p.unit -= long
+    }
+    p.byte
+}
+
+pub fn piece(mut p: Paper, start: u64, end: u64) -> str {
+    let a = point(mut p, start)
+    let b = point(mut p, end)
+    if b <= a { "" } else { p.text[a..b].clone() }
+}
+
+fn change(mut p: Paper, one: Step) {
+    let b = point(mut p, one.end)
+    let to = p.unit
+    let a = point(mut p, one.start)
+    p.long = p.long + units(one.new) - (to - p.unit)
+    p.text = "${p.text[0..a]}${one.new}${p.text[b..p.text.len()]}"
+}
+
+pub fn now_at(mut p: Paper, one: Fix) -> str { piece(mut p, one.start, one.start + one.long) }
 
 fn end_of(one: Fix) -> u64 { one.start + one.long }
 
@@ -100,7 +140,7 @@ fn crosses_or_in(one: Fix, a: u64, b: u64) -> bool { if one.long == 0 { a < one.
 /// What a step is to a change that it lies in: written on, something new inside it, or only next to it.
 enum Lies { On, In, Next }
 
-fn lies(one: Fix, text: str, a: u64, b: u64, long: u64, own: bool) -> Lies {
+fn lies(one: Fix, mut p: Paper, a: u64, b: u64, long: u64, own: bool) -> Lies {
     if one.long == 0 { return .On }
     let here = own && one.own && one.open != NONE && a <= one.open && one.open <= b
     if a == b && (a == one.start || a == end_of(one)) {
@@ -112,28 +152,29 @@ fn lies(one: Fix, text: str, a: u64, b: u64, long: u64, own: bool) -> Lies {
     if !own && one.was.is_empty() && (long > 0 || within) { return .In }
     if a == one.start && b == end_of(one) { return .On }
     if long == 0 && !within { return .On }
-    if has_gap(now_at(text, one)) { .In } else { .On }
+    if has_gap(now_at(mut p, one)) { .In } else { .On }
 }
 
-/// Puts a step in the list. `text` is as it was before that step.
-pub fn note(mut all: Vec<Fix>, text: str, one: Step, own: bool) {
+/// Puts a step in the list, and does it on the paper.
+pub fn note(mut all: Vec<Fix>, mut p: Paper, one: Step, own: bool) {
     let a = one.start
     let b = one.end
     let long = units(one.new)
     if a == b && long == 0 { return }
-    let new = after_step(text, one)
     // A text that was empty: what was written in it so far is where we begin, as soon as somebody goes back in it.
-    let whole = units(text)
+    let whole = p.long
     if !all.is_empty() && all[0].was.is_empty() && all[0].start == 0 && all[0].long == whole {
         let edge = a == b && (a == 0 || a == whole)
         if !edge && !(own && all[0].open != NONE && a <= all[0].open && all[0].open <= b) { let _ = all.remove(0) catch { _ => return } }
     }
+    let when: u64 = 0
+    for it in all { when = std.num.max(when, it.when + 1) }
     let into = NONE
     let i = all.len()
     while i > 0 {
         i -= 1
         if all[i].start > a || b > end_of(all[i]) { continue }
-        match lies(all[i], text, a, b, long, own) {
+        match lies(all[i], mut p, a, b, long, own) {
             .On => into = i
             .In => {}
             .Next => continue
@@ -144,11 +185,13 @@ pub fn note(mut all: Vec<Fix>, text: str, one: Step, own: bool) {
     let open = if own { a + long } else { NONE }
     let held = Vec.new<u64>()
     if into != NONE { for k in 0..into { if around(all[k], all[into].start, end_of(all[into])) { held.push(k) } } }
-    let place = if into != NONE { write_on(mut all, into, a, b, long) } else { put_new(mut all, text, a, b, long) }
+    let place = if into != NONE { write_on(mut all, into, a, b, long) } else { put_new(mut all, mut p, a, b, long) }
     all[place].own = own
     all[place].open = open
     all[place].old = false
-    tidy(mut all, new, place, held)
+    all[place].when = when
+    change(mut p, one)
+    tidy(mut all, mut p, place, held)
 }
 
 /// The step belongs to one that is there. What it wrote over inside that one is gone.
@@ -176,7 +219,7 @@ fn write_on(mut all: Vec<Fix>, into: u64, a: u64, b: u64, long: u64) -> u64 {
 }
 
 /// The step is a change of its own. It takes in those that it wrote over, with what stood there before them.
-fn put_new(mut all: Vec<Fix>, text: str, a: u64, b: u64, long: u64) -> u64 {
+fn put_new(mut all: Vec<Fix>, mut p: Paper, a: u64, b: u64, long: u64) -> u64 {
     let x = a
     let y = b
     let taken = Vec.new<bool>()
@@ -211,7 +254,7 @@ fn put_new(mut all: Vec<Fix>, text: str, a: u64, b: u64, long: u64) -> u64 {
         i += 1
     }
     // What stood there before all of these.
-    let was = cut(text, x, y)
+    let was = piece(mut p, x, y)
     while !gone.is_empty() {
         let last = gone.len() - 1
         let step = Step { start: gone[last].start - x, end: end_of(gone[last]) - x, new: gone[last].was.clone() }
@@ -224,8 +267,10 @@ fn put_new(mut all: Vec<Fix>, text: str, a: u64, b: u64, long: u64) -> u64 {
 
 /// Nothing changed after all, or less than it seems, or it is empty now and stands right beside another one.
 /// `held`: those that it lies in, the innermost last.
-fn tidy(mut all: Vec<Fix>, text: str, at: u64, held: Vec<u64>) {
+fn tidy(mut all: Vec<Fix>, mut p: Paper, at: u64, held: Vec<u64>) {
     let place = at
+    // Only here can anything be different: what lies apart from it is as it was.
+    let (a, b) = (all[at].start, end_of(all[at]))
     // Empty at the edge of the one around it: that one knows what stood here.
     let k = held.len()
     while k > 0 && all[place].long == 0 {
@@ -237,7 +282,10 @@ fn tidy(mut all: Vec<Fix>, text: str, at: u64, held: Vec<u64>) {
     }
     let inner = false
     for i in place + 1..all.len() { if around(all[place], all[i].start, end_of(all[i])) { inner = true } }
-    if !inner && now_at(text, all[place]) != all[place].was { trim_same(mut all, place, now_at(text, all[place])) }
+    if !inner {
+        let is = now_at(mut p, all[place])
+        if is != all[place].was { trim_same(mut all, place, is) }
+    }
     if all[place].long == 0 && !all[place].was.is_empty() {
         let start = all[place].start
         for i in 0..all.len() {
@@ -251,10 +299,11 @@ fn tidy(mut all: Vec<Fix>, text: str, at: u64, held: Vec<u64>) {
         i -= 1
         if i >= all.len() { continue }
         let one = all[i]
+        if !beside(one, a, b) { continue }
         // It says no more than the one around it.
         let same = false
         if one.was.is_empty() { for n in 0..i { if all[n].start == one.start && all[n].long == one.long { same = true } } }
-        if same { let _ = all.remove(i) catch { _ => return } } else if units(one.was) == one.long && now_at(text, one) == one.was { lift(mut all, i) }
+        if same { let _ = all.remove(i) catch { _ => return } } else if units(one.was) == one.long && now_at(mut p, one) == one.was { lift(mut all, i) }
     }
 }
 
@@ -265,6 +314,7 @@ fn join(mut all: Vec<Fix>, i: u64, empty: u64) {
     all[i].was = move was
     all[i].own = gone.own
     all[i].open = gone.open
+    all[i].when = std.num.max(all[i].when, gone.when)
     let _ = all.remove(empty) catch { _ => return }
 }
 
@@ -317,9 +367,9 @@ pub fn carry(mut all: Vec<Fix>, old: str, new: str) {
 }
 
 /// Is it something to show? Not the text itself, from its first word on, and not only a space.
-pub fn worth_showing(text: str, one: Fix) -> bool {
-    if one.was.is_empty() && one.start == 0 && one.long == units(text) { return false }
-    now_at(text, one).trim() != one.was.trim()
+pub fn worth_showing(mut p: Paper, one: Fix) -> bool {
+    if one.was.is_empty() && one.start == 0 && one.long == p.long { return false }
+    now_at(mut p, one).trim() != one.was.trim()
 }
 
 /// Lie they as they should? For what comes from the device.

@@ -212,7 +212,7 @@ const SLIPS: [Slip; 12] = [
 fn as_found(fix: Fix) -> Found {
     let (kind, why) = match fix.slip {
         Slip::Spelling => (Kind::Spelling, "Spelling"),
-        Slip::Alike => (Kind::Grammar, "Sounds the same"),
+        Slip::Alike => (Kind::Grammar, "Sounds alike"),
         Slip::Other => (Kind::Grammar, "Another word"),
         Slip::Space => (Kind::Marks, "Two words"),
         Slip::Mark => (Kind::Marks, "Apostrophe"),

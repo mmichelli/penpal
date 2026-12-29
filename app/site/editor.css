@@ -27,6 +27,9 @@ body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 I
 .space-2 { --high: 2.1 !important; --letters: .035em; --words: .12em; }
 .wide-0 { --wide: 27em !important; } .wide-2 { --wide: 38em !important; }
 #sheet { position: relative; font-size: var(--size); max-width: calc(var(--wide) + 48px); margin: auto; }
+/* With a wide window there is always room beside the text for what was found, and it never lies over the words. */
+@media (min-width: 1080px) { #sheet { margin-left: max(0px, min((100% - var(--wide) - 48px) / 2, 100% - var(--wide) - 48px - 344px)); } }
+@media (pointer: coarse) { .keyed { display: none; } }
 #under, #text { font: 400 var(--size)/var(--high) Inter, system-ui, sans-serif; letter-spacing: var(--letters, 0); word-spacing: var(--words, 0); font-kerning: normal; padding: max(88px, 14vh) 24px 55vh; white-space: pre-wrap; overflow-wrap: break-word; tab-size: 4; }
 #under { min-height: 100vh; min-height: 100dvh; color: transparent; user-select: none; text-underline-offset: .28em; text-decoration-skip-ink: none; }
 .line { min-height: 1lh; }
@@ -157,6 +160,7 @@ td { padding: 6px 0; }
 .help h2 { font: 600 17px/1.4 Inter, system-ui, sans-serif; margin: 0; }
 .ways { display: flex; flex: none; margin-right: -6px; color: var(--soft); }
 .ways .icon { width: 44px; min-height: 40px; padding: 8px; }
+@media not all and (pointer: coarse) { .ways .icon { min-width: 36px; width: 36px; } }
 .ways svg { width: 22px; height: 22px; }
 .help p { margin: -4px 2px 8px; color: var(--soft); }
 .choices { display: grid; gap: 6px; }
@@ -189,6 +193,7 @@ td { padding: 6px 0; }
 #review li.now { background: light-dark(#00000008, #ffffff0a); }
 #review small { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 #review small::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--spelling); }
+#review .choice small::before { content: none; }
 #review small.grammar::before { background: var(--grammar); }
 #review small.marks::before { background: var(--marks); }
 .words { display: block; line-height: 1.5; overflow-wrap: anywhere; }

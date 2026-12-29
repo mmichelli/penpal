@@ -11,7 +11,7 @@ pub struct Picture { word: str, meaning: str, svg: str, group: u64 }
 pub struct Note { id: u64, name: str, first: str }
 
 /// What "Undo" would take back.
-pub enum Back { None, Put { start: u64, long: u64, old: str }, Text { note: Note, at: u64, body: str } }
+pub enum Back { None, Put { start: u64, long: u64, old: str }, Text { note: Note, at: u64, body: str, fixes: str } }
 
 /// What is open over the text. Only one thing can be: find is one of them, so that it and a panel
 /// can never both be there.
@@ -116,7 +116,7 @@ pub struct Editor {
     /// They as they were before the last change of ours, for its Undo.
     fixes_then: Vec<Fix> = []
     /// What the text box is asked to do now, for that list.
-    asked_for: Asks = .Whole
+    asked_for: Asks = .Ours
     /// Those of a change that the text box still has to make.
     coming: Vec<Step> = []
     /// Which word opens by itself once the text has changed.
@@ -159,6 +159,7 @@ const KEPT_PLACE: u32 = 6
 const KEPT_TEXT: u32 = 7
 const KEPT_CHECK: u32 = 8
 const KEPT_FIXES: u32 = 9
+const KEPT_GONE: u32 = 10
 /// The texts that are searched: this and their place in the list.
 const KEPT_BODY: u32 = 100
 
@@ -388,18 +389,18 @@ fn told(mut s: Editor, data: str) {
 
 /// The text box did what it was asked to: is that in the list?
 fn list_ours(mut s: Editor, new: str) {
-    match s.asked_for {
+    // What nobody announced is like something written.
+    match std.mem.replace(mut s.asked_for, .Ours) {
         .Ours => {
             let steps = std.mem.take(mut s.coming)
             let before = s.fixes.clone()
-            let text = s.text.clone()
+            let now = paper(s.text)
             for one in steps {
-                if one.end < one.start || one.end > units(text) { break }
-                note(mut s.fixes, text, one, false)
-                text = after_step(text, one)
+                if one.end < one.start || one.end > now.long { break }
+                note(mut s.fixes, mut now, one, false)
             }
             // Something was written at the same time.
-            if text != new { list_own(mut s, text, new) }
+            if now.text != new { list_own(mut s, now.text, new) }
             s.fixes_then = move before
         }
         .Whole => carry(mut s.fixes, s.text, new)
@@ -410,44 +411,57 @@ fn list_ours(mut s: Editor, new: str) {
 
 /// Somebody wrote, deleted or pasted.
 fn list_own(mut s: Editor, old: str, new: str) {
-    let text = old.clone()
-    for one in small_steps(old, step_between(old, new, s.caret)) {
-        note(mut s.fixes, text, one, true)
-        text = after_step(text, one)
-    }
+    let now = paper(old)
+    for one in small_steps(old, step_between(old, new, s.caret)) { note(mut s.fixes, mut now, one, true) }
 }
 
 /// Which one was the last that we did, for the Undo in the box.
 pub fn last_fix(s: Editor) -> u64 {
     let last = NONE
-    for i in 0..s.fixes.len() { if !s.fixes[i].own { last = i } }
+    for i in 0..s.fixes.len() { if !s.fixes[i].own && (last == NONE || s.fixes[i].when >= s.fixes[last].when) { last = i } }
     last
 }
 
-/// Each on a line of its own: where it is, what it was, and what it is.
+/// Each on a line of its own: where it is, what it was, and what it is. The texts share the room on the device with this,
+/// so only so many letters are kept: those of the last ones.
 fn save_fixes(s: Editor, mut cmds: web.Cmds<EditorMsg>) {
     let out = ""
-    let from = if s.fixes.len() > 200 { s.fixes.len() - 200 } else { 0 }
-    for i in from..s.fixes.len() {
-        let one = s.fixes[i]
-        if !worth_showing(s.text, one) { continue }
-        out.push("${one.start}\t${packed(one.was)}\t${packed(now_at(s.text, one))}\t${if one.own { "own" } else { "" }}\n")
+    let room: u64 = if s.no_room { 0 } else { 100000 }
+    let keep = Vec.new<u64>()
+    let i = s.fixes.len()
+    while i > 0 && keep.len() < 200 {
+        i -= 1
+        let long = units(s.fixes[i].was) + s.fixes[i].long + 20
+        if long > room { continue }
+        room -= long
+        keep.push(i)
+    }
+    let now = paper(s.text)
+    while !keep.is_empty() {
+        let one = s.fixes[keep.pop() catch { _ => break }]
+        if !worth_showing(mut now, one) { continue }
+        out.push("${one.start}\t${packed(one.was)}\t${packed(now_at(mut now, one))}\t${if one.own { "own" } else { "" }}\n")
     }
     cmds.storage_set("write.fixes.${s.note}", out)
 }
 
-fn packed(text: str) -> str { text.replace("\n", "\u{1e}").replace("\t", "\u{1f}") }
-fn unpacked(text: str) -> str { text.replace("\u{1e}", "\n").replace("\u{1f}", "\t") }
+pub fn packed(text: str) -> str { text.replace("\\", "\\\\").replace("\n", "\\n").replace("\t", "\\t") }
+pub fn unpacked(text: str) -> str {
+    let out = Vec.new<str>()
+    for part in text.split("\\\\") { out.push(part.replace("\\n", "\n").replace("\\t", "\t")) }
+    std.text.join(out, "\\")
+}
 
 /// Those of the last time, as far as they are still in the text.
 fn read_fixes(mut s: Editor, data: str) {
     let now = std.mem.take(mut s.fixes)
+    let page = paper(s.text)
     for line in data.split("\n") {
         let part = line.split("\t")
         if part.len() != 4 { continue }
         let start = number(part[0], NONE)
         let is = unpacked(part[2])
-        if start == NONE || cut(s.text, start, start + units(is)) != is { continue }
+        if start == NONE || piece(mut page, start, start + units(is)) != is { continue }
         let one = Fix { start, long: units(is), was: unpacked(part[1]), own: part[3] == "own", old: true }
         if fits(s.fixes, one) && fits(now, one) { s.fixes.push(move one) }
     }
@@ -546,6 +560,9 @@ fn turn_to(mut s: Editor, id: u64, mut cmds: web.Cmds<EditorMsg>) {
     s.typing = false
     s.putting = false
     s.fixes = []
+    s.fixes_then = []
+    s.coming = []
+    s.asked_for = .Ours
     s.then = .Stay
     stop(mut s, mut cmds)
     cmds.storage_set("write.open", "$id")
@@ -770,7 +787,7 @@ fn undo(mut s: Editor, mut cmds: web.Cmds<EditorMsg>) -> bool {
             s.asked_for = .Undone
             put_one(mut s, mut cmds, start, start + long, old)
         }
-        .Text { note, at, body } => {
+        .Text { note, at, body, fixes } => {
             save(mut s, mut cmds)
             let id = note.id
             let notes = std.mem.take(mut s.notes)
@@ -782,6 +799,7 @@ fn undo(mut s: Editor, mut cmds: web.Cmds<EditorMsg>) -> bool {
             }
             if n <= at { s.notes.push(note.clone()) }
             cmds.storage_set("write.text.$id", body)
+            cmds.storage_set("write.fixes.$id", fixes)
             cmds.port("text", "back")
             save_notes(s, mut cmds)
             turn_to(mut s, id, mut cmds)
@@ -875,6 +893,8 @@ fn replace_one(mut s: Editor, mut cmds: web.Cmds<EditorMsg>) -> bool {
     s.back = Back.Put { start: s.find.start, long: units(new), old: was.clone() }
     s.says = "Changed"
     let (a, b) = (s.find.start, s.find.end)
+    s.asked_for = .Ours
+    s.coming = [Step { start: a, end: b, new: new.clone() }]
     // The next one is looked for after the new word: it may have the old one in it.
     s.find.start = a + units(new)
     put_one(mut s, mut cmds, a, b, new)
@@ -1273,11 +1293,12 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
                     continue
                 }
                 let body = if id == s.note { s.text.clone() } else if i < s.bodies.len() { s.bodies[i].clone() } else { "" }
-                s.back = Back.Text { note: s.notes[i].clone(), at: i, body: move body }
+                s.back = Back.Text { note: s.notes[i].clone(), at: i, body: move body, fixes: "" }
                 s.says = "Deleted"
             }
             s.notes = move left
             cmds.storage_set("write.text.$id", "")
+            cmds.storage_get(KEPT_GONE, "write.fixes.$id")
             cmds.storage_set("write.fixes.$id", "")
             cmds.port("text", "drop\n$id")
             if s.notes.is_empty() { s.notes.push(Note { id: id + 1, name: "", first: "" }) }
@@ -1594,6 +1615,12 @@ fn elsewhere(mut s: Editor, data: str, mut cmds: web.Cmds<EditorMsg>) -> bool {
         if !here { s.notes.push(Note { id: s.note, name: "", first: first_line(s.text) }) }
         return true
     }
+    if what == "write.fixes.${s.note}" && s.began && !(s.saved != s.turn && s.busy) {
+        // The text came just before this.
+        s.fixes = []
+        read_fixes(mut s, body)
+        return true
+    }
     if what != "write.text.${s.note}" || body == s.text || !s.began { return false }
     if s.saved != s.turn && s.busy {
         // Written in both at once. Ours stays here, and theirs becomes a text of its own.
@@ -1649,12 +1676,21 @@ fn kept(mut s: Editor, id: u32, data: str, mut cmds: web.Cmds<EditorMsg>) -> boo
         }
         KEPT_TEXT => begin(mut s, data, mut cmds)
         KEPT_FIXES => read_fixes(mut s, data)
+        KEPT_GONE => match std.mem.replace(mut s.back, Back.None) {
+            .Text { note, at, body, .. } => s.back = Back.Text { note, at, body, fixes: data.clone() }
+            _ => {}
+        }
         KEPT_CHECK => {
             if s.saved != s.turn { return false }
             let full = data != s.text
             if full { s.saved = 0 }
             if full == s.no_room { return false }
             s.no_room = full
+            // The text itself goes before what was changed in it.
+            if full {
+                for n in s.notes { cmds.storage_set("write.fixes.${n.id}", "") }
+                save(mut s, mut cmds)
+            }
         }
         _ => {
             let i = id.to_u64()

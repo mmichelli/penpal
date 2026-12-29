@@ -404,6 +404,19 @@ test "a misspelling has a reason, and the letters it is about" {
     assert why("fotograf", "photograph") == "Written as it sounds:phph"
     assert why("Freind", "Friend") == "Two letters swapped:ie"
     assert why("dont", "don't") == "Apostrophe:'"
+    assert why("cat’s", "cat's").starts_with("Apostrophe")
+    assert why("monday", "Monday") == "Capital letter:M"
+    assert why("iphone", "iPhone") == "Capital letter:P"
+    assert why("THe", "The") == "Capital letter:h"
+    // These letters are heard.
+    for pair in ["oney honey", "otain obtain", "shouder shoulder", "peraps perhaps", "arge argue", "manet magnet", "exisence existence", "consisent consistent", "pengin penguin"] {
+        let part = pair.split(" ")
+        assert why(part[0], part[1]).starts_with("Missing")
+    }
+    for pair in ["onest honest", "det debt", "gess guess", "leage league", "lisen listen", "wen when", "ryme rhyme", "wak walk", "forein foreign", "gide guide"] {
+        let part = pair.split(" ")
+        assert why(part[0], part[1]).starts_with("Silent")
+    }
     assert why("alot", "a lot") == "Two words:"
     assert why("definately", "definitely") == "i, not a:i"
     assert why("nesesary", "necessary") == "Written as it sounds:cs"
@@ -436,7 +449,8 @@ test "what was fixed is still in the list the next time the text is opened" {
 
 fn changes(s: Editor) -> str {
     let out = ""
-    for one in s.fixes { if worth_showing(s.text, one) { out.push("[${one.was.trim()}>${now_at(s.text, one).trim()}]") } }
+    let page = paper(s.text)
+    for one in s.fixes { if worth_showing(mut page, one) { out.push("[${one.was.trim()}>${now_at(mut page, one).trim()}]") } }
     move out
 }
 
@@ -480,4 +494,102 @@ test "a fix and a change by hand stand in one list" {
     write(mut w, "Saw the dog and a cat.", 21)
     rest(mut w)
     assert changes(w.page) == "[teh>the]"
+}
+
+fn two_fixed() -> World {
+    let w = with_checker()
+    write_all(mut w, "Saw teh dog, and teh cat.")
+    rest(mut w)
+    does(mut w, .FixAll)
+    move w
+}
+
+test "replace is in the list, and leaves the others there" {
+    let w = two_fixed()
+    does(mut w, .Undo)
+    does(mut w, .FixAll)
+    does(mut w, .Undo)
+    write_all(mut w, "Saw teh dog, and teh cat. Yes.")
+    rest(mut w)
+    does(mut w, .FixAll)
+    let before = changes(w.page)
+    does(mut w, .Find)
+    says(mut w, .Seek, "dog")
+    says(mut w, .With, "bird")
+    does(mut w, .Replace)
+    assert w.box == "Saw the bird, and the cat. Yes."
+    assert changes(w.page) == "$before[dog>bird]"
+    does(mut w, .Undo)
+    assert w.box == "Saw the dog, and the cat. Yes."
+    assert changes(w.page) == before
+}
+
+test "Undo in the box takes back the last fix, wherever it stands in the list" {
+    let w = with_checker()
+    write_all(mut w, "The cat sat on teh mat.")
+    rest(mut w)
+    write(mut w, "The teh sat on teh mat.", 7)
+    rest(mut w)
+    does(mut w, .GoTo(1))
+    w.page.fixes = []
+    note(mut w.page.fixes, mut paper("The cat sat on teh mat."), Step { start: 4, end: 7, new: "teh" }, true)
+    note(mut w.page.fixes, mut paper("The teh sat on teh mat."), Step { start: 15, end: 18, new: "the" }, false)
+    note(mut w.page.fixes, mut paper("The teh sat on the mat."), Step { start: 4, end: 7, new: "the" }, false)
+    assert w.page.fixes[last_fix(w.page)].start == 4
+}
+
+test "a deleted text comes back with its changes" {
+    let w = two_fixed()
+    pause(mut w)
+    let there = changes(w.page)
+    assert there == "[teh>the][teh>the]"
+    does(mut w, .Drop(1))
+    assert look(w, "write.fixes.1").is_empty()
+    does(mut w, .Undo)
+    assert w.box == "Saw the dog, and the cat."
+    assert changes(w.page) == there
+    // Also one that is not open.
+    does(mut w, .NewText)
+    write_all(mut w, "Another.")
+    pause(mut w)
+    does(mut w, .Open(.Texts))
+    does(mut w, .Drop(1))
+    assert look(w, "write.fixes.1").is_empty()
+    does(mut w, .Undo)
+    assert changes(w.page) == there
+}
+
+test "what another tab changed is in the list here" {
+    let w = two_fixed()
+    pause(mut w)
+    let there = look(w, "write.fixes.1")
+    w.page.fixes = []
+    hear(mut w, "elsewhere", "write.fixes.1\n$there")
+    assert changes(w.page) == "[teh>the][teh>the]"
+}
+
+test "the list never takes the room of the texts" {
+    let w = with_checker()
+    let long = "Many words. ".repeat(20000)
+    write_all(mut w, long)
+    pause(mut w)
+    write_all(mut w, "Other ones. ".repeat(20000))
+    write_all(mut w, "${"Other ones. ".repeat(20000)}And teh cat.")
+    pause(mut w)
+    assert units(look(w, "write.fixes.1")) < 110000
+    w.room = false
+    write_all(mut w, "Now it is full.")
+    pause(mut w)
+    assert w.page.no_room && look(w, "write.fixes.1").is_empty()
+    w.room = true
+    write_all(mut w, "Now it is not full.")
+    pause(mut w)
+    assert !w.page.no_room && look(w, "write.text.1") == "Now it is not full."
+}
+
+test "any letter can be kept in the list" {
+    for text in ["a\nb\tc", "\\n", "\\\n", "\\\\t\\", "x\u{1e}y\u{1f}z", ""] {
+        assert unpacked(packed(text)) == text
+        assert !packed(text).contains("\n") && !packed(text).contains("\t")
+    }
 }

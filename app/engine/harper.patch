@@ -98,3 +98,46 @@ diff --color -ruN a/src/spell/fst_dictionary.rs b/src/spell/fst_dictionary.rs
      fn damerau_transposition_costs_one() {
          let lev_automata =
              levenshtein_automata::LevenshteinAutomatonBuilder::new(1, true).build_dfa("woof");
+--- a/Cargo.toml	2006-07-24 03:21:28.000000000 +0200
++++ b/Cargo.toml	2026-12-28 23:00:47.292972694 +0100
+@@ -28,7 +28,6 @@
+ [features]
+ concurrent = ["dep:boxcar"]
+ default = [
+-    "thesaurus",
+     "concurrent",
+ ]
+ thesaurus = ["dep:harper-thesaurus"]
+--- a/src/document.rs	2006-07-24 03:21:28.000000000 +0200
++++ b/src/document.rs	2026-12-28 23:00:47.299557940 +0100
+@@ -2,7 +2,7 @@
+ use std::collections::VecDeque;
+ use std::fmt::Display;
+ 
+-use harper_brill::{Chunker, Tagger, brill_tagger, burn_chunker};
++use harper_brill::{Chunker, Tagger, brill_chunker, brill_tagger};
+ use itertools::Itertools;
+ 
+ use crate::expr::{Expr, ExprExt, FirstMatchOf, Repeating, SequenceExpr};
+@@ -175,7 +175,7 @@
+     fn parse(&mut self, dictionary: &impl Dictionary) {
+         self.apply_fixups();
+ 
+-        let chunker = burn_chunker();
++        let chunker = brill_chunker();
+         let tagger = brill_tagger();
+ 
+         for sent in self.tokens.iter_sentences_mut() {
+--- a/src/char_ext.rs	2006-07-24 03:21:28.000000000 +0200
++++ b/src/char_ext.rs	2026-12-28 23:06:01.729799768 +0100
+@@ -24,6 +24,10 @@
+ 
+ impl CharExt for char {
+     fn is_english_lingual(&self) -> bool {
++        // Nearly every letter of the dictionary, and no table has to be asked.
++        if self.is_ascii() {
++            return self.is_ascii_alphabetic();
++        }
+         !self.is_whitespace()
+             && !self.is_numeric()
+             && !self.is_emoji()

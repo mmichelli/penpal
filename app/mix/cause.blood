@@ -51,16 +51,17 @@ fn added(a: Vec<u32>, b: Vec<u32>) -> Vec<u64> {
 fn silent(word: str, at: u64) -> bool {
     let from = cut(word, at, units(word))
     let before = cut(word, 0, at)
-    if at == 0 { return from.starts_with("kn") || from.starts_with("wr") || from.starts_with("gn") || from.starts_with("ps") || from.starts_with("hour") || from.starts_with("hon") }
-    if from == "b" && before.ends_with("m") || from.starts_with("bt") { return true }
+    if at == 0 { return from.starts_with("kn") || from.starts_with("wr") || from.starts_with("gn") || from.starts_with("ps") || from.starts_with("hour") || from.starts_with("hono") || from.starts_with("hones") }
+    if from == "b" && before.ends_with("m") || from.starts_with("bt") && (before.ends_with("de") || before.ends_with("dou") || before == "su") { return true }
     if from == "n" && before.ends_with("m") { return true }
-    if from.starts_with("gn") && (from == "gn" || from.starts_with("gne")) { return true }
-    if from.starts_with("ld") && before.ends_with("ou") { return true }
-    if (from.starts_with("lk") || from.starts_with("lf")) && before.ends_with("a") { return true }
-    if (from.starts_with("ten") || from.starts_with("tle")) && before.ends_with("s") { return true }
+    if from.starts_with("gn") && (from == "gn" || from.starts_with("gned") || from.starts_with("gner")) { return true }
+    if (from == "ld" || from.starts_with("ldn")) && (before == "cou" || before == "wou" || before == "shou") { return true }
+    if (from.starts_with("lk") || from.starts_with("lf")) && before.ends_with("a") && at > 1 { return true }
+    if (from == "ten" || from.starts_with("tene") || from.starts_with("teni") || from.starts_with("tle")) && before.ends_with("s") { return true }
     if (from.starts_with("ce") || from.starts_with("ci")) && before.ends_with("s") { return true }
-    if (from.starts_with("ue") || from.starts_with("ui")) && before.ends_with("g") { return true }
-    if from.starts_with("h") && (before.ends_with("w") || before.ends_with("r")) { return true }
+    if from.starts_with("ue") && before.ends_with("g") && before != "arg" { return true }
+    if from.starts_with("ui") && (before == "g" || before == "disg") { return true }
+    if from.starts_with("h") && (before.ends_with("w") || before == "r") { return true }
     false
 }
 
@@ -138,7 +139,24 @@ pub fn cause(was: str, right: str) -> Option<Cause> {
     if a.is_empty() || b.is_empty() || a.len() > 40 || b.len() > 40 { return Option.None }
     let old = small(was)
     let new = small(right)
-    if old == new { return .Some(Cause { why: if was == right { "Spelling" } else { "Capital letter" }, lit: if was == right { [] } else { [0] } }) }
+    if old == new {
+        let other = Vec.new<u64>()
+        let mark = true
+        let from: u64 = 0
+        let to: u64 = 0
+        for i in 0..b.len() {
+            if from >= was.len() || to >= right.len() { break }
+            let x = std.text.decode_char(was, from)
+            let y = std.text.decode_char(right, to)
+            from += x.len
+            to += y.len
+            if x.c == y.c { continue }
+            other.push(i)
+            if x.len == y.len { mark = false }
+        }
+        let why = if was == right { "Spelling" } else if mark { "Apostrophe" } else { "Capital letter" }
+        return .Some(Cause { why, lit: move other })
+    }
     if old.replace(" ", "").replace("-", "") == new { return .Some(Cause { why: "One word", lit: [] }) }
     if new.replace(" ", "") == old { return .Some(Cause { why: "Two words", lit: [] }) }
     if new.replace("'", "") == old.replace("'", "") { return .Some(Cause { why: "Apostrophe", lit: added(a, b) }) }

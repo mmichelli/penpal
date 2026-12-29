@@ -37,6 +37,19 @@ fn some_place(text: str, mut t: std.Tape) -> u64 {
     units(text[0..at].clone())
 }
 
+test "promise: the finger finds the same place as counting from the start" {
+    verify.check(.{ name: "finger", seed: 13, trials: 2000 }) { mut t =>
+        let text = some_text(mut t, 20)
+        let page = paper(text)
+        for _i in 0..8 {
+            let a = t.pick(page.long + 3)
+            let b = t.pick(page.long + 3)
+            if piece(mut page, a, b) != cut(text, a, b) { return false }
+        }
+        true
+    }.assert_ok()
+}
+
 fn history_holds(careless: bool) -> verify.Proof<()> {
     verify.check(.{ name: "history", seed: 11, trials: 3000 }) { mut t =>
         // It never begins empty here: then the first words are the text itself.
@@ -59,10 +72,12 @@ fn history_holds(careless: bool) -> verify.Proof<()> {
             if new == text { continue }
             let own = t.pick(3) > 0
             let steps = small_steps(text, step_between(text, new, if t.pick(3) == 0 { NONE } else { a + units(put) }))
+            let page = paper(text)
             for one in steps {
-                note(mut all, text, one, own)
+                note(mut all, mut page, one, own)
                 text = after_step(text, one)
                 at = one.start + units(one.new)
+                if page.text != text || page.long != units(text) { return false }
             }
             if text != new || !in_order(text, all) { return false }
             // Now and then one is taken back.
@@ -96,14 +111,14 @@ fn story(texts: Vec<str>) -> str {
             first = false
             continue
         }
-        for step in small_steps(text, step_between(text, new, at)) {
-            note(mut all, text, step, !ours)
-            text = after_step(text, step)
-        }
+        let page = paper(text)
+        for step in small_steps(text, step_between(text, new, at)) { note(mut all, mut page, step, !ours) }
+        text = page.text.clone()
         if text != new { return "another text: $text" }
     }
     let out = ""
-    for one in all { if worth_showing(text, one) { out.push("[${one.was.trim()}>${now_at(text, one).trim()}]") } }
+    let page = paper(text)
+    for one in all { if worth_showing(mut page, one) { out.push("[${one.was.trim()}>${now_at(mut page, one).trim()}]") } }
     move out
 }
 
@@ -203,7 +218,13 @@ fn editor_keeps(careless: bool) -> verify.Proof<()> {
         rest(mut w)
         w.page.fixes = []
         for _i in 0..t.pick(16) {
-            match t.pick(6) {
+            match t.pick(7) {
+                6 => {
+                    if w.page.panel != .Find { does(mut w, .Find) }
+                    says(mut w, .Seek, if t.pick(2) == 0 { "teh" } else { "a" })
+                    says(mut w, .With, if t.pick(2) == 0 { "the" } else { "a b" })
+                    does(mut w, if t.pick(3) == 0 { .ReplaceAll } else { .Replace })
+                }
                 0 => if !w.page.fixes.is_empty() { does(mut w, .Unfix(t.pick(w.page.fixes.len()))) }
                 1 => box_undo(mut w)
                 _ => anything(mut w, mut t)

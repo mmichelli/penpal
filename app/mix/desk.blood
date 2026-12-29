@@ -322,7 +322,10 @@ fn more_panel(mut v: web.View<EditorMsg>, s: Editor) {
         item(mut v, LOOKS, "How it looks", .Open(.Look))
         if !s.install.is_empty() { item(mut v, PHONE, "Install as an app", .Install) }
         item(mut v, FULL, "Full screen", .Full)
-        item(mut v, KEYS, "Keys", .Open(.Keys))
+        v.div { v =>
+            v.class("keyed")
+            item(mut v, KEYS, "Keys", .Open(.Keys))
+        }
     }
     v.div { v =>
         v.class("list out")
@@ -402,7 +405,8 @@ fn past_panel(mut v: web.View<EditorMsg>, s: Editor) {
     }
     item(mut v, BACK, "Menu", .Open(.More))
     let many: u64 = 0
-    for one in s.fixes { if worth_showing(s.text, one) { many += 1 } }
+    let page = paper(s.text)
+    for one in s.fixes { if worth_showing(mut page, one) { many += 1 } }
     if many > 0 {
         heading(mut v, "Changes", "$many")
         v.ul { v =>
@@ -410,21 +414,26 @@ fn past_panel(mut v: web.View<EditorMsg>, s: Editor) {
             for back in 0..s.fixes.len() {
                 let n = s.fixes.len() - 1 - back
                 let one = s.fixes[n]
-                if !worth_showing(s.text, one) { continue }
-                let is = now_at(s.text, one)
+                if !worth_showing(mut page, one) { continue }
+                let is = now_at(mut page, one)
+                let end = one.start + one.long
+                let near = piece(mut page, if one.start > 30 { one.start - 30 } else { 0 }, one.start)
+                let left = before(near, units(near), 24)
+                let right = behind(piece(mut page, end, end + 30), 0, 24)
                 v.li { v =>
-                    let end = one.start + one.long
                     v.button { v =>
                         v.type_attr("button")
                         v.title_attr("Show it in the text")
                         v.on_click(.ToFix(n))
-                        v.text(before(s.text, one.start, 24))
+                        v.text(left)
                         if !one.was.is_empty() { v.el("s", { v => v.text(shortly(one.was)) }) }
                         if !one.was.is_empty() && !is.is_empty() { v.text(" ") }
                         if !is.is_empty() { v.el("b", { v => v.text(shortly(is)) }) }
-                        v.text(behind(s.text, end, 24))
+                        v.text(right)
                     }
-                    icon(mut v, "", "Undo ${one.was} to $is", UNDO, .Unfix(n))
+                    let was = shortly(one.was)
+                    let now = shortly(is)
+                    icon(mut v, "", if was.is_empty() { "Take out $now" } else if now.is_empty() { "Put back $was" } else { "Undo $was to $now" }, UNDO, .Unfix(n))
                 }
             }
         }
@@ -629,6 +638,22 @@ fn lit_word(mut v: web.View<EditorMsg>, m: Mark, word: str) {
         .Some(c) => if word == m.offers[0] { c.lit.clone() } else { Vec.new<u64>() }
         .None => Vec.new<u64>()
     }
+    if lit.is_empty() {
+        put_lit(mut v, word, false)
+        return
+    }
+    // Read aloud it is one word, and not a few pieces of one.
+    v.span { v =>
+        v.class("off")
+        v.text(word.replace("'", "’"))
+    }
+    v.span { v =>
+        v.aria_hidden()
+        lit_parts(mut v, word, lit)
+    }
+}
+
+fn lit_parts(mut v: web.View<EditorMsg>, word: str, lit: Vec<u64>) {
     let part = ""
     let was = false
     let n: u64 = 0
