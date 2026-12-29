@@ -1511,8 +1511,10 @@ pub fn editor_hear(mut s: Editor, move event: web.HostEvent, mut cmds: web.Cmds<
             "typed" => typed(mut s, p.data, mut cmds)
             "at" => went_to(mut s, p.data, false, mut cmds)
             "tap" => went_to(mut s, p.data, true, mut cmds)
+            // Somebody with real keys, also on a touch screen: the next one is for the text.
             "escape" => {
                 close(mut s, mut cmds)
+                cmds.port("text", "focus")
                 true
             }
             "seen" => {
