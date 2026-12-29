@@ -220,8 +220,8 @@ There is no counting of visitors, so we ask. Every month: do five known users st
 
 | Name | Light | Dark | For |
 | --- | --- | --- | --- |
-| **Pink** | `#FBDDE3` | `#241720` | The ground: round the sheet, and the bar at the top. |
-| **Sheet** | `#FFFAFB` | `#33202B` | Where somebody writes, and the cards on the word page. |
+| **Ground** | `#FFFFFF` | `#241720` | All round the sheet, and the bar at the top. |
+| **Sheet** | `#FDEFF2` | `#33202B` | Pale pink: where somebody writes, and the cards on the word page. |
 | **Card** | `#FFFFFF` | `#432C39` | Panels and the help. |
 | **Ink** | `#33202B` | `#FCEBEF` | Text: a very dark plum. Never pure black. |
 | **Soft ink** | `#6F5562` | `#C9ADB8` | Small notes. |
@@ -232,7 +232,7 @@ There is no counting of visitors, so we ask. Every month: do five known users st
 | **Mix-up amber** | `#BC7C00` | `#F0CB6A` | Only the wave under a word that may be mixed up. |
 | **Comma violet** | `#6B4BB8` | `#B49AF5` | Only the wave under commas and full stops. |
 
-Pink is where we are, blue is what you press. Red, amber and violet belong to the waves, and the waves are only on the sheet. They are never used for buttons, headings or decoration, so a mark always means a mark. Rose is close to the red, so it stays under the name and is never a button. We don’t use red against green.
+Pink is where you write, blue is what you press. A stronger pink than this makes the amber wave hard to see. Red, amber and violet belong to the waves, and the waves are only on the sheet. They are never used for buttons, headings or decoration, so a mark always means a mark. Rose is close to the red, so it stays under the name and is never a button. We don’t use red against green.
 
 ### The symbol and the name
 
@@ -306,7 +306,7 @@ A good asset makes people think of Penpal without reading the name. It has to be
 | **The drawing pairs** | 453 drawings in one style | 252 of them are, or contain, free Tabler icons, and all may be used by anyone. Only the way we pair them can be ours. | Medium, in pairs | Always two together, never one alone as decoration. |
 | **The lit letters** | bel<ins>ie</ins>ve | A small thing that explains itself. | Medium | Always pen blue with a line under. |
 | **The wave** | A wavy line under “wierd” | Everybody’s spellcheck has one. Known, but not ours. | Low | Use it to say “checker”, never as the logo. |
-| **Pink and dark plum** | `#FBDDE3` and `#33202B` | Few tools for writing or for school are pink all over. Not searched properly yet. | Medium | On everything we send out. |
+| **Pink paper and dark plum** | `#FDEFF2` and `#33202B` | Few tools for writing or for school have pink paper. Not searched properly yet. | Medium | On everything we send out. |
 | **The question** | “Which one?” | Two words that say what we do. | Medium | Use it as a headline, on posters, as a post. |
 
 ### Put our weight on three
@@ -332,7 +332,7 @@ An asset works when people think of us and nobody else. A cliché makes them thi
 
 | The sign | Where we have it | What we do | A problem for us? |
 | --- | --- | --- | --- |
-| **Cream paper** | Nowhere now | Replaced by a white sheet on pink. | Done |
+| **Cream paper** | Nowhere now | Replaced by a pale pink sheet on white. | Done |
 | **Inter for everything** | Both pages | Get our own typeface for name, headings and posters. People may still write in a plain one. | Yes |
 | **The same rounded box everywhere** | The word finder: a white rounded card for every group | Let the drawings carry the page. Use a box only for what floats over the text. | Yes |
 | **Small round pills** | Nowhere now | “7 to look at / Fix all” has the shape of our other buttons. | Done |

@@ -1,7 +1,7 @@
 :root {
-  /* Round the sheet it is pink. The sheet is where somebody writes, and the only place for a wave. */
-  --ground: light-dark(#FBDDE3, #241720);
-  --paper: light-dark(#FFFAFB, #33202B);
+  /* The sheet is pale pink, and all round it is white. It is where somebody writes, and the only place for a wave. */
+  --ground: light-dark(#FFFFFF, #241720);
+  --paper: light-dark(#FDEFF2, #33202B);
   --card: light-dark(#FFFFFF, #432C39);
   --ink: light-dark(#33202B, #FCEBEF);
   --soft: light-dark(#6F5562, #C9ADB8);

@@ -5,7 +5,7 @@
 namespace window
 
 pub struct Paint {
-    /// Pink, round the sheet. The sheet is where somebody writes, and the only place for a wave.
+    /// White, round the sheet. The sheet is pale pink: where somebody writes, and the only place for a wave.
     ground: ui.Color
     paper: ui.Color, card: ui.Color, ink: ui.Color, soft: ui.Color, line: ui.Color
     /// Pen blue: what can be pressed, and the letters that a reason is about.
@@ -41,7 +41,7 @@ fn paint_of(dark: bool) -> Paint {
         }
     } else {
         Paint {
-            ground: rgb(0xFBDDE3), paper: rgb(0xFFFAFB), card, ink, soft, line: rgb(0xF0D3DA), ask, wash: rgb(0xE3ECF7), hover: ui.Color.from_rgb(0x000000, 0.09)
+            ground: rgb(0xFFFFFF), paper: rgb(0xFDEFF2), card, ink, soft, line: rgb(0xF0D3DA), ask, wash: rgb(0xE3ECF7), hover: ui.Color.from_rgb(0x000000, 0.05)
             selection: rgb(0xCFE0F5), hit: rgb(0xFBE7A6), now: rgb(0xF7C94B), spelling: rgb(0xA8201A), grammar: rgb(0xBC7C00), marks: rgb(0x6B4BB8)
         }
     }
