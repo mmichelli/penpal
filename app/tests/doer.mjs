@@ -42,6 +42,23 @@ for (const [wide, high, phone, dark] of [[1200, 760, false, false], [412, 860, t
   await sleep(400);
   check(`${name}: Undo gives the sentence back`, (await b.text()).includes('The window was broken when'), await b.text());
 }
+// What a phone does: it is written, and nothing else is touched.
+await b.run('at("text").focus(); at("text").select()');
+await b.type('The window was broken.');
+const marked = () => b.run(`[...(CSS.highlights.get('passive') ?? [])].map(r => r.startContainer.data.slice(r.startOffset, r.endOffset)).join('|')`);
+for (let i = 0; i < 100 && !await marked(); i++) await sleep(100);
+check('it is marked by itself, and is not a mistake', (await marked()) === 'was broken' && !(await b.run('!!document.querySelector("#checks")')), await marked());
+if (pictures) await b.shot(`${pictures}/doer-marked.png`);
+const spot = await b.run(`(() => { const r = [...CSS.highlights.get('passive')][0], range = new Range(); range.setStart(r.startContainer, r.startOffset); range.setEnd(r.endContainer, r.endOffset); const box = range.getBoundingClientRect(); return [box.x + box.width / 2, box.y + box.height / 2]; })()`);
+await b.click(...spot);
+await until('#doer');
+check('a tap on it asks who did it', (await card()).startsWith('Who did it?'), await card());
+if (pictures) await b.shot(`${pictures}/doer-tapped.png`);
+await b.key('Escape');
+await b.run('at("text").focus(); at("text").select()');
+await b.type('I was tired.');
+await sleep(2500);
+check('one that is fine is not asked about', !(await marked()));
 await ask('The cake was eaten by the dog.', 5);
 await until('#turn');
 check('a sentence that says who is not asked about', !(await b.run('!!document.querySelector("#doer")')) && (await card()).includes('The dog ate the cake.'), await card());

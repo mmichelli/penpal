@@ -44,6 +44,8 @@ body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.45 
 ::highlight(spelling) { text-decoration: underline wavy 1.25px var(--spelling); }
 ::highlight(grammar) { text-decoration: underline wavy 1.25px var(--grammar); }
 ::highlight(marks) { text-decoration: underline wavy 1.25px var(--marks); }
+/* Not a mistake: it could say who did it. */
+::highlight(passive) { text-decoration: underline dotted 2px var(--ask); }
 /* The word that the help is about. */
 ::highlight(open) { text-decoration: underline wavy 2px var(--wave); background-color: color-mix(in srgb, var(--open) 14%, transparent); }
 ::highlight(hit) { background-color: light-dark(#FBE7A6, #5C4C1C); }
@@ -272,7 +274,7 @@ td { padding: 6px 0; }
   .focus #sheet::before, .focus #sheet::after { display: none; }
   #sheet { max-width: none; background: none; }
   #under { color: #000; padding: 0; min-height: 0; font-size: 12pt; line-height: 1.6; text-decoration: none; }
-  ::highlight(spelling), ::highlight(grammar), ::highlight(marks), ::highlight(open) { text-decoration: none; }
+  ::highlight(spelling), ::highlight(grammar), ::highlight(marks), ::highlight(passive), ::highlight(open) { text-decoration: none; }
   ::highlight(hit), ::highlight(now), ::highlight(open) { background: none; }
   .line { break-inside: avoid-page; orphans: 3; widows: 3; }
   #desk:has(#paper) #sheet { display: none; }

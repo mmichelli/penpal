@@ -12,6 +12,8 @@ use harper_pos_utils::UPOS;
 pub struct Passive {
     pub start: usize,
     pub end: usize,
+    /// "was broken": where that stands.
+    pub said: (usize, usize),
     /// Who did it, when the sentence says so: "the dog", or "he" for "by him".
     pub who: Option<String>,
     lead: String,
@@ -141,21 +143,29 @@ fn words(text: &str) -> Vec<Word> {
 /// The passive in the sentence that holds this place, if it is one that can be turned round.
 pub fn passive(text: &str, place: usize) -> Option<Passive> {
     let all = words(text);
+    let parts = sentences(&all);
+    let last = parts.len().checked_sub(1)?;
+    let at = parts.iter().position(|part| place <= part[part.len() - 1].end).unwrap_or(last);
+    (at == 0 || place >= parts[at][0].start).then(|| turn(text, parts[at])).flatten()
+}
+
+/// All that can be turned round.
+pub fn passives(text: &str) -> Vec<Passive> {
+    let all = words(text);
+    sentences(&all).into_iter().filter_map(|part| turn(text, part)).collect()
+}
+
+fn sentences(all: &[Word]) -> Vec<&[Word]> {
     let ends = |w: &Word| w.text.contains('\n') || matches!(w.text.as_str(), "." | "!" | "?" | "…" | "...");
     // "Mr. Smith": what stands there is more than these rules can read.
-    let titles = ["mr", "mrs", "ms", "dr", "st", "prof", "etc", "no", "vs"];
+    let titles = [
+        "mr", "mrs", "ms", "dr", "st", "prof", "etc", "no", "vs", "inc", "ltd", "co", "jan", "feb", "mar", "apr", "jun", "jul", "aug",
+        "sept", "sep", "oct", "nov", "dec",
+    ];
     if all.windows(2).any(|w| w[1].text == "." && titles.contains(&w[0].small.as_str()) && w[0].end == w[1].start) {
-        return None;
+        return Vec::new();
     }
-    let mut first = 0;
-    for part in all.split_inclusive(ends) {
-        let (from, to) = (part.first()?.start, part.last()?.end);
-        first += part.len();
-        if place <= to || first == all.len() {
-            return (place >= from || first == part.len()).then(|| turn(text, part)).flatten();
-        }
-    }
-    None
+    all.split_inclusive(ends).collect()
 }
 
 fn turn(text: &str, sentence: &[Word]) -> Option<Passive> {
@@ -182,7 +192,7 @@ fn turn(text: &str, sentence: &[Word]) -> Option<Passive> {
     }
 
     // What it was done to: everything before the verb, but for "Yesterday," or "In May,".
-    let from = s[..be].iter().rposition(|w| w.text == ",").map_or(0, |at| at + 1);
+    let from = (0..be).rfind(|&at| s[at].text == "," && s[at + 1].start > s[at].end).map_or(0, |at| at + 1);
     let lead_ok = from == 0 || s[..from].iter().all(|w| w.tag != Some(UPOS::VERB) && w.tag != Some(UPOS::AUX)) && from <= 7 && starts_a_lead(&s[0]);
     let from = if from == 0 && s.len() > 2 && matches!(s[0].small.as_str(), "and" | "but" | "so" | "then" | "also" | "yesterday" | "today") { 1 } else { from };
     let what = &s[from..be];
@@ -190,8 +200,13 @@ fn turn(text: &str, sentence: &[Word]) -> Option<Passive> {
     if what.is_empty() || !lead_ok || what.iter().any(odd) || matches!(what[0].small.as_str(), "there" | "here" | "not" | "to") {
         return None;
     }
+    // "The sooner it is done, the better", and what is so long that nobody would want it after the verb.
+    let sooner = what.len() > 1 && what[0].small == "the" && matches!(what[1].small.as_str(), "sooner" | "more" | "less" | "better" | "later" | "faster");
+    if sooner || what.len() > 12 {
+        return None;
+    }
     let named = |w: &Word| matches!(w.tag, Some(UPOS::NOUN | UPOS::PROPN | UPOS::PRON | UPOS::NUM | UPOS::DET));
-    if !named(what.last()?) || matches!(what[0].tag, Some(UPOS::ADP | UPOS::ADV)) {
+    if !named(what.last()?) || matches!(what[0].tag, Some(UPOS::ADP | UPOS::ADV)) && !what.get(1).is_some_and(|w| w.text.starts_with(|c: char| c.is_ascii_digit())) {
         return None;
     }
 
@@ -245,6 +260,12 @@ fn turn(text: &str, sentence: &[Word]) -> Option<Passive> {
     // "It was decided that ...": "it" stands for what comes.
     if what == "it" && s.get(after).is_some_and(|w| w.small == "that") {
         what.clear();
+    } else if what == "it" && s[after..].iter().any(|w| w.small == "that") {
+        return None;
+    }
+    // "We were made to feel welcome", but "they made us feel welcome".
+    if s[done].small == "made" {
+        rest = rest.strip_prefix("to ").map(str::to_string).unwrap_or(rest);
     }
     let mut lead = said(0, from);
     if !lead.is_empty() {
@@ -253,6 +274,7 @@ fn turn(text: &str, sentence: &[Word]) -> Option<Passive> {
     Some(Passive {
         start: s[0].start,
         end: sentence.last()?.end - usize::from(sentence.last()?.text.contains('\n')) * sentence.last()?.text.chars().count(),
+        said: (s[be].start, s[after - 1].end),
         who,
         lead,
         verb: Verb { base, past, done: s[done].small.clone(), time, not, with },
@@ -618,6 +640,8 @@ mod tests {
             ("The room needs to be painted.", "we", "We need to paint the room."),
             ("It was decided that we should wait.", "the school", "The school decided that we should wait."),
             ("She was told to wait.", "The teacher", "The teacher told her to wait."),
+            ("About 1,200 people were invited.", "we", "We invited about 1,200 people."),
+            ("We were made to feel welcome.", "the school", "The school made us feel welcome."),
             ("They could have been seen.", "someone", "Someone could have seen them."),
         ] {
             assert_eq!(turned(was, who), to);
@@ -629,7 +653,7 @@ mod tests {
         for text in [
             "The dog ate the cake.", "I was tired.", "She is interested in music.", "He was born in May.", "Was the window broken?",
             "The man who was seen by Tom ran away.", "I am used to it.", "They were married by then.", "He has been to Oslo.",
-            "The file is attached.", "They were too scared.", "The riots were started by the attack on the city.",
+            "The file is attached.", "It was sent on Dec. 11 to Tom.", "It should be noted in passing that he left.", "They were too scared.", "The riots were started by the attack on the city.",
             "The shirt was washed and ironed.", "There was broken glass.", "It is a used car.",
         ] {
             assert_eq!(passive(text, 0), None, "{text}");

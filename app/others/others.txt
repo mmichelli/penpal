@@ -59,14 +59,13 @@ advantages	n|edges,leads|the experience gave him an advantage over me
 adventure	n|journey,quest|a great adventure
 adventures	n|journeys,quests|a great adventure
 advice	n|counsel,guidance|take my advice and rest
-advices	n|counsels|take my advice and rest
 affect	v|impact,influence|the new rules will affect me	v|involve,concern|this ruling will affect your business	v|feign,fake|she affects an accent
 affected	v|impacted,influenced|the new rules will affect me	v|involved,concerned|this ruling will affect your business	v|feigned,faked|she affects an accent
 affecting	v|impacting,influencing|the new rules will affect me	v|involving,concerning|this ruling will affect your business	v|feigning,faking|she affects an accent
 affects	v|impacts,influences|the new rules will affect me	v|involves,concerns|this ruling will affect your business	v|feigns,fakes|she affects an accent
 affordable	a|reasonable,cheap,inexpensive|the price is affordable
 afterwards	r|subsequently,later|
-agencies	n|offices,bureaus|the travel agency	n|helps,meanses|through the agency of a friend
+agencies	n|offices,bureaus|the travel agency	n|helps,means|through the agency of a friend
 agency	n|office,bureau|the travel agency	n|help,means|through the agency of a friend
 agent	n|broker,representative|the agent sold our house	n|spy|a secret agent stole the plans
 agents	n|brokers,representatives|the agent sold our house	n|spies|a secret agent stole the plans
@@ -74,14 +73,14 @@ agreement	n|deal,pact|they reached an agreement
 agreements	n|deals,pacts|they reached an agreement
 ahead	a|leading|he is ahead in the race	r|forward|go ahead, I will follow
 aid	n|help,assistance|we sent aid to the flood victims
-aids	n|helps,assistances|we sent aid to the flood victims
+aids	n|helps|we sent aid to the flood victims
 aim	n|purpose,goal|the aim of the game	n|accuracy,marksmanship|his aim was true	v|point,train|aim the gun at the target
 aimed	v|pointed,trained|aim the gun at the target
 aiming	v|pointing,training|aim the gun at the target
-aims	n|purposes,goals|the aim of the game	n|accuracies,marksmanships|his aim was true	v|points,trains|aim the gun at the target
+aims	n|purposes,goals|the aim of the game	n|accuracies|his aim was true	v|points,trains|aim the gun at the target
 air	n|atmosphere,mood|an air of mystery	n|breeze,wind|feel the air on his neck	v|broadcast,transmit|we cannot air this song
-aired	v|broadcasted,transmitted|we cannot air this song
-airing	v|broadcasting,transmiting|we cannot air this song
+aired	v|broadcast,transmitted|we cannot air this song
+airing	v|broadcasting,transmitting|we cannot air this song
 airs	n|atmospheres,moods|an air of mystery	n|breezes,winds|feel the air on his neck	v|broadcasts,transmits|we cannot air this song
 album	n|record,collection|she bought a new album
 albums	n|records,collections|she bought a new album
@@ -185,7 +184,7 @@ attentions	n|cares|the old car needs constant attention
 attorney	n|lawyer|my attorney
 attorneys	n|lawyers|my attorney
 audience	n|public,crowd|he had lost his audience	n|interview,meeting|he requested an audience with the king
-audiences	n|publics,crowds|he had lost his audience	n|interviews,meetings|he requested an audience with the king
+audiences	n|crowds|he had lost his audience	n|interviews,meetings|he requested an audience with the king
 author	n|writer,novelist|the author of the book	v|write,compose|she authored this play
 authored	v|wrote~written,composed|she authored this play
 authoring	v|writing,composing|she authored this play
@@ -219,7 +218,7 @@ bad	a|poor,weak|a bad report card	a|rotten,spoiled|bad meat	a|sore,ill|my throat
 bag	n|handbag,purse|she reached into her bag
 bags	n|handbags,purses|she reached into her bag
 balance	n|equilibrium,stability|keep your balance on the ice	n|proportion,mix|there is a good balance of work and play
-balances	n|equilibriums,stabilities|keep your balance on the ice	n|proportions,mixes|there is a good balance of work and play
+balances	n|proportions,mixes|there is a good balance of work and play
 ball	n|sphere,globe|a ball of string	n|dance,party|they went to a ball
 balls	n|spheres,globes|a ball of string	n|dances,parties|they went to a ball
 band	n|gang,group|a band of thieves ran away	n|stripe,strip|a band of red paint
@@ -233,7 +232,7 @@ barred	v|banned,excluded|he was barred from the club
 barring	v|banning,excluding|he was barred from the club
 bars	n|pubs,saloons|he drank at the bar	n|blocks,slabs|a bar of soap	v|bans,excludes|he was barred from the club
 base	n|basis,foundation|it was built on a base of solid rock
-bases	n|foundations|the basis for this idea is weak	n|groundses|they acted on the basis of facts	n|foundations|it was built on a base of solid rock
+bases	n|foundations|the basis for this idea is weak	n|grounds|they acted on the basis of facts
 basic	a|essential,fundamental|a basic fact of life	a|elementary,introductory|a basic course in Russian
 basis	n|foundation,base|the basis for this idea is weak	n|grounds|they acted on the basis of facts
 bathroom	n|washroom,toilet|the bathroom is upstairs
@@ -247,7 +246,7 @@ bays	n|inlets,coves|the bay is calm
 beach	n|shore,coast|we walked along the beach
 beaches	n|shores,coasts|we walked along the beach
 beat	n|pulse,throb|he could feel the beat of her heart	n|rhythm,tempo|the drummer kept the beat
-beats	n|pulses,throbs|he could feel the beat of her heart	n|rhythms,tempoes|the drummer kept the beat
+beats	n|pulses,throbs|he could feel the beat of her heart	n|rhythms,tempos|the drummer kept the beat
 beauties	n|charms,graces|the beauty of the sunset
 beautiful	a|lovely,pretty|she is a beautiful child	a|fine,glorious|what a beautiful day
 beauty	n|charm,grace|the beauty of the sunset
@@ -272,13 +271,13 @@ believing	v|accepting,trusting|I believe his report	v|thinking,supposing|I belie
 below	r|underneath|they live below us
 benefit	n|good,welfare|for the benefit of all	v|gain,profit|she will benefit from the training
 benefiting	v|gaining,profiting|she will benefit from the training
-benefits	n|goods,welfares|for the benefit of all	v|gains,profits|she will benefit from the training
+benefits	n|goods|for the benefit of all	v|gains,profits|she will benefit from the training
 benefitted	v|gained,profited|she will benefit from the training
 best	a|optimal,ideal|choose the best option	a|finest,top|she is the best player
 better	a|finer,superior|a better coat
 big	a|large,huge,massive|the big city	a|important,major|a big day
-bigger	a|larger,huger,more massive|the big city	a|more important,more major|a big day
-biggest	a|largest,hugest,most massive|the big city	a|most important,most major|a big day
+bigger	a|larger,huger,more massive|the big city	a|more important|a big day
+biggest	a|largest,hugest,most massive|the big city	a|most important|a big day
 bike	n|bicycle,cycle|I ride my bike to school	v|pedal,ride|we bike to school
 bikes	n|bicycles,cycles|I ride my bike to school	v|pedals,rides|we bike to school
 biking	v|pedaling,riding|we bike to school
@@ -377,7 +376,7 @@ calls	v|rings,phones|I will call you tonight	v|names|we call him Tom
 campaign	n|drive,crusade,movement|he joined a campaign for clean water
 campaigns	n|drives,crusades,movements|he joined a campaign for clean water
 campus	n|site,grounds|the university campus
-campuses	n|sites,groundses|the university campus
+campuses	n|sites,grounds|the university campus
 candidate	n|applicant,contender|a candidate for the job
 candidates	n|applicants,contenders|a candidate for the job
 capacities	n|abilities,powers|the capacity to learn	n|volumes,sizes|the tank has a capacity of 12 gallons
@@ -406,7 +405,7 @@ category	n|class,group,type|a new category of products
 caught	v|captured,trapped,seized|they will catch the thief
 cause	n|reason,grounds|he had no cause to complain	v|create,provoke|cause a commotion
 caused	v|created,provoked|cause a commotion
-causes	n|reasons,groundses|he had no cause to complain	v|creates,provokes|cause a commotion
+causes	n|reasons,grounds|he had no cause to complain	v|creates,provokes|cause a commotion
 causing	v|creating,provoking|cause a commotion
 celebrate	v|mark,honour|we will celebrate her birthday
 celebrated	v|marked,honoured|we will celebrate her birthday
@@ -422,7 +421,7 @@ certificates	n|diplomas|she got a certificate in cooking	n|licences,permits|you 
 chain	n|series,string|a chain of shops opened in town	v|tie,fasten|chain the bike to the post
 chained	v|tied,fastened|chain the bike to the post
 chaining	v|tying,fastening|chain the bike to the post
-chains	n|serieses,strings|a chain of shops opened in town	v|ties,fastens|chain the bike to the post
+chains	n|series,strings|a chain of shops opened in town	v|ties,fastens|chain the bike to the post
 chair	n|seat,stool|a chair in the room	n|head,leader|the chair of the committee
 chairs	n|seats,stools|a chair in the room	n|heads,leaders|the chair of the committee
 challenge	v|dispute,contest|she will challenge his claims
@@ -451,8 +450,8 @@ chats	v|talks,gossips|we chat at lunch
 chatted	v|talked,gossiped|we chat at lunch
 chatting	v|talking,gossiping|we chat at lunch
 cheap	a|inexpensive,affordable|I bought a cheap coat	a|shoddy,inferior|the cheap toy broke quickly
-cheaper	a|more inexpensive,more affordable|I bought a cheap coat	a|shoddier,more inferior|the cheap toy broke quickly
-cheapest	a|most inexpensive,most affordable|I bought a cheap coat	a|shoddiest,most inferior|the cheap toy broke quickly
+cheaper	a|more inexpensive,more affordable|I bought a cheap coat	a|shoddier|the cheap toy broke quickly
+cheapest	a|most inexpensive,most affordable|I bought a cheap coat	a|shoddiest|the cheap toy broke quickly
 check	v|inspect,examine,verify|check the oil before the trip
 checked	v|inspected,examined,verified|check the oil before the trip
 checking	v|inspecting,examining,verifying|check the oil before the trip
@@ -481,11 +480,11 @@ claims	n|rights,titles|he has a claim to the land	n|assertions,statements|he mad
 class	n|type,kind|two classes of detergents	n|lesson,course|early morning classes
 classes	n|types,kinds|two classes of detergents	n|lessons,courses|early morning classes
 clean	a|spotless,fresh,immaculate|clean white shirts	a|clear,pure|he got a clean bill of health
-cleaner	a|more spotless,fresher,more immaculate|clean white shirts	a|clearer,purer|he got a clean bill of health
-cleanest	a|most spotless,freshest,most immaculate|clean white shirts	a|clearest,purest|he got a clean bill of health
+cleaner	a|fresher|clean white shirts	a|clearer,purer|he got a clean bill of health
+cleanest	a|freshest|clean white shirts	a|clearest,purest|he got a clean bill of health
 clear	a|plain,lucid,simple|a clear explanation	a|open,unobstructed|a clear view	a|obvious,evident|a clear sign
-clearer	a|plainer,more lucid,simpler|a clear explanation	a|more open|a clear view	a|more obvious,more evident|a clear sign
-clearest	a|plainest,most lucid,simplest|a clear explanation	a|most open|a clear view	a|most obvious,most evident|a clear sign
+clearer	a|plainer,more lucid,simpler|a clear explanation	a|more obvious|a clear sign
+clearest	a|plainest,most lucid,simplest|a clear explanation	a|most obvious|a clear sign
 clearly	r|obviously,plainly|he clearly was lying
 clever	a|smart,bright|she is a clever child
 click	v|snap,tick|the lock will click shut
@@ -497,9 +496,9 @@ climates	n|moods,atmospheres|the climate of opinion
 clinical	a|medical|clinical trials
 close	v|shut|close the door	a|nearby,near|the close shops	n|end,ending|the close of the day
 closed	v|shut|close the door
-closer	a|nearbier,nearer|the close shops
+closer	a|nearer|the close shops
 closes	n|ends,endings|the close of the day	v|shuts|close the door
-closest	a|nearbiest,nearest|the close shops
+closest	a|nearest|the close shops
 closing	v|shutting|close the door
 cloud	v|fog,dim|cloud the window	n|haze,mist|a cloud of smoke
 clouded	v|fogged,dimmed|cloud the window
@@ -517,7 +516,7 @@ cold	a|icy,freezing,chilly|a cold room	a|distant,aloof|he gave me a cold nod
 colder	a|icier,chillier|a cold room	a|more distant,more aloof|he gave me a cold nod
 coldest	a|iciest,chilliest|a cold room	a|most distant,most aloof|he gave me a cold nod
 collaboration	n|partnership,cooperation|the collaboration between the two firms worked well
-collaborations	n|partnerships,cooperations|the collaboration between the two firms worked well
+collaborations	n|partnerships|the collaboration between the two firms worked well
 collect	v|gather|I collect stamps as a hobby	v|pick up,fetch|I will collect the kids at four
 collected	v|gathered|I collect stamps as a hobby	v|picked up,fetched|I will collect the kids at four
 collecting	v|gathering|I collect stamps as a hobby	v|picking up,fetching|I will collect the kids at four
@@ -551,9 +550,9 @@ common	a|ordinary,everyday|the common man	a|shared,mutual|a common friend
 commonly	r|usually,normally,ordinarily|
 communication	n|message,notice|a communication to the press
 communications	n|messages,notices|a communication to the press
-communities	n|societies,publics,populations|the local community is small
+communities	n|societies,populations|the local community is small
 community	n|society,public,population|the local community is small
-companies	n|firms,businesses,corporations|the company hired ten people	n|companionships,friendships|he missed their company
+companies	n|firms,businesses,corporations|the company hired ten people	n|friendships|he missed their company
 company	n|firm,business,corporation|the company hired ten people	n|companionship,friendship|he missed their company
 compare	v|contrast,weigh|compare the two photos carefully
 compared	v|contrasted,weighed|compare the two photos carefully
@@ -579,7 +578,7 @@ conditions	n|states|the house was in poor condition	n|requirements,terms|one con
 conduct	n|behaviour,manners|his conduct was poor	v|run,manage|she will conduct the meeting	v|lead,direct|she will conduct the orchestra
 conducted	v|ran~run,managed|she will conduct the meeting	v|led,directed|she will conduct the orchestra
 conducting	v|running,managing|she will conduct the meeting	v|leading,directing|she will conduct the orchestra
-conducts	n|behaviours,mannerses|his conduct was poor	v|runs,manages|she will conduct the meeting	v|leads,directs|she will conduct the orchestra
+conducts	n|behaviours,manners|his conduct was poor	v|runs,manages|she will conduct the meeting	v|leads,directs|she will conduct the orchestra
 conference	n|meeting,convention,congress|we will attend a conference in Paris
 conferences	n|meetings,conventions,congresses|we will attend a conference in Paris
 confidence	n|assurance,poise|he lost his confidence after the failure	n|faith,trust,belief|I have confidence in you
@@ -638,7 +637,7 @@ cools	v|chills|cool the wine
 copied	v|imitated,mimicked|Children copy their parents
 copies	n|duplicates,transcripts|send me a copy	v|imitates,mimics|Children copy their parents
 copy	n|duplicate,transcript|send me a copy	v|imitate,mimic|Children copy their parents
-copying	v|imitating,mimicing|Children copy their parents
+copying	v|imitating,mimicking|Children copy their parents
 core	n|heart,centre|the core of the problem
 cores	n|hearts,centres|the core of the problem
 corner	n|nook,recess|a piano was in one corner of the room	v|turn,round|the car will corner well
@@ -671,7 +670,6 @@ course	n|class,lesson|he took a course in art	n|route,path|the ship changed cour
 courses	n|classes,lessons|he took a course in art	n|routes,paths|the ship changed course
 cover	n|jacket,wrapper|the cover of the book is torn	n|blanket,sheet|he pulled the cover over his head	v|report,describe|the paper will cover the match
 coverage	n|reporting,cover|the news coverage
-coverages	n|reportings,covers|the news coverage
 covered	v|reported,described|the paper will cover the match
 covering	v|reporting,describing|the paper will cover the match
 covers	n|jackets,wrappers|the cover of the book is torn	n|blankets,sheets|he pulled the cover over his head	v|reports,describes|the paper will cover the match
@@ -683,7 +681,7 @@ creation	n|making,production|the creation of a painting	n|foundation,start|the c
 creations	n|makings,productions|the creation of a painting	n|foundations,starts|the creation of the company
 creative	a|artistic|she is a creative person	a|inventive,imaginative|he had a creative idea
 credit	n|praise,recognition|he was given credit for his work
-credits	n|praises,recognitions|he was given credit for his work
+credits	n|praises|he was given credit for his work
 cried	v|wept,sobbed|she will cry all night
 cries	v|weeps,sobs|she will cry all night
 crime	n|offence,wrongdoing|a serious crime
@@ -723,7 +721,7 @@ daily	a|everyday,routine|daily life
 damage	n|harm|the storm did serious damage
 damages	n|harms|the storm did serious damage
 dance	n|ball,disco|a dance at the party
-dances	n|balls,discoes|a dance at the party
+dances	n|balls,discos|a dance at the party
 dark	a|dim,shadowy|a dark room	a|sinister,evil|dark forces
 darker	a|dimmer,more shadowy|a dark room	a|more sinister,more evil|dark forces
 darkest	a|dimmest,most shadowy|a dark room	a|most sinister,most evil|dark forces
@@ -736,7 +734,7 @@ dealing	v|handling,treating|this book will deal with the war
 deals	n|agreements,bargains,contracts|we made a deal with them	v|handles,treats|this book will deal with the war
 dealt	v|handled,treated|this book will deal with the war
 death	n|loss,passing|the death of his father
-deaths	n|losses,passings|the death of his father
+deaths	n|losses|the death of his father
 debt	n|loan,bill|he paid off his debt
 debts	n|loans,bills|he paid off his debt
 deceased	a|departed,dead|he is deceased
@@ -747,8 +745,8 @@ deciding	v|choosing,resolving|I decide to go
 decision	n|choice,judgement|it was a hard decision to make	n|verdict|the judge's decision was final
 decisions	n|choices,judgements|it was a hard decision to make	n|verdicts|the judge's decision was final
 deep	a|heavy,long,profound|a deep sigh	a|low,bass|a deep voice	a|rich,vivid|a deep red colour
-deeper	a|heavier,longer,more profound|a deep sigh	a|lower,basser|a deep voice	a|richer,more vivid|a deep red colour
-deepest	a|heaviest,longest,most profound|a deep sigh	a|lowest,bassest|a deep voice	a|richest,most vivid|a deep red colour
+deeper	a|heavier,longer,more profound|a deep sigh	a|lower|a deep voice	a|richer,more vivid|a deep red colour
+deepest	a|heaviest,longest,most profound|a deep sigh	a|lowest|a deep voice	a|richest,most vivid|a deep red colour
 definitely	r|certainly,surely,absolutely|they will definitely come
 definition	n|meaning,explanation|the definition of a word
 definitions	n|meanings,explanations|the definition of a word
@@ -825,7 +823,7 @@ displays	n|exhibitions,showings|a display of art
 distance	n|length,span|the distance from home
 distances	n|lengths,spans|the distance from home
 distribution	n|allocation,sharing|the distribution of food	n|spread,dispersal|the distribution of the population
-distributions	n|allocations,sharings|the distribution of food	n|spreads,dispersals|the distribution of the population
+distributions	n|allocations|the distribution of food	n|spreads,dispersals|the distribution of the population
 district	n|region,area,zone|they live in a quiet district
 districts	n|regions,areas,zones|they live in a quiet district
 division	n|section,branch|the division of the company
@@ -883,8 +881,6 @@ drug	n|medicine,remedy|he took a drug for his cough
 drugs	n|medicines,remedies|he took a drug for his cough
 dry	a|arid,parched|dry land
 due	a|payable,owing|the rent is due today
-earlier	a|more initial,firster|in an early stage
-earliest	a|most initial,firstest|in an early stage
 early	a|initial,first|in an early stage
 earn	v|make,gain|earn money
 earned	v|made,gained|earn money
@@ -896,7 +892,6 @@ easier	a|simpler,more straightforward|an easy job	a|more leisurely|an easy walk 
 easiest	a|simplest,most straightforward|an easy job	a|most leisurely|an easy walk around the block
 easily	r|readily|he is easily upset	r|comfortably|she easily won the race
 east	a|eastern|the east coast
-easter	a|more eastern|the east coast
 easy	a|simple,straightforward|an easy job	a|relaxed,leisurely|an easy walk around the block
 eat	v|munch,consume|she will eat a banana
 eaten	v|munched,consumed|she will eat a banana
@@ -905,7 +900,7 @@ eats	v|munches,consumes|she will eat a banana
 economic	a|financial,commercial|economic growth
 edge	n|border,rim|stand at the edge of the cliff	n|sharpness|there was an edge to his voice	v|inch,creep|she will edge forward slowly
 edged	v|inched,crept|she will edge forward slowly
-edges	n|borders,rims|stand at the edge of the cliff	n|sharpnesses|there was an edge to his voice	v|inches,creeps|she will edge forward slowly
+edges	n|borders,rims|stand at the edge of the cliff	v|inches,creeps|she will edge forward slowly
 edging	v|inching,creeping|she will edge forward slowly
 edit	v|revise,correct|edit the document	n|revision,change|the edit to the file
 edition	n|version,issue|a new edition of the book
@@ -913,11 +908,10 @@ editions	n|versions,issues|a new edition of the book
 edits	n|revisions,changes|the edit to the file	v|revises,corrects|edit the document
 education	n|schooling,teaching,training|he received no formal education
 educational	a|instructive,informative|an educational film
-educations	n|teachings,trainings|he received no formal education
+educations	n|teachings|he received no formal education
 effect	n|result,outcome|the effect of the drug
 effective	a|efficient,successful|an effective way to learn	a|valid,active|the new rule is effective from May
 effects	n|results,outcomes|the effect of the drug
-efficiencies	n|effectivenesses,productivities|the efficiency of the system
 efficiency	n|effectiveness,productivity|the efficiency of the system
 efficient	a|capable,effective,competent|efficient workers
 effort	n|attempt,try,endeavour|an effort to cover the reading	n|achievement,feat|the book was her finest effort
@@ -964,7 +958,7 @@ ensures	v|guarantees,secures|this plan will ensure a good result
 ensuring	v|guaranteeing,securing|this plan will ensure a good result
 enter	v|join|she will enter the race	v|go into,step into|she will enter the room	v|register,enrol|enter her name
 entered	v|joined|she will enter the race	v|went into~gone into,stepped into|she will enter the room	v|registered,enrolled|enter her name
-entering	v|joining|she will enter the race	v|going into,stepping into|she will enter the room	v|registering,enroling|enter her name
+entering	v|joining|she will enter the race	v|going into,stepping into|she will enter the room	v|registering,enrolling|enter her name
 enterprise	n|business,firm|a new enterprise opened in town	n|project,venture|the trip was a bold enterprise
 enterprises	n|businesses,firms|a new enterprise opened in town	n|projects,ventures|the trip was a bold enterprise
 enters	v|joins|she will enter the race	v|goes into,steps into|she will enter the room	v|registers,enrols|enter her name
@@ -976,11 +970,10 @@ entries	n|entrances,accesses|the entry door
 entry	n|entrance,access|the entry door
 environment	n|surroundings,setting|the calm environment helped us think
 environmental	a|ecological|the environmental damage was huge
-environments	n|surroundingses,settings|the calm environment helped us think
+environments	n|surroundings,settings|the calm environment helped us think
 episode	n|incident,event|an episode in the series
 episodes	n|incidents,events|an episode in the series
 equipment	n|gear,kit|the sports equipment
-equipments	n|kits|the sports equipment
 error	n|mistake,slip|it was a serious error
 errors	n|mistakes,slips|it was a serious error
 especially	r|particularly,notably|I especially like the blue one
@@ -995,7 +988,7 @@ event	n|incident,occurrence,happening|it was a strange event in town
 events	n|incidents,occurrences,happenings|it was a strange event in town
 eventually	r|finally,ultimately|eventually we got home
 evidence	n|proof,grounds,basis|there is no evidence for this claim
-evidences	n|proofs,groundses,bases|there is no evidence for this claim
+evidences	n|proofs,grounds,bases|there is no evidence for this claim
 exactly	r|precisely,just|it is exactly right
 exam	n|test,quiz|the exam was hard
 example	n|instance,illustration|there is an example on page 10
@@ -1009,13 +1002,13 @@ exchange	n|trade,deal|a fair exchange	v|swap,switch|exchange places
 exchanged	v|swapped,switched|exchange places
 exchanges	n|trades,deals|a fair exchange	v|swaps,switches|exchange places
 exchanging	v|swapping,switching|exchange places
-excited	a|thrilled,eagre,keen|I was excited about the trip
+excited	a|thrilled,keen|I was excited about the trip
 exclusive	a|sole,only|they have exclusive use of it	a|select,private|they joined an exclusive club
 executive	n|manager,director|the executive of the company
 executives	n|managers,directors|the executive of the company
 exercise	n|workout,training|the doctor recommended regular exercise	n|task,practice|she did a maths exercise	v|walk|exercise the dog daily
 exercised	v|walked|exercise the dog daily
-exercises	n|workouts,trainings|the doctor recommended regular exercise	n|tasks,practices|she did a maths exercise	v|walks|exercise the dog daily
+exercises	n|workouts|the doctor recommended regular exercise	n|tasks,practices|she did a maths exercise	v|walks|exercise the dog daily
 exercising	v|walking|exercise the dog daily
 exhibition	n|display,show|an exhibition of art
 exhibitions	n|displays,shows|an exhibition of art
@@ -1080,7 +1073,7 @@ fallen	v|dropped|the temperature will fall overnight
 falling	v|dropping|the temperature will fall overnight
 falls	n|autumns|in the fall of 1973	n|declines,slumps|there was a fall in prices	v|drops|the temperature will fall overnight
 fame	n|celebrity,renown|
-families	n|households,kins|he moved his family to Virginia
+families	n|households|he moved his family to Virginia
 family	n|household,kin|he moved his family to Virginia
 famous	a|renowned,celebrated,noted|a famous actor
 fan	n|lover,devotee|a fan of football
@@ -1114,7 +1107,6 @@ featuring	v|including,having|this hotel will feature a pool
 federal	a|national,central|the federal government
 fee	n|charge,cost,payment|there is a small fee for entry
 feedback	n|response,reaction|the feedback from customers
-feedbacks	n|responses,reactions|the feedback from customers
 feel	n|atmosphere,air|the feel of the old town	v|sense,perceive|I feel the rain on my skin
 feeling	v|sensing,perceiving|I feel the rain on my skin
 feels	n|atmospheres,airs|the feel of the old town	v|senses,perceives|I feel the rain on my skin
@@ -1157,7 +1149,7 @@ finding	v|locating,discovering|I cannot find my keys
 finds	v|locates,discovers|I cannot find my keys
 fine	a|good,nice|the weather was fine	a|delicate,thin|fine silk
 finer	a|gooder,nicer|the weather was fine	a|more delicate,thinner|fine silk
-finest	a|goodest,nicest|the weather was fine	a|most delicate,thinnest|fine silk
+finest	a|nicest|the weather was fine	a|most delicate,thinnest|fine silk
 finish	n|end,close|the finish of the race	n|polish,coating|a metallic finish
 finishes	n|ends,closes|the finish of the race	n|polishes,coatings|a metallic finish
 fire	n|blaze,flame|the fire burned all night	v|shoot,discharge|never fire a gun indoors	v|sack,dismiss|the club will fire the manager
@@ -1179,7 +1171,7 @@ fixed	v|repaired,mended|please fix the broken chair
 fixes	v|repairs,mends|please fix the broken chair
 fixing	v|repairing,mending|please fix the broken chair
 flat	a|level,even,smooth|the desk is flat	a|outright,absolute,complete|a flat refusal
-flatter	a|more level,more even,smoother|the desk is flat	a|more outright,more absolute,more complete|a flat refusal
+flatter	a|smoother|the desk is flat
 flexible	a|adaptable,elastic|flexible schedules	a|supple,bendy|flexible hands
 flight	n|trip,journey|we took a long flight to Paris	n|escape|they planned their flight from prison
 flights	n|trips,journeys|we took a long flight to Paris	n|escapes|they planned their flight from prison
@@ -1221,7 +1213,7 @@ forward	r|onward,ahead|they moved forward
 fought	v|argued,struggled|they fight all the time	v|opposed,resisted|fight the plan
 found	v|located,discovered|I cannot find my keys
 foundation	n|base,basis|the foundation of the house
-foundations	n|bases,bases|the foundation of the house
+foundations	n|bases|the foundation of the house
 frame	n|structure,skeleton|the frame of the house	n|build,physique|he had a slim frame	v|set up|they tried to frame the innocent man
 framed	v|set up|they tried to frame the innocent man
 frames	n|structures,skeletons|the frame of the house	n|builds,physiques|he had a slim frame	v|sets up|they tried to frame the innocent man
@@ -1229,13 +1221,13 @@ framing	v|setting up|they tried to frame the innocent man
 free	a|available,spare|I have free time	a|complimentary|free tickets	v|release,liberate|they free the prisoner
 freed	v|released,liberated|they free the prisoner
 freedom	n|liberty,independence|they fought for their freedom
-freedoms	n|liberties,independences|they fought for their freedom
+freedoms	n|liberties|they fought for their freedom
 freeing	v|releasing,liberating|they free the prisoner
-freer	a|more available,sparer|I have free time	a|more complimentary|free tickets
+freer	a|more available,sparer|I have free time
 frees	v|releases,liberates|they free the prisoner
 fresh	a|new,novel,original|fresh ideas	a|crisp,clean|fresh air
-fresher	a|newer,more novel,more original|fresh ideas	a|crisper,cleaner|fresh air
-freshest	a|newest,most novel,most original|fresh ideas	a|crispest,cleanest|fresh air
+fresher	a|newer|fresh ideas	a|crisper,cleaner|fresh air
+freshest	a|newest|fresh ideas	a|crispest,cleanest|fresh air
 friend	n|companion,mate,pal|my friend lives next door
 friendly	a|kind,warm,helpful|friendly advice
 friends	n|companions,mates,pals|my friend lives next door
@@ -1246,10 +1238,8 @@ fronts	v|faces|the house fronts the sea
 fuel	n|petrol,gas|buy some fuel	v|power,feed|fuel the engine
 fuelled	v|powered,feed~fed|fuel the engine
 fuelling	v|powering,feeding|fuel the engine
-fuels	n|petrols,gas|buy some fuel	v|powers,feeds|fuel the engine
+fuels	n|gas|buy some fuel	v|powers,feeds|fuel the engine
 full	a|filled,stuffed|a full glass	a|whole,entire|the full day	a|complete|a full game
-fuller	a|wholer,more entire|the full day	a|more complete|a full game
-fullest	a|wholest,most entire|the full day	a|most complete|a full game
 fully	r|completely,entirely|fully grown
 fun	a|enjoyable,amusing,entertaining|we had a fun day	n|enjoyment,pleasure|for fun we played games
 function	n|role,job|the function of a teacher	v|operate,work|the machine will function well
@@ -1259,9 +1249,9 @@ functions	n|roles,jobs|the function of a teacher	v|operates,works|the machine wi
 fund	n|reserve,savings|a fund for emergencies	v|finance,back|fund the project
 funded	v|financed,backed|fund the project
 funding	v|financing,backing|fund the project
-funds	n|reserves,savingses|a fund for emergencies	v|finances,backs|fund the project
-funnier	a|more comic,more humorous|a funny story	a|stranger,odder,more peculiar|a funny smell
-funniest	a|most comic,most humorous|a funny story	a|strangest,oddest,most peculiar|a funny smell
+funds	n|reserves,savings|a fund for emergencies	v|finances,backs|fund the project
+funnier	a|more humorous|a funny story	a|stranger,odder,more peculiar|a funny smell
+funniest	a|most humorous|a funny story	a|strangest,oddest,most peculiar|a funny smell
 funny	a|amusing,comic,humorous|a funny story	a|strange,odd,peculiar|a funny smell
 further	a|additional,extra|a further example	v|advance,promote,boost|we want to further her career
 furthered	v|advanced,promoted,boosted|we want to further her career
@@ -1316,7 +1306,7 @@ gone	a|lost,missing|the money is gone	a|over,finished|the summer is gone	a|dead,
 good	a|fine,excellent,decent|a good report card	a|honourable,respectable|a good name in town	a|generous,full|gives good measure
 got	v|acquired,obtained,received|we get a new car next week	v|became~become,grew~grown|don't get angry	v|fetched,collected|go and get the bread
 government	n|authorities,administration|the government cut taxes	n|politics|the study of government
-governments	n|authoritieses,administrations|the government cut taxes	n|politicses|the study of government
+governments	n|authorities,administrations|the government cut taxes	n|politics|the study of government
 grab	v|snatch,seize|grab the bag
 grabbed	v|snatched,seized|grab the bag
 grabbing	v|snatching,seizing|grab the bag
@@ -1327,8 +1317,8 @@ grades	n|classes,forms|she is in the top grade	n|qualities,standards|wood of the
 grading	v|marking,scoring,rating|please grade the papers
 graduate	a|postgraduate|she took graduate courses in law
 grand	a|splendid,superb|a grand idea	a|luxurious,sumptuous|a grand hotel	a|fantastic,terrific|a grand time
-grander	a|more splendid,more superb|a grand idea	a|more luxurious,more sumptuous|a grand hotel	a|more fantastic,more terrific|a grand time
-grandest	a|most splendid,most superb|a grand idea	a|most luxurious,most sumptuous|a grand hotel	a|most fantastic,most terrific|a grand time
+grander	a|more splendid|a grand idea	a|more luxurious,more sumptuous|a grand hotel
+grandest	a|most splendid|a grand idea	a|most luxurious,most sumptuous|a grand hotel
 grant	v|allow,give|grant permission	n|award,bursary|a grant for research
 granted	v|allowed,gave~given|grant permission
 granting	v|allowing,giving|grant permission
@@ -1337,8 +1327,8 @@ great	a|big,grand,large|a great house	a|important,outstanding|a great book
 greater	a|bigger,grander,larger|a great house	a|more important|a great book
 greatest	a|biggest,grandest,largest|a great house	a|most important|a great book
 green	a|unripe,raw|fried green tomatoes	n|park|a village green
-greener	a|more unripe,rawer|fried green tomatoes
-greenest	a|most unripe,rawest|fried green tomatoes
+greener	a|rawer|fried green tomatoes
+greenest	a|rawest|fried green tomatoes
 greens	n|parks|a village green
 grew	v|increased,rose|prices will grow fast	v|flourished,thrived|corn will not grow here	v|raised,cultivated|we will grow vegetables
 group	n|bunch,band|we met a group of friends	v|sort,arrange|can you group these shapes
@@ -1412,7 +1402,7 @@ help	v|assist,aid|can you help me carry this table	n|assistance,support|he neede
 helped	v|assisted,aided|can you help me carry this table
 helpful	a|useful,handy,valuable|your advice was helpful
 helping	v|assisting,aiding|can you help me carry this table
-helps	n|assistances,supports|he needed help with his homework	n|assistants,aides|they hired additional help	v|assists,aids|can you help me carry this table
+helps	n|supports|he needed help with his homework	n|assistants,aides|they hired additional help	v|assists,aids|can you help me carry this table
 hence	r|therefore,thus|
 hidden	v|concealed,stashed|hide the key under the mat
 hide	v|conceal,stash|hide the key under the mat
@@ -1439,7 +1429,6 @@ holds	n|grips,grasps|a firm hold on the rope	v|keeps,carries|please hold the box
 holiday	n|break,trip|we took a short holiday
 holidays	n|breaks,trips|we took a short holiday
 home	n|house,residence|her home is by the sea	a|domestic,internal|we sell mostly in the home market
-homer	a|more domestic,more internal|we sell mostly in the home market
 homes	n|houses,residences|her home is by the sea
 hope	n|promise,prospect|there is hope for the future	v|expect,wish|I hope she is well
 hoped	v|expected,wished|I hope she is well
@@ -1463,7 +1452,7 @@ huge	a|enormous,vast|the whale was huge	a|giant,massive|there was a huge crowd
 human	n|person,individual|every human has rights
 humans	n|persons,individuals|every human has rights
 hunt	n|search,hunting|
-hunts	n|searches,huntings|
+hunts	n|searches|
 hurried	v|rushed,dashed|please hurry home
 hurry	v|rush,dash|please hurry home	n|haste,speed|he was in a hurry
 husband	n|spouse|her husband is a doctor
@@ -1476,7 +1465,7 @@ identified	v|recognised,spotted|identify the bird
 identifies	v|recognises,spots|identify the bird
 identify	v|recognise,spot|identify the bird
 identifying	v|recognising,spotting|identify the bird
-identities	n|individualities,characters|you can lose your identity
+identities	n|characters|you can lose your identity
 identity	n|individuality,character|you can lose your identity
 image	n|picture,photograph|she printed the image	n|reputation,profile|the company has a good image
 images	n|pictures,photographs|she printed the image	n|reputations,profiles|the company has a good image
@@ -1523,7 +1512,6 @@ influencing	v|affecting,swaying|the work will influence the painter	v|shaping,de
 influential	a|important,powerful|an influential newspaper
 info	n|details,news|info about the trip
 information	n|facts,details,data|I need more information
-informations	n|factses,detailses,datas|I need more information
 initial	a|first,opening,early|the initial step was hard
 initiative	n|enterprise,drive|she showed great initiative at work	n|plan,scheme|the school launched a new initiative
 initiatives	n|enterprises,drives|she showed great initiative at work	n|plans,schemes|the school launched a new initiative
@@ -1556,7 +1544,6 @@ interior	a|inner,inside,internal|the interior walls are white
 internal	a|inner,interior|internal organs	a|domestic,home|internal politics
 international	a|global,worldwide|international affairs	a|foreign,overseas|international trade
 internet	n|web,net|the internet is down
-internets	n|webs,nets|the internet is down
 interview	n|talk,chat|the interview was broadcast on radio	v|question|the police will interview the witness
 interviewed	v|questioned|the police will interview the witness
 interviewing	v|questioning|the police will interview the witness
@@ -1616,23 +1603,22 @@ lakes	n|ponds|a lake in the park
 land	n|ground,soil|the land had never been ploughed	n|territory,country,region|the plane flew back over land
 lands	n|grounds,soils|the land had never been ploughed	n|territories,countries,regions|the plane flew back over land
 language	n|words,speech|he uttered harsh language
-languages	n|wordses,speeches|he uttered harsh language
+languages	n|words,speeches|he uttered harsh language
 large	a|big,huge,massive|a large city
 larger	a|bigger,huger,more massive|a large city
 largest	a|biggest,hugest,most massive|a large city
 last	a|final,closing|the last chapter
-lastest	a|most final|the last chapter
 late	a|delayed,tardy|I'm late for the plane	a|recent,latest|a late development
-later	a|tardier|I'm late for the plane	a|more recent,more latest|a late development
-latest	a|tardiest|I'm late for the plane	a|most recent,most latest|a late development
+later	a|tardier|I'm late for the plane	a|more recent|a late development
+latest	a|tardiest|I'm late for the plane	a|most recent|a late development
 laugh	v|chuckle,giggle|we laugh at silly jokes
 laughed	v|chuckled,giggled|we laugh at silly jokes
 laughing	v|chuckling,giggling|we laugh at silly jokes
 laughs	v|chuckles,giggles|we laugh at silly jokes
 launch	v|start,begin,open|we will launch the new project
-launched	v|started,began~begun,openned|we will launch the new project
+launched	v|started,began~begun,opened|we will launch the new project
 launches	v|starts,begins,opens|we will launch the new project
-launching	v|starting,beginning,openning|we will launch the new project
+launching	v|starting,beginning,opening|we will launch the new project
 law	n|rule,statute|the law says no
 laws	n|rules,statutes|the law says no
 lead	v|guide,escort|lead the children to school	v|head,run|she will lead the team
@@ -1654,7 +1640,6 @@ led	v|guided,escorted|lead the children to school	v|headed,ran~run|she will lead
 left	v|departed,went~gone|she did not leave until midnight
 legal	a|lawful,legitimate|a legal contract
 legislation	n|law,statute|new legislation
-legislations	n|laws,statutes|new legislation
 length	n|duration,span|the length of the film	n|distance|the length of the road
 lengths	n|durations,spans|the length of the film	n|distances|the length of the road
 letter	n|character|the letter A is the first	n|message,note|I wrote a letter to my aunt
@@ -1663,7 +1648,7 @@ level	a|flat,even,smooth|acres of level farmland	a|horizontal,straight|the table
 levels	n|grades,standards|a high level of care is required
 life	n|existence,being|the complexities of life	n|vitality,energy,vigour|she was full of life	n|history,story|he wrote the life of a king
 lifestyle	n|habits,routine|her lifestyle
-lifestyles	n|habitses,routines|her lifestyle
+lifestyles	n|habits,routines|her lifestyle
 light	a|pale|a light blue sky	v|ignite,kindle|light a candle
 lighter	a|paler|a light blue sky
 lightest	a|palest|a light blue sky
@@ -1693,7 +1678,6 @@ little	a|small,tiny|a little house	a|trivial,petty|a little matter
 littlest	a|smallest,tiniest|a little house	a|most trivial,pettiest|a little matter
 live	a|living,alive|live animals are kept here	v|dwell,reside|they live in a small town
 lived	v|dwelt,resided|they live in a small town
-liver	a|more alive|live animals are kept here
 lives	n|existences,beings|the complexities of life	n|energies|she was full of life	n|histories,stories|he wrote the life of a king	v|dwells,resides|they live in a small town
 living	v|dwelling,residing|they live in a small town
 load	n|cargo,freight|a load of coal	n|weight,burden|a heavy load	v|fill,pack|load the car
@@ -1759,7 +1743,7 @@ maintaining	v|keeping,holding|maintain the peace	v|preserving,conserving|maintai
 maintains	v|keeps,holds|maintain the peace	v|preserves,conserves|maintain the building	v|insists,asserts|maintain that he is right
 maintenance	n|upkeep,care|the maintenance of the garden	n|support,alimony|he pays maintenance to his former wife
 major	a|main,chief,principal|the major road into town	a|serious,important,big|a major decision
-majorities	n|bulks,mosts|the majority of his customers prefer it
+majorities	n|bulks|the majority of his customers prefer it
 majority	n|bulk,most|the majority of his customers prefer it
 make	n|model,brand|what make of car is that	v|produce,create|make a mess in the office
 makes	n|models,brands|what make of car is that	v|produces,creates|make a mess in the office
@@ -1813,7 +1797,7 @@ medicine	n|medication,remedy|take your medicine before bed
 medicines	n|medications,remedies|take your medicine before bed
 medium	a|average,middle|medium size
 meet	v|see,encounter|I will meet you there	v|satisfy,fulfil|this will meet the rules	v|join,converge|the roads meet at the bridge
-meeting	v|seeing,encountering|I will meet you there	v|satisfying,fulfiling|this will meet the rules	v|joining,converging|the roads meet at the bridge
+meeting	v|seeing,encountering|I will meet you there	v|satisfying,fulfilling|this will meet the rules	v|joining,converging|the roads meet at the bridge
 meets	v|sees,encounters|I will meet you there	v|satisfies,fulfils|this will meet the rules	v|joins,converges|the roads meet at the bridge
 memories	n|recalls,remembrances|he had a good memory
 memory	n|recall,remembrance|he had a good memory
@@ -1894,8 +1878,8 @@ natural	a|normal,usual|natural behaviour	a|logical,plausible|a natural explanati
 nature	n|character,temperament|his nature is kind
 natures	n|characters,temperaments|his nature is kind
 near	a|close,nearby,adjacent|our near neighbours are kind
-nearer	a|closer,nearbier,more adjacent|our near neighbours are kind
-nearest	a|closest,nearbiest,most adjacent|our near neighbours are kind
+nearer	a|closer|our near neighbours are kind
+nearest	a|closest|our near neighbours are kind
 nearly	r|almost,virtually|nearly finished	r|about,roughly|nearly ten people
 necessary	a|essential,required|necessary equipment	a|inevitable,unavoidable|the necessary consequences
 need	n|requirement,demand|there is a real need for food	v|require,want|we need more time
@@ -1910,8 +1894,8 @@ netting	v|catching,landing|net a fish
 network	n|web,system|he owned a network of shops	n|mesh,net|a network of rope and wire
 networks	n|webs,systems|he owned a network of shops	n|meshes,nets|a network of rope and wire
 new	a|fresh,modern,unused,latest|new cars	a|original,novel|a new idea
-newer	a|fresher,more modern,more latest|new cars	a|more original,more novel|a new idea
-newest	a|freshest,most modern,most latest|new cars	a|most original,most novel|a new idea
+newer	a|fresher,more modern|new cars
+newest	a|freshest,most modern|new cars
 news	n|word,information|they awaited news of the outcome
 next	a|following,coming|the next day	a|neighbouring,adjacent|in the next room	a|future|our next president
 nice	a|pleasant,fine|nice manners	a|kind,decent|a nice girl
@@ -1944,10 +1928,9 @@ offices	n|bureaus,agencies,departments|the tax office closes at five	n|posts,pos
 official	a|formal|an official letter	a|authorised,approved|an official document
 often	r|frequently,regularly|we often met over a cup of coffee
 oil	n|petroleum|the price of oil rose
-oils	n|petroleums|the price of oil rose
 old	a|elderly,aged|my old father is ill	a|ancient|an old castle	a|former|my old school
-older	a|more elderly|my old father is ill	a|more ancient|an old castle	a|more former|my old school
-oldest	a|most elderly|my old father is ill	a|most ancient|an old castle	a|most former|my old school
+older	a|more ancient|an old castle
+oldest	a|most ancient|an old castle
 ongoing	a|continuing,current|an ongoing problem
 open	a|unlocked|please keep the door open	a|free,vacant|is this seat open	a|frank,honest|he is open about his feelings
 opening	a|first,initial,early|the opening scene of the play	n|gap,space|a small opening between the trees	n|vacancy,chance|there was an opening in the team
@@ -1990,7 +1973,7 @@ packing	v|filling,cramming|pack the boxes
 packs	n|bundles,piles|a pack of cards	v|fills,crams|pack the boxes
 paid	v|settled|please pay the bill today	v|yielded|this account will pay interest yearly
 pain	n|ache,soreness,twinge|she felt a sharp pain in her back	v|hurt,distress|the cold will pain my hands
-pains	n|aches,sorenesses,twinges|she felt a sharp pain in her back	v|hurts,distresses|the cold will pain my hands
+pains	n|aches,twinges|she felt a sharp pain in her back	v|hurts,distresses|the cold will pain my hands
 paint	n|colour|choose a paint for the room	v|coat|we will paint the wall white
 painted	v|coated|we will paint the wall white
 painting	v|coating|we will paint the wall white
@@ -2018,7 +2001,7 @@ participating	v|joining,taking part|we will participate in the race
 particular	a|specific,special,certain|the particular demands of the job
 particularly	r|especially,notably|a particularly gruesome attack
 parties	n|groups,bands,teams|a party to search	n|gatherings,celebrations|we went to a party
-parting	v|separating,spliting|the two friends part at the station
+parting	v|separating,splitting|the two friends part at the station
 partner	n|spouse,mate|my partner works in London
 partners	n|spouses,mates|my partner works in London
 partnership	n|alliance,association|a close partnership with the firm
@@ -2030,7 +2013,7 @@ passed	v|went past~gone past|we will pass the church	v|cleared|she will pass the
 passes	v|goes past|we will pass the church	v|clears|she will pass the exam	v|hands,gives|pass me the salt
 passing	v|going past|we will pass the church	v|clearing|she will pass the exam	v|handing,giving|pass me the salt
 passion	n|love,fondness|a passion for music
-passions	n|loves,fondnesses|a passion for music
+passions	n|loves|a passion for music
 past	a|previous,last|the past week was busy	a|former|my past boss was kind
 path	n|track,trail|the path through the woods	n|route,way|the path to the bridge
 paths	n|tracks,trails|the path through the woods	n|routes,ways|the path to the bridge
@@ -2041,7 +2024,7 @@ pay	n|wages,salary|he spent all his pay	v|settle|please pay the bill today	v|yie
 paying	v|settling|please pay the bill today	v|yielding|this account will pay interest yearly
 payment	n|fee,charge|the payment was late this month
 payments	n|fees,charges|the payment was late this month
-pays	n|wageses,salaries|he spent all his pay	v|settles|please pay the bill today	v|yields|this account will pay interest yearly
+pays	n|wages,salaries|he spent all his pay	v|settles|please pay the bill today	v|yields|this account will pay interest yearly
 peace	n|serenity,calm|they enjoyed the peace of the garden	n|truce,ceasefire|they hoped for peace after the war
 people	n|folk|power to the people
 peoples	n|folks|power to the people
@@ -2053,7 +2036,7 @@ performed	v|carried out,did~done|perform a task	v|achieved,accomplished|perform 
 performing	v|carrying out,doing|perform a task	v|achieving,accomplishing|perform a miracle
 performs	v|carries out,does|perform a task	v|achieves,accomplishes|perform a miracle
 period	n|full stop|put a period at the end	n|era,spell|the period of the war
-periods	n|fulls stop|put a period at the end	n|eras,spells|the period of the war
+periods	n|full stops|put a period at the end	n|eras,spells|the period of the war
 perpetual	a|eternal,permanent|
 person	n|human|one person to do it
 personal	a|private,intimate|keep your personal things here
@@ -2067,13 +2050,13 @@ phones	n|mobiles,telephones|I left my phone at home	v|rings,calls|I will phone y
 phoning	v|ringing,calling|I will phone you tomorrow
 photo	n|picture,snapshot|I took a photo of the dog
 photograph	n|photo,picture|
-photographs	n|photoes,pictures|
+photographs	n|photos,pictures|
 pick	v|choose,select|pick the best apple	n|choice,selection|he was my pick for mayor
 picked	v|chose~chosen,selected|pick the best apple
 picking	v|choosing,selecting|pick the best apple
 picks	n|choices,selections|he was my pick for mayor	v|chooses,selects|pick the best apple
 picture	n|image,photo|they showed us the pictures	n|painting,portrait|a picture on the wall	n|impression,idea|he had a clear picture of himself	n|situation,state|the political picture is favourable
-pictures	n|images,photoes|they showed us the pictures	n|paintings,portraits|a picture on the wall	n|impressions,ideas|he had a clear picture of himself	n|situations,states|the political picture is favourable
+pictures	n|images,photos|they showed us the pictures	n|paintings,portraits|a picture on the wall	n|impressions,ideas|he had a clear picture of himself	n|situations,states|the political picture is favourable
 piece	n|bit,part|a lovely piece of china	n|composition,work|he wrote a piece for piano
 pieces	n|bits,parts|a lovely piece of china	n|compositions,works|he wrote a piece for piano
 place	n|spot,site|a nice place for a picnic	n|property,building|who owns this place	v|put,set,position|place the cup on the table
@@ -2093,7 +2076,7 @@ platforms	n|programmes,policies|their candidate ignored the party platform	n|sta
 play	v|perform,act|he plays Hamlet	n|drama|the play was a success
 played	v|performed,acted|he plays Hamlet
 player	n|athlete,sportsman|a good player
-players	n|athletes,sportsmans|a good player
+players	n|athletes,sportsmen|a good player
 playing	v|performing,acting|he plays Hamlet
 plays	n|dramas|the play was a success	v|performs,acts|he plays Hamlet
 please	v|delight,charm|these colours please the senses
@@ -2108,17 +2091,17 @@ points	n|items,details|a point of information	v|aims,directs|point the gun
 police	v|patrol,guard|police the streets
 polices	v|patrols,guards|police the streets
 policies	n|plans,strategies,approaches|the government policy on tax is clear
-policing	v|patroling,guarding|police the streets
+policing	v|patrolling,guarding|police the streets
 policy	n|plan,strategy,approach|the government policy on tax is clear
 political	a|governmental,civic|political pressure
 pool	n|pond|a pool of water
 pools	n|ponds|a pool of water
 poor	a|impoverished,needy,penniless|the poor artist lived in a garret	a|pitiful,wretched|the poor fellow was ill
-poorer	a|needier,more penniless|the poor artist lived in a garret	a|more pitiful|the poor fellow was ill
-poorest	a|neediest,most penniless|the poor artist lived in a garret	a|most pitiful|the poor fellow was ill
+poorer	a|needier|the poor artist lived in a garret	a|more pitiful|the poor fellow was ill
+poorest	a|neediest|the poor artist lived in a garret	a|most pitiful|the poor fellow was ill
 popular	a|trendy,fashionable|a popular style	a|common,widespread|a popular belief
 population	n|people,residents|the population of the town
-populations	n|peoples,residentses|the population of the town
+populations	n|peoples,residents|the population of the town
 port	n|harbour,dock,haven|the ship sailed into port	a|left|the port side of the ship
 porter	a|lefter|the port side of the ship
 portfolio	n|collection,folder|she showed her portfolio of work
@@ -2188,7 +2171,7 @@ prices	n|costs,charges|what is the price of this bread
 primarily	r|mainly,chiefly|
 primary	a|main,chief,principal|primary goals	a|basic,fundamental|the primary element
 prime	a|chief,main|the prime reason was money	a|best,top|the shop sells prime beef
-primer	a|chiefer,mainer|the prime reason was money	a|bester,topper|the shop sells prime beef
+primer	a|chiefer,mainer|the prime reason was money	a|topper|the shop sells prime beef
 print	n|mark,imprint|I saw a paw print	v|publish|the paper will print the story
 printed	v|published|the paper will print the story
 printing	v|publishing|the paper will print the story
@@ -2311,7 +2294,7 @@ realities	n|truths,facts|the reality of his situation is clear	n|existences,live
 reality	n|truth,fact|the reality of his situation is clear	n|existence,life|the reality of war is grim
 really	r|truly,genuinely|I really like this	r|very,extremely|it was really cold
 reason	n|cause,motive|the reason for the war	n|explanation|there is a good reason for it	n|sense,logic|he lost his reason
-reasons	n|causes,motives|the reason for the war	n|explanations|there is a good reason for it	n|senses,logics|he lost his reason
+reasons	n|causes,motives|the reason for the war	n|explanations|there is a good reason for it	n|senses|he lost his reason
 receive	v|get,obtain|I will receive a gift
 received	v|got,obtained|I will receive a gift
 receives	v|gets,obtains|I will receive a gift
@@ -2412,7 +2395,7 @@ resources	n|assets|a natural resource
 respect	n|regard,sense|it differs in that respect	n|esteem,admiration|he earned respect from all	v|admire,value|I respect his judgement	v|obey,heed|you must respect the rules
 respected	v|admired,valued|I respect his judgement	v|obeyed,heeded|you must respect the rules
 respecting	v|admiring,valuing|I respect his judgement	v|obeying,heeding|you must respect the rules
-respects	n|regards,senses|it differs in that respect	n|esteems,admirations|he earned respect from all	v|admires,values|I respect his judgement	v|obeys,heeds|you must respect the rules
+respects	n|regards,senses|it differs in that respect	n|esteems|he earned respect from all	v|admires,values|I respect his judgement	v|obeys,heeds|you must respect the rules
 respond	v|reply|please respond to the letter	v|react|she will respond to the news
 responded	v|replied|please respond to the letter	v|reacted|she will respond to the news
 responding	v|replying|please respond to the letter	v|reacting|she will respond to the news
@@ -2424,7 +2407,7 @@ responsibility	n|duty,obligation|locking the door is your responsibility
 responsible	a|reliable,sensible|a responsible adult
 rest	n|break,pause|I need a rest	n|remainder,balance|he threw away the rest	v|relax,sleep|rest here
 restaurant	n|cafe,bistro|we ate at a restaurant
-restaurants	n|cafes,bistroes|we ate at a restaurant
+restaurants	n|cafes,bistros|we ate at a restaurant
 rested	v|relaxed,slept|rest here
 resting	v|relaxing,sleeping|rest here
 rests	n|breaks,pauses|I need a rest	n|remainders,balances|he threw away the rest	v|relaxes,sleeps|rest here
@@ -2435,7 +2418,7 @@ returned	v|came back~come back,went back~gone back|she will return home tomorrow
 returning	v|coming back,going back|she will return home tomorrow
 returns	v|comes back,goes back|she will return home tomorrow
 revenue	n|income,earnings|the revenue of the shop
-revenues	n|incomes,earningses|the revenue of the shop
+revenues	n|incomes,earnings|the revenue of the shop
 review	n|critique|a review of the film	v|check,examine|we will review the plans
 reviewed	v|checked,examined|we will review the plans
 reviewing	v|checking,examining|we will review the plans
@@ -2475,7 +2458,6 @@ room	n|space,scope|there is room for improvement
 rooms	n|spaces,scopes|there is room for improvement
 rose	v|ascended,lifted|the balloon will rise
 round	a|circular|a round table
-rounder	a|more circular|a round table
 route	n|path,way|the route to school
 routes	n|paths,ways|the route to school
 royal	a|noble,regal|royal ancestry
@@ -2495,7 +2477,7 @@ safest	a|most secure|keep the money in a safe place
 safeties	n|shelters,refuges|he ran to safety
 safety	n|shelter,refuge|he ran to safety
 said	v|stated|I say what I mean	v|claimed,alleged|they say he is ill	v|supposed,assumed|let us say that he is ill
-salaries	n|wages,earningses,remunerations|
+salaries	n|wages,earnings,remunerations|
 salary	n|wage,earnings,remuneration|
 salt	v|season,spice|salt the soup
 salted	v|seasoned,spiced|salt the soup
@@ -2579,20 +2561,20 @@ self	n|ego,identity|your self is important
 sell	v|stock,trade|the shop will sell shoes
 selling	v|stocking,trading|the shop will sell shoes
 sells	v|stocks,trades|the shop will sell shoes
-selves	n|egoes,identities|your self is important
+selves	n|egos,identities|your self is important
 send	v|post,mail,dispatch|send me your latest results	v|ship,transmit|send the parcel tomorrow
-sending	v|posting,mailing,dispatching|send me your latest results	v|shipping,transmiting|send the parcel tomorrow
+sending	v|posting,mailing,dispatching|send me your latest results	v|shipping,transmitting|send the parcel tomorrow
 sends	v|posts,mails,dispatches|send me your latest results	v|ships,transmits|send the parcel tomorrow
 senior	a|superior,higher|he was a senior officer	a|elder,older|my senior sister is a nurse
 sense	n|feeling,sensation|a sense of smell	n|logic,reason|there is no sense in waiting	v|feel|I sense danger here
 sensed	v|felt|I sense danger here
-senses	n|feelings,sensations|a sense of smell	n|logics,reasons|there is no sense in waiting	v|feels|I sense danger here
+senses	n|feelings,sensations|a sense of smell	n|reasons|there is no sense in waiting	v|feels|I sense danger here
 sensing	v|feeling|I sense danger here
 sent	v|posted,mailed,dispatched|send me your latest results	v|shipped,transmitted|send the parcel tomorrow
 separate	a|distinct,apart|they went their separate ways	v|split,divide|he separated the fighting children
 separated	v|split,divided|he separated the fighting children
 separates	v|splits,divides|he separated the fighting children
-separating	v|spliting,dividing|he separated the fighting children
+separating	v|splitting,dividing|he separated the fighting children
 series	n|sequence,run|a series of accidents	n|serial|we watched a comedy series
 serious	a|earnest,thoughtful|a serious student of history	a|severe,grave,critical|a serious injury	a|weighty,deep|a serious book
 serve	v|act,function|the stump serves as a table	n|service|his serve won the game
@@ -2619,7 +2601,7 @@ shaping	v|moulding,modelling|shape the clay
 share	n|portion,part|he wanted his share in cash	v|split,divide|we share the cake equally
 shared	v|split,divided|we share the cake equally
 shares	n|portions,parts|he wanted his share in cash	v|splits,divides|we share the cake equally
-sharing	v|spliting,dividing|we share the cake equally
+sharing	v|splitting,dividing|we share the cake equally
 sheet	n|page,leaf|a sheet of paper	n|layer,coat|a sheet of ice
 sheets	n|pages,leaves|a sheet of paper	n|layers,coats|a sheet of ice
 ship	v|send,transport|ship the goods
@@ -2678,14 +2660,14 @@ slow	a|sluggish,leisurely|a slow walker
 slower	a|more sluggish,more leisurely|a slow walker
 slowest	a|most sluggish,most leisurely|a slow walker
 small	a|little,tiny,miniature|a small house	a|modest,minor|a small business
-smaller	a|littler,tinier,more miniature|a small house	a|more modest,more minor|a small business
-smallest	a|littlest,tiniest,most miniature|a small house	a|most modest,most minor|a small business
+smaller	a|littler,tinier|a small house	a|more modest|a small business
+smallest	a|littlest,tiniest|a small house	a|most modest|a small business
 smart	a|clever,sharp|a smart child	a|stylish,chic|a smart dress	a|bright,intelligent|smart children
-smarter	a|more clever,sharper|a smart child	a|more stylish,chiccer|a smart dress	a|brighter,more intelligent|smart children
-smartest	a|most clever,sharpest|a smart child	a|most stylish,chiccest|a smart dress	a|brightest,most intelligent|smart children
+smarter	a|more clever,sharper|a smart child	a|more stylish,more chic|a smart dress	a|brighter,more intelligent|smart children
+smartest	a|most clever,sharpest|a smart child	a|most stylish,most chic|a smart dress	a|brightest,most intelligent|smart children
 smooth	a|even,level,flat|a smooth road	a|steady,easy|a smooth stride	a|soft,silky|smooth skin
-smoother	a|more even,more level,flatter|a smooth road	a|steadier,easier|a smooth stride	a|softer,silkier|smooth skin
-smoothest	a|most even,most level,flattest|a smooth road	a|steadiest,easiest|a smooth stride	a|softest,silkiest|smooth skin
+smoother	a|flatter|a smooth road	a|steadier,easier|a smooth stride	a|softer,silkier|smooth skin
+smoothest	a|flattest|a smooth road	a|steadiest,easiest|a smooth stride	a|softest,silkiest|smooth skin
 sneak	v|creep,slip|sneak into the room
 sneaking	v|creeping,slipping|sneak into the room
 sneaks	v|creeps,slips|sneak into the room
@@ -2698,7 +2680,6 @@ soft	a|gentle,muted|soft music	a|delicate,tender|soft hands
 softer	a|gentler|soft music	a|more delicate,more tender|soft hands
 softest	a|gentlest|soft music	a|most delicate,most tender|soft hands
 software	n|programme,app|install the software on your phone
-softwares	n|programmes,apps|install the software on your phone
 sold	v|stocked,traded|the shop will sell shoes
 solely	r|exclusively,only|
 solid	a|firm,hard,dense|ice is solid	a|sound,reliable|a solid argument
@@ -2781,7 +2762,6 @@ stare	v|gaze,gape|don't stare at people
 stared	v|gazed,gaped|don't stare at people
 stares	v|gazes,gapes|don't stare at people
 staring	v|gazing,gaping|don't stare at people
-starrer	a|topper|a star performer
 stars	n|aces,champions|the star of the team
 start	n|beginning,outset|they got an early start	n|jolt,jump|he awoke with a start	v|begin,commence,set out|who will start
 started	v|began~begun,commenced,set out|who will start
@@ -2806,7 +2786,7 @@ stepped	v|trodden,stamped|step on the brake
 stepping	v|treading,stamping|step on the brake
 steps	n|measures,actions|the police took steps to reduce crime	n|paces,strides|he took a step forward	n|stairs,rungs|he paused on the bottom step	v|treads,stamps|step on the brake
 stock	a|standard,usual|it is a stock item	n|supply,store|the shop has a stock of shoes	n|shares|they bought stock in the firm
-stocks	n|supplies,stores|the shop has a stock of shoes	n|shareses|they bought stock in the firm
+stocks	n|supplies,stores|the shop has a stock of shoes	n|shares|they bought stock in the firm
 stone	n|pebble,rock|a stone on the path
 stones	n|pebbles,rocks|a stone on the path
 stood	v|bore~borne,tolerated|I cannot stand the noise
@@ -2942,10 +2922,10 @@ tested	v|checked,tried|test the water first
 testing	v|checking,trying|test the water first
 tests	n|exams,examinations|she passed her maths test	n|trials,experiments|they ran a test on the engine	v|checks,tries|test the water first
 text	n|words,wording|the text of the letter	n|book,volume|the text is in its tenth edition
-texts	n|wordses,wordings|the text of the letter	n|books,volumes|the text is in its tenth edition
+texts	n|words,wordings|the text of the letter	n|books,volumes|the text is in its tenth edition
 theme	n|topic,subject,idea|the theme of the talk was love
 themes	n|topics,subjects,ideas|the theme of the talk was love
-therapies	n|treatments,counsellings|she will start therapy next week
+therapies	n|treatments|she will start therapy next week
 therapy	n|treatment,counselling|she will start therapy next week
 therefore	r|hence,thus,so|the rain fell, therefore the match is off
 thing	n|object,item|what is that thing on the shelf	n|matter,affair|that is a serious thing
@@ -3004,7 +2984,7 @@ tracking	v|following,trailing|we track the deer across the field
 tracks	n|trails,paths|we followed the track of the deer	v|follows,trails|we track the deer across the field
 trade	n|craft,profession|he learned his trade	n|dealings,business|I had no further trade with him	v|deal,sell|they trade in wool
 traded	v|dealt,sold|they trade in wool
-trades	n|crafts,professions|he learned his trade	n|dealingses,businesses|I had no further trade with him	v|deals,sells|they trade in wool
+trades	n|crafts,professions|he learned his trade	n|dealings,businesses|I had no further trade with him	v|deals,sells|they trade in wool
 trading	v|dealing,selling|they trade in wool
 traditional	a|conventional,customary,established|traditional history is taught here
 train	v|coach,prepare|train the team	v|teach,discipline|train the dog
@@ -3028,7 +3008,7 @@ treat	v|handle|treat the patient kindly
 treated	v|handled|treat the patient kindly
 treating	v|handling|treat the patient kindly
 treatment	n|therapy,remedy|the treatment cured his cough	n|handling|fair treatment of staff matters
-treatments	n|therapies,remedies|the treatment cured his cough	n|handlings|fair treatment of staff matters
+treatments	n|therapies,remedies|the treatment cured his cough
 treats	v|handles|treat the patient kindly
 trial	n|experiment|the trial of the new drug was a success
 trials	n|experiments|the trial of the new drug was a success
@@ -3087,7 +3067,7 @@ usually	r|normally,generally|she is usually late
 valuable	a|precious,priceless|a valuable diamond	a|useful,helpful|valuable advice
 value	n|worth,price|the value of gold has risen	v|prize,treasure|I value your friendship deeply	v|estimate,assess|we will value the house next week
 valued	v|prized,treasured|I value your friendship deeply	v|estimated,assessed|we will value the house next week
-values	n|worths,prices|the value of gold has risen	v|prizes,treasures|I value your friendship deeply	v|estimates,assesses|we will value the house next week
+values	n|prices|the value of gold has risen	v|prizes,treasures|I value your friendship deeply	v|estimates,assesses|we will value the house next week
 valuing	v|prizing,treasuring|I value your friendship deeply	v|estimating,assessing|we will value the house next week
 varieties	n|ranges,assortments,mixtures|a variety of foods	n|diversities,variations|the variety of his work is amazing
 variety	n|range,assortment,mixture|a variety of foods	n|diversity,variation|the variety of his work is amazing
@@ -3105,7 +3085,7 @@ village	n|hamlet|a village in the hills
 villages	n|hamlets|a village in the hills
 violence	n|brutality,aggression|the police stopped the violence
 vision	n|sight,eyesight|his vision is poor	n|dream,image|she had a vision of the future
-visions	n|sights,eyesights|his vision is poor	n|dreams,images|she had a vision of the future
+visions	n|sights|his vision is poor	n|dreams,images|she had a vision of the future
 visit	v|tour,see|we will visit the museum on Friday
 visited	v|toured,saw~seen|we will visit the museum on Friday
 visiting	v|touring,seeing|we will visit the museum on Friday
@@ -3116,7 +3096,7 @@ voiced	v|expressed,stated|she will voice her opinion
 voices	n|sounds,tones|her voice was loud and clear	v|expresses,states|she will voice her opinion
 voicing	v|expressing,stating|she will voice her opinion
 volume	n|amount,quantity|the volume of water was high	n|book|she has a volume of poetry	n|loudness|turn down the volume
-volumes	n|amounts,quantities|the volume of water was high	n|books|she has a volume of poetry	n|loudnesses|turn down the volume
+volumes	n|amounts,quantities|the volume of water was high	n|books|she has a volume of poetry
 vote	n|ballot,poll|they cast a vote
 votes	n|ballots,polls|they cast a vote
 wait	n|delay,hold|a long wait	v|stay|wait in the queue
@@ -3136,7 +3116,7 @@ warm	a|mild,balmy|warm weather	a|friendly,kind|she gave us a warm welcome
 warmer	a|milder,balmier|warm weather	a|friendlier,kinder|she gave us a warm welcome
 warmest	a|mildest,balmiest|warm weather	a|friendliest,kindest|she gave us a warm welcome
 warring	v|fighting,battling|they war against the enemy
-wars	n|conflicts,fightings|the war lasted five years	v|fights,battles|they war against the enemy
+wars	n|conflicts|the war lasted five years	v|fights,battles|they war against the enemy
 waste	n|rubbish,refuse|put the waste in the bin	v|squander,fritter|don't waste your money	a|barren|they crossed the waste land
 wasted	v|squandered,frittered|don't waste your money
 wastes	n|refuses|put the waste in the bin	v|squanders,fritters|don't waste your money
@@ -3170,12 +3150,12 @@ white	a|snowy|a white Christmas
 whiter	a|snowier|a white Christmas
 whole	a|entire,total,complete|she gave her whole attention	a|healthy,sound|she was whole again
 wide	a|broad,extensive|wide roads	a|open,round|stared with wide eyes
-wider	a|broader,more extensive|wide roads	a|more open,rounder|stared with wide eyes
-widest	a|broadest,most extensive|wide roads	a|most open,roundest|stared with wide eyes
+wider	a|broader,more extensive|wide roads	a|rounder|stared with wide eyes
+widest	a|broadest,most extensive|wide roads	a|roundest|stared with wide eyes
 wife	n|spouse|his wife is kind
 wild	a|crazy,frantic,mad|wild talk	a|untamed,feral|wild geese
-wilder	a|crazier,more frantic,madder|wild talk	a|more feral|wild geese
-wildest	a|craziest,most frantic,maddest|wild talk	a|most feral|wild geese
+wilder	a|crazier,more frantic,madder|wild talk
+wildest	a|craziest,most frantic,maddest|wild talk
 win	v|earn,gain|she hopes to win a prize	v|beat,defeat|we will win against Leeds
 wind	v|curve,twist|the road will wind around the lake	v|coil,roll|wind the rope round your arm
 winded	v|curved,twisted|the road will wind around the lake	v|coiled,rolled|wind the rope round your arm
@@ -3203,7 +3183,7 @@ work	n|job,employment|many people have no work	n|labour,effort|hard work pays of
 working	v|functioning,operating,running|the machine will not work
 works	n|jobs|many people have no work	n|labours,efforts|hard work pays off	v|functions,operates,runs|the machine will not work
 workshop	n|studio,shop,works|the workshop is at the back of the house
-workshops	n|studios,shops,workses|the workshop is at the back of the house
+workshops	n|studios,shops,works|the workshop is at the back of the house
 world	n|earth,globe|he sailed around the world	a|global|they want world peace	n|realm,field|the world of sport
 worlds	n|earths,globes|he sailed around the world	n|realms,fields|the world of sport
 worldwide	a|global,universal|worldwide fame
@@ -3218,9 +3198,9 @@ wrote	v|composed,pent,drafted|please write a letter to her
 wrought	v|functioned,operated,ran~run|the machine will not work
 yellow	a|golden|the field was full of yellow flowers
 young	a|youthful,junior|young people love music	a|new,fresh|the young corn is ready
-younger	a|more youthful,more junior|young people love music	a|newer,fresher|the young corn is ready
-youngest	a|most youthful,most junior|young people love music	a|newest,freshest|the young corn is ready
+younger	a|more youthful|young people love music	a|newer,fresher|the young corn is ready
+youngest	a|most youthful|young people love music	a|newest,freshest|the young corn is ready
 youth	n|childhood|in my youth I loved football	n|young people|the youth of today love music
-youths	n|youngs people|the youth of today love music
+youths	n|young people|the youth of today love music
 zone	n|area,district|a safety zone
 zones	n|areas,districts|a safety zone

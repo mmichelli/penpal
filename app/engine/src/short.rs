@@ -11,6 +11,20 @@ const MEANT: &[&str] = &[
     "wyd", "yolo",
 ];
 
+/// Right words that the dictionary lacks, or knows only as an American one.
+const RIGHT: &[&str] = &[
+    "barbeque", "barbeques", "benefitted", "benefitting", "biodiesel", "biofuel", "biofuels", "biogas", "bootcamp",
+    "bootcamps", "cardstock", "chai", "chakra", "chakras", "chillies", "coworking", "crore", "crores", "cybercrime",
+    "dependant", "dependants", "doggie", "doggies", "dreamed", "ebook", "ebooks", "ecommerce", "elearning", "esports",
+    "eyeshadow", "eyeshadows", "fairtrade", "fairytale", "fairytales", "focussed", "focussing", "fulfilled",
+    "fulfilling", "gelato", "glamping", "goodie", "goodies", "graphene", "helpdesk", "homestay", "improv",
+    "infrastructures", "innings", "lakh", "lakhs", "masala", "matchday", "mixtape", "mixtapes", "multifunctional",
+    "paneer", "paver", "pavers", "pharma", "photoshoot", "photoshoots", "playmaker", "printable", "printables",
+    "prosecco", "psychosocial", "reflux", "refocussed", "roundtable", "signup", "signups", "soya", "storyline",
+    "storylines", "tahini", "telehealth", "timeframe", "timeframes", "treehouse", "treehouses", "videographer",
+    "voiceover", "voiceovers", "webpage", "webpages", "wellbeing", "whitepaper", "winemaking", "wishlist", "wishlists",
+];
+
 /// Slang that the dictionary lacks. Not here, since they are slips in ordinary words more often: "owt" (two), "fam" (farm), "oof" (of).
 const SLANG: &[&str] = &[
     "afk", "bae", "bants", "bougie", "boujee", "brekkie", "bruh", "bruv", "bussin", "cheugy", "coulda", "coz", "cuz", "deffo", "defo",
@@ -65,7 +79,7 @@ fn meant(word: &str) -> bool {
     let small = word.to_lowercase();
     let after_first: String = word.chars().skip(1).collect();
     let evenly = word == word.to_uppercase() || after_first == after_first.to_lowercase();
-    evenly && (MEANT.contains(&&small[..]) || SLANG.contains(&&small[..]))
+    evenly && (MEANT.contains(&&small[..]) || SLANG.contains(&&small[..]) || RIGHT.contains(&&small[..]))
 }
 
 fn only_a_capital(letters: &[char], found: &Found) -> bool {
@@ -109,5 +123,13 @@ mod tests {
         for text in ["Bring fruit, i.e. apples and pears.", "Bring a snack, e.g. an apple."] {
             assert_eq!(told(text), [], "{text}");
         }
+    }
+
+    #[test]
+    fn right_words_are_left_alone() {
+        for text in ["She fulfilled her dream.", "I dreamed of a treehouse.", "We focussed on wellbeing.", "It is a fulfilling job."] {
+            assert!(crate::Engine::default().check(text, None).is_empty(), "{text}");
+        }
+        assert!(!crate::Engine::default().check("She fulfiled it.", None).is_empty());
     }
 }

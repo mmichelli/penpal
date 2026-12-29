@@ -111,6 +111,11 @@ onmessage = event => {
     try { turned = take(engine.turned(...told(rest.join('\n')))); } catch {}
     return say('turned', `${rest[1]}\n${turned}`);
   }
+  if (what === 'passive') {
+    let found = '';
+    try { found = take(engine.passives(...told(rest.slice(1).join('\n')))); } catch {}
+    return say('passives', `${rest[0]}\n${found}`);
+  }
   const about = rest[0], line = rest.slice(1).join('\n');
   if (what === 'all') return other.postMessage({ about, line, texts: take(engine.texts(...told(line))) });
   answer(() => `${about}\n${take(engine.check(...told(line)))}`);

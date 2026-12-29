@@ -89,6 +89,8 @@ fn main() {
                 let _ = to_model.send((about, line));
                 true
             }
+            // Only the page on the web asks who did it so far.
+            "turn" | "passive" => true,
             _ => to_rules.send(Ask::Check { about, line }).is_ok(),
         };
         if !sent {

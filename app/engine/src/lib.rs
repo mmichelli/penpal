@@ -127,6 +127,12 @@ impl Engine {
         [units(passive.start), units(passive.end), own, new].join(&PART.to_string())
     }
 
+    /// Every "was broken" whose sentence could say who did it: where that stands, and the sentence. One a line.
+    pub fn passives(&self, text: &str) -> String {
+        let units = |letters: usize| text.chars().take(letters).map(char::len_utf16).sum::<usize>().to_string();
+        voice::passives(text).iter().map(|p| [p.said.0, p.said.1, p.start, p.end].map(units).join(" ")).collect::<Vec<_>>().join("\n")
+    }
+
     /// The same as text, with places counted as a browser counts them.
     pub fn told(&mut self, text: &str, read: Option<Vec<Vec<Fix>>>) -> String {
         let mut places = vec![0];
@@ -315,6 +321,16 @@ pub unsafe extern "C" fn turned(at: *mut u8, long: usize) -> *mut u8 {
     given(ENGINE.with_borrow(|e| e.turned(text, place, who)))
 }
 
+/// Which sentences could say who did it.
+///
+/// # Safety
+/// `at` came from `room(long)`.
+#[no_mangle]
+pub unsafe extern "C" fn passives(at: *mut u8, long: usize) -> *mut u8 {
+    let text = taken(at, long);
+    given(ENGINE.with_borrow(|e| e.passives(&String::from_utf8_lossy(&text))))
+}
+
 /// What the model has to read for a text, a line each.
 ///
 /// # Safety
@@ -440,5 +456,13 @@ mod tests {
         assert_eq!(apostrophe::missing("A hows is good.", &names).len(), 1);
         names = Table::parse("names\nhows = hows\n");
         assert!(apostrophe::missing("A hows is good.", &names).is_empty());
+    }
+
+    #[test]
+    fn every_passive_is_found_where_it_stands() {
+        let engine = Engine::default();
+        assert_eq!(engine.passives("🫐 We came. The window was broken. I was tired. The cake was eaten by the dog."), "23 33 12 34\n57 66 48 78");
+        assert_eq!(engine.passives("The window was broken."), "11 21 0 22");
+        assert_eq!(engine.passives("The boys broke it."), "");
     }
 }

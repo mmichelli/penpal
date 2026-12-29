@@ -108,7 +108,7 @@ fn obey(mut w: World, move cmds: web.Cmds<EditorMsg>) {
             order(mut w, rest)
         } else if one.kind == web.CMD_PORT && head == "engine" {
             let part = rest.split("\n")
-            if part.len() < 3 || part[0] == "names" || part[0] == "turn" { continue }
+            if part.len() < 3 || part[0] == "names" || part[0] == "turn" || part[0] == "passive" { continue }
             let about = part[1].split(" ")
             // The model reads one at a time, and of what waits for it only the newest.
             if w.waits.len() > 1 { let _ = w.waits.remove(0) catch { _ => return } }
@@ -329,4 +329,28 @@ test "who did it is only offered where something is or was" {
     hear(mut w, "at", "4 4 0 text")
     does(mut w, .WhoDid)
     assert w.page.doer.line == NONE
+}
+
+test "a passive is marked, a tap on it asks who did it, and it can be left as it is" {
+    let w = with_checker()
+    write(mut w, "The cup was broken. I am here.", 30)
+    let id = w.page.lines[0].id
+    rest(mut w)
+    let wrote = w.page.lines[0].wrote
+    // An old answer counts for nothing.
+    hear(mut w, "passives", "$id ${wrote + 9}\n8 18 0 19")
+    assert w.page.lines[0].passives.is_empty()
+    hear(mut w, "passives", "$id $wrote\n8 18 0 19")
+    assert w.page.lines[0].passives.len() == 1
+    assert w.page.left == 0
+    hear(mut w, "tap", "3 3 0 text")
+    assert w.page.doer.line == NONE
+    hear(mut w, "tap", "12 12 0 text")
+    assert w.page.doer.line == id
+    hear(mut w, "turned", "\n0\u{1f}19\u{1f}\u{1f}")
+    does(mut w, .Fine)
+    assert w.page.doer.line == NONE
+    assert w.page.lines[0].passives.is_empty()
+    hear(mut w, "passives", "$id $wrote\n8 18 0 19")
+    assert w.page.lines[0].passives.is_empty()
 }

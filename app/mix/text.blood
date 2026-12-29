@@ -22,6 +22,9 @@ pub const ALL: u8 = 3
 
 @derive(Copy, Eq) pub struct Hit { start: u64, end: u64 }
 
+/// "was broken", in a sentence that could say who did it, and that sentence. Not a mistake.
+@derive(Copy) pub struct Passive { start: u64, end: u64, from: u64, to: u64 }
+
 pub struct Line {
     id: u64
     /// Goes up when the line or its marks change, so the page draws only that line again.
@@ -36,6 +39,9 @@ pub struct Line {
     shown: Vec<u64> = []
     /// Where the words somebody looks for are.
     hits: Vec<Hit> = []
+    passives: Vec<Passive> = []
+    /// For which words those were asked for: the same as `wrote`.
+    turned: u64 = 0
 }
 
 pub fn units(text: str) -> u64 {
@@ -111,6 +117,15 @@ pub fn rewrite(mut line: Line, text: str, rev: u64) {
     for k in 0..still.len() {
         for j in line.shown { if line.found[j].was == still[k].was && !shown.contains(k) { shown.push(k) } }
     }
+    let kept = Vec.new<Passive>()
+    for one in line.passives {
+        if one.end < from || (one.end == from && !after) {
+            kept.push(one)
+        } else if one.start > to || (one.start == to && !before) {
+            kept.push(Passive { start: one.start + long - line.long, end: one.end + long - line.long, from: one.from, to: one.to })
+        }
+    }
+    line.passives = move kept
     line.found = move still
     line.shown = move shown
     line.hits = []

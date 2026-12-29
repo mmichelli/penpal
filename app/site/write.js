@@ -10,7 +10,7 @@ let tell = () => {};
 // Light behind the words: what may be wrong, what is looked for, and what is read aloud.
 // An older browser has none. Then a tap on the word still helps.
 const lights = {};
-if ('highlights' in CSS) for (const name of ['hit', 'now', 'sentence', 'spoken', 'spelling', 'grammar', 'marks', 'open']) CSS.highlights.set(name, lights[name] = new Highlight());
+if ('highlights' in CSS) for (const name of ['hit', 'now', 'sentence', 'spoken', 'spelling', 'grammar', 'marks', 'passive', 'open']) CSS.highlights.set(name, lights[name] = new Highlight());
 const lit = new WeakMap();
 const part = (line, start, end) => ({ startContainer: line.firstChild, startOffset: +start, endContainer: line.firstChild, endOffset: +end });
 function unlight(line) { for (const [name, range] of lit.get(line) || []) lights[name].delete(range); }

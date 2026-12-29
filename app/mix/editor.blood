@@ -181,7 +181,7 @@ pub const NONE: u64 = 0xffffffff
     Version(u64), Versions, GoBack, Install
     Find, Seek, With, Whole, Caps, SeekNext, SeekBack, Replace, ReplaceAll, Replacing
     Key, FindKey, WithKey, GiveBack
-    Others, Swap(u64, u64), WhoDid, Did, DidKey, ByOne(u64), Turn
+    Others, Swap(u64, u64), WhoDid, Did, DidKey, ByOne(u64), Turn, Fine
 }
 
 /// How long after the last key the words are looked at. Erle's own editor waits 150 ms; here nothing shows while somebody still writes.
@@ -1235,6 +1235,7 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
             return true
         }
         .Turn => return turn_round(mut s, mut cmds)
+        .Fine => return leave_doer(mut s, mut cmds)
         .DidKey => {
             let k = web.KeyEvent.parse(ev.value)
             if k.key != "Enter" || k.composing { return key(mut s, ev, mut cmds) }
@@ -1493,8 +1494,8 @@ pub fn editor_hear(mut s: Editor, move event: web.HostEvent, mut cmds: web.Cmds<
     match event {
         .Port(p) => match p.event {
             "typed" => typed(mut s, p.data, mut cmds)
-            "at" => moved(mut s, p.data, false, mut cmds)
-            "tap" => moved(mut s, p.data, true, mut cmds)
+            "at" => went_to(mut s, p.data, false, mut cmds)
+            "tap" => went_to(mut s, p.data, true, mut cmds)
             "seen" => {
                 let part = p.data.split(" ")
                 if part.len() == 2 {
@@ -1535,6 +1536,7 @@ pub fn editor_hear(mut s: Editor, move event: web.HostEvent, mut cmds: web.Cmds<
             }
             "others" => hear_others(mut s, p.data)
             "turned" => hear_doer(mut s, p.data)
+            "passives" => hear_passives(mut s, p.data)
             "install" => {
                 s.install = p.data.clone()
                 s.panel == .More
@@ -1543,6 +1545,7 @@ pub fn editor_hear(mut s: Editor, move event: web.HostEvent, mut cmds: web.Cmds<
             "found" => {
                 told(mut s, p.data)
                 read_on(mut s, mut cmds)
+                ask_passives(mut s, p.data, mut cmds)
                 if s.busy { return false }
                 let place = if open_mark(s).is_some() { open_place(s) } else { NONE }
                 show(mut s)
@@ -1791,19 +1794,89 @@ pub const DOERS: Vec<str> = ["I", "We", "They"]
 const BEING: Vec<str> = ["is", "are", "am", "was", "were", "be", "been", "being", "isn't", "aren't", "wasn't", "weren't"]
 
 /// The line of the caret, and where that begins, when it may hold a sentence that does not say who did it. The checker knows.
+fn has_being(text: str) -> bool {
+    for word in small(text).replace("’", "'").split(" ") { if BEING.contains(word) { return true } }
+    false
+}
+
 pub fn may_turn(s: Editor) -> Option<(u64, u64)> {
     if s.caret != s.until || !has_rules(s) { return Option.None }
     let start: u64 = 0
     for i in 0..s.lines.len() {
         if s.caret <= start + s.lines[i].long {
-            for word in small(s.lines[i].text).replace("’", "'").split(" ") {
-                if BEING.contains(word) { return .Some((i, start)) }
-            }
-            return Option.None
+            return if has_being(s.lines[i].text) { .Some((i, start)) } else { Option.None }
         }
         start += s.lines[i].long + 1
     }
     Option.None
+}
+
+/// Which sentences in the line that was read just now could say who did it. Asked once for the same words.
+fn ask_passives(mut s: Editor, data: str, mut cmds: web.Cmds<EditorMsg>) {
+    let id = number(data.split(" ")[0], NONE)
+    for i in 0..s.lines.len() {
+        if s.lines[i].id != id || s.lines[i].read == NOT_READ || s.lines[i].turned == s.lines[i].wrote { continue }
+        s.lines[i].turned = s.lines[i].wrote
+        if has_being(s.lines[i].text) {
+            cmds.port("engine", "passive\n$id ${s.lines[i].wrote}\n${s.lines[i].text}")
+        } else { s.lines[i].passives = [] }
+        return
+    }
+}
+
+/// How a sentence that is fine as it is stands in the list of what was left.
+fn fine(sentence: str) -> str { "passive ${sentence}" }
+
+/// Where they stand: the words for what was done, and the sentence around them.
+fn hear_passives(mut s: Editor, data: str) -> bool {
+    let rows = data.split("\n")
+    let about = rows[0].split(" ")
+    if about.len() < 2 { return false }
+    for i in 0..s.lines.len() {
+        if s.lines[i].id != number(about[0], NONE) || s.lines[i].wrote != number(about[1], NONE) { continue }
+        let all = Vec.new<Passive>()
+        for row in rows {
+            let part = row.split(" ")
+            if part.len() < 4 { continue }
+            let one = Passive { start: number(part[0], 0), end: number(part[1], 0), from: number(part[2], 0), to: number(part[3], 0) }
+            if one.end <= s.lines[i].long && !s.kept.contains(fine(cut(s.lines[i].text, one.from, one.to))) { all.push(one) }
+        }
+        s.lines[i].passives = move all
+        s.turn += 1
+        s.lines[i].rev = s.turn
+        return true
+    }
+    false
+}
+
+/// The caret went somewhere else. A tap on words that are marked as passive asks who did it.
+fn went_to(mut s: Editor, data: str, tap: bool, mut cmds: web.Cmds<EditorMsg>) -> bool {
+    let changed = moved(mut s, data, tap, mut cmds)
+    if !tap || s.open_line != NONE || s.until > s.caret { return changed }
+    let start: u64 = 0
+    let on = false
+    for line in s.lines {
+        for one in line.passives { if s.caret >= start + one.start && s.caret <= start + one.end { on = true } }
+        start += line.long + 1
+    }
+    if on { open_doer(mut s, mut cmds) || changed } else { changed }
+}
+
+/// The sentence is fine as it is, and is not marked again.
+fn leave_doer(mut s: Editor, mut cmds: web.Cmds<EditorMsg>) -> bool {
+    s.kept.push(fine(s.doer.was))
+    cmds.storage_set("write.kept", std.text.join(s.kept, "\n"))
+    for i in 0..s.lines.len() {
+        let left = Vec.new<Passive>()
+        for one in s.lines[i].passives { if !s.kept.contains(fine(cut(s.lines[i].text, one.from, one.to))) { left.push(one) } }
+        if left.len() != s.lines[i].passives.len() {
+            s.lines[i].passives = move left
+            s.turn += 1
+            s.lines[i].rev = s.turn
+        }
+    }
+    s.doer = Doer {}
+    true
 }
 
 fn open_doer(mut s: Editor, mut cmds: web.Cmds<EditorMsg>) -> bool {
