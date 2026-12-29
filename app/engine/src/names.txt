@@ -66,7 +66,7 @@ Telenor
 Norrøna
 Freia
 Elkjøp
-Coop
+?Coop
 Norwegian Air
 Schibsted
 Hurtigruten
@@ -153,3 +153,166 @@ GCSE
 ?Agnieszka
 ?Wojciech
 ?Piotr
+# From Wikidata, read through (see ../names)
+BuzzFeed
+?DeepL
+MyHeritage
+NordVPN
+W3Schools
+Wattpad
+WinRAR
+Behance
+Canon PowerShot
+CBeebies
+CoverGirl
+?DeWALT
+Don Quijote
+Esso
+Grundig
+?Huggies
+K'Nex
+KitchenAid
+Lonsdale
+McCafé
+Pantene
+Play-Doh
+?Quorn
+Vespa
+?Vicks
+WHSmith
+Webtoon
+?Zumba
+?Aviva
+BrewDog
+?Colman's
+Ineos
+Lloyds Bank
+NatWest
+Ocado
+Superdry
+SwiftKey
+YouGov
+Alfa Romeo
+?Dacia
+AirAsia
+?BioNTech
+ByteDance
+Carlsberg
+CrossFit
+Ericsson
+GoPro
+Maersk
+McAfee
+OnePlus
+PepsiCo
+Petronas
+Sanyo
+Square Enix
+Applebee's
+Cornetto
+Ferrero Rocher
+Häagen-Dazs
+Krispy Kreme
+Maltesers
+McVitie's
+Tim Hortons
+Wagamama
+BioShock
+RuneScape
+Scooby-Doo
+?iBook
+?Aker
+?Amedia
+AutoStore
+Avinor
+Clas Ohlson
+Figgjo
+Hennig-Olsen
+Norsk Hydro
+Norsk Tipping
+Norske Skog
+Nordlys
+Norvegia
+Orkla
+RiksTV
+SalMar
+Tomra
+TVNorge
+Adobe InDesign
+JetBlue
+Ecosia
+Couchsurfing
+?Janne
+?Kai
+?Adil
+?Alfons
+?Andrzej
+?Artur
+?Aziz
+?Bernhard
+?Eberhard
+?Eduard
+?Edvin
+?Francesco
+?Friedrich
+?Georg
+?Gerhard
+?Hassan
+?Ivar
+?Jens
+?Kamil
+?Karim
+?Knut
+?Konstantin
+?Marko
+?Ronaldo
+?Samir
+?Simeon
+?Teodor
+?Valdemar
+?Werner
+?Zoran
+?A'isha
+?Adelina
+?Adina
+?Agata
+?Aleksandra
+?Alessia
+?Alida
+?Alina
+?Amira
+?Aneta
+?Anja
+?Antonina
+?Arabella
+?Ariana
+?Charlotta
+?Dalia
+?Daniela
+?Daria
+?Dominika
+?Edita
+?Eleonora
+?Elina
+?Gerda
+?Gisela
+?Ivana
+?Jelena
+?Joana
+?Judit
+?Kamila
+?Karolina
+?Katarina
+?Katja
+?Katrin
+?Marianna
+?Mathilde
+?Mirjam
+?Monika
+?Renata
+?Silvana
+?Simona
+?Svetlana
+?Tanja
+?Tekla
+?Zora

@@ -101,7 +101,7 @@ mod tests {
     fn a_name_is_right_as_it_is_written() {
         for text in [
             "I paid with Vipps.", "We shop at Rema 1000 and Aldi.", "Lidl's bread is good.", "I drank a Coca-Cola.", "Mohammed and Sigrid met Jakob.",
-            "I watched NRK on my PS5.", "The M&S sandwich was good.", "She works at DNB.", "We took the EMT course.", "The next bus is late.",
+            "I watched NRK on my PS5.", "The M&S sandwich was good.", "She works at DNB.", "We ate at Wagamama.", "Maltesers are nice.", "We took the EMT course.", "The next bus is late.",
         ] {
             assert_eq!(told(text), [], "{text}");
         }
@@ -121,8 +121,15 @@ mod tests {
     }
 
     #[test]
+    fn every_name_is_there_once() {
+        let all: Vec<&str> = include_str!("names.txt").lines().filter(|line| !line.is_empty() && !line.starts_with('#')).collect();
+        assert_eq!(super::names().len(), all.len());
+        assert!(all.iter().all(|name| name.split(' ').count() <= super::LONGEST));
+    }
+
+    #[test]
     fn small_letters_are_not_changed_where_it_is_a_word() {
-        for text in ["I ate a kiwi.", "My boots are wet.", "Who is next?"] {
+        for text in ["I ate a kiwi.", "We have a chicken coop.", "My boots are wet.", "Who is next?"] {
             assert_eq!(told(text), [], "{text}");
         }
     }

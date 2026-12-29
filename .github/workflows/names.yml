@@ -1,0 +1,50 @@
+# Once a month: well-known names from Wikidata that Penpal still calls a mistake, as an issue for somebody to read.
+# Nothing is added by itself: who says yes puts the line into app/engine/src/names.txt.
+name: New names
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 3 * *"
+permissions:
+  contents: read
+  issues: write
+jobs:
+  names:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            app/engine/target
+          key: names-${{ hashFiles('app/engine/Cargo.lock', 'app/engine/*.patch', 'app/engine/get-*.sh', 'app/engine/src/**') }}
+          restore-keys: names-
+      - name: The checker, without the model
+        run: cd app/engine && ./get-erle.sh && ./get-parts.sh && cargo build --profile quick --bin penpal-checker
+      - name: Ask Wikidata
+        # One list that does not come is not a reason to leave out the others.
+        run: python3 app/engine/names/fetch.py answers || echo "::warning::not every list came"
+      - name: What Penpal does not know
+        run: |
+          python3 app/engine/names/pick.py answers app/engine/target/quick/penpal-checker > new.txt
+          cat new.txt
+      - name: Say so
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -s new.txt ] || { echo "Nothing new."; exit; }
+          {
+            echo "Penpal calls these names a mistake. Those that are wanted go into \`app/engine/src/names.txt\`, the others into \`app/engine/names/refused.txt\`, so that they are not suggested again."
+            echo
+            echo "With \`?\` before it, a name is a word as well, or close to one: it is left alone, but small letters are not changed."
+            echo
+            echo '```'
+            head -c 50000 new.txt
+            echo '```'
+            echo
+            echo "From [Wikidata](https://www.wikidata.org), free for anyone to use (CC0)."
+          } > body.md
+          open=$(gh issue list --state open --search "in:title New names for Penpal" --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then gh issue edit "$open" --body-file body.md; else gh issue create --title "New names for Penpal" --body-file body.md; fi

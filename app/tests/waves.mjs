@@ -9,9 +9,14 @@ const press = async (key, code) => {
 for (const dark of [false, true]) {
   await b.fresh(720, 520, false, dark, 2);
   await b.run(`at("text").focus(); document.execCommand("insertText", false, "Yesterday my freind went too the shop. I dont know wear it is, but its a verry nice place and he liked it.")`);
-  for (let i = 0; i < 100 && !(await size('spelling') && await size('grammar') && await size('marks')); i++) await sleep(100);
-  await sleep(900);
-  const many = [await size('spelling'), await size('grammar'), await size('marks')];
+  // The rules answer first, and the model may still change the marks: they are counted when nothing has changed for three seconds.
+  let many = [], still = 0;
+  for (let i = 0; i < 150 && still < 30; i++) {
+    await sleep(100);
+    const now = [await size('spelling'), await size('grammar'), await size('marks')];
+    still = now.every(Boolean) && `${now}` === `${many}` ? still + 1 : 0;
+    many = now;
+  }
   check('each kind has its colour', many.every(Boolean), `${many}`);
   if (pictures) await b.shot(`${pictures}/waves-${dark ? 'dark' : 'light'}.png`);
   await press('F8', 119);
