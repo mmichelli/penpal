@@ -69,6 +69,9 @@ pub struct Doer {
     who: str = ""
     own: str = ""
     new: str = ""
+    /// "Who broke the window?", and "was broken".
+    asks: str = "Who did it?"
+    said: str = ""
     came: bool = false
 }
 
@@ -1908,6 +1911,10 @@ fn hear_doer(mut s: Editor, data: str) -> bool {
     s.doer.end = number(part[1], 0)
     s.doer.own = part[2].clone()
     s.doer.new = part[3].clone()
+    if part.len() > 5 {
+        s.doer.asks = part[4].clone()
+        s.doer.said = part[5].clone()
+    }
     let was = ""
     for line in s.lines { if line.id == s.doer.line { was = cut(line.text, s.doer.start, s.doer.end) } }
     s.doer.was = move was

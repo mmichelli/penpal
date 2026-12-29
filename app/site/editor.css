@@ -194,6 +194,7 @@ td { padding: 6px 0; }
 .offers { display: flex; flex-wrap: wrap; gap: 6px; }
 .offers button { padding: 6px 12px; min-height: 40px; border: 1px solid var(--line); font-size: 18px; font-weight: 600; }
 .doer .row { margin-bottom: 10px; }
+.doer label { display: block; margin: 14px 2px 0; font-weight: 600; }
 .doer .offers + .sense, .doer .offers + p { margin-top: 10px; }
 #turn { text-align: left; }
 .offers button:focus-visible { outline: 2px solid var(--ask); outline-offset: -2px; }

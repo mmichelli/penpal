@@ -116,7 +116,7 @@ impl Engine {
     }
 
     /// The sentence that holds this place, turned round so that it says who did it: where it is, who it says did it, and
-    /// the new one. That is empty while nobody has said who. Nothing at all comes for a sentence that can't be turned round.
+    /// the new one, what to ask, and the words that are passive. The new one is empty while nobody has said who. Nothing at all comes for a sentence that can't be turned round.
     pub fn turned(&self, text: &str, place: usize, who: &str) -> String {
         let letters = |units: usize| text.chars().scan(0, |at, c| { *at += c.len_utf16(); Some(*at) }).take_while(|at| *at <= units).count();
         let units = |letters: usize| text.chars().take(letters).map(char::len_utf16).sum::<usize>().to_string();
@@ -124,7 +124,8 @@ impl Engine {
         let own = passive.who.clone().unwrap_or_default();
         let who = if own.is_empty() { who.trim() } else { &own };
         let new = if who.is_empty() { String::new() } else { passive.by(who) };
-        [units(passive.start), units(passive.end), own, new].join(&PART.to_string())
+        let said = text.chars().skip(passive.said.0).take(passive.said.1 - passive.said.0).collect();
+        [units(passive.start), units(passive.end), own, new, passive.asks(), said].join(&PART.to_string())
     }
 
     /// Every "was broken" whose sentence could say who did it: where that stands, and the sentence. One a line.
@@ -444,8 +445,8 @@ mod tests {
     #[test]
     fn a_sentence_is_turned_round_where_it_stands() {
         let told = |place, who| Engine::default().turned("🫐 It fell. The cup was broken.", place, who).replace(PART, "|");
-        assert_eq!(told(20, "Tom"), "12|31||Tom broke the cup.");
-        assert_eq!(told(20, ""), "12|31||");
+        assert_eq!(told(20, "Tom"), "12|31||Tom broke the cup.|Who broke the cup?|was broken");
+        assert_eq!(told(20, ""), "12|31|||Who broke the cup?|was broken");
         assert_eq!(told(4, "Tom"), "");
     }
 

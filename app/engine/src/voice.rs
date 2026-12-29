@@ -555,6 +555,19 @@ fn is_one(who: &str) -> bool {
 }
 
 impl Passive {
+    /// What to ask: "Who broke the window?" Of a long sentence only the first of it, where that says enough.
+    pub fn asks(&self) -> String {
+        const UNFINISHED: &[&str] = &["given", "made", "called", "named", "required", "referred", "assigned", "considered", "expected", "asked", "allowed", "forced", "supposed", "believed", "used", "needed", "put", "left", "freaked"];
+        let ask = |rest: String| {
+            let whole = Passive { lead: String::new(), rest, ..self.clone() }.by("who");
+            format!("{}?", whole.trim_end_matches(['.', '!', '…', ' ']))
+        };
+        let fits = |q: &String| !self.what.is_empty() && q.chars().count() <= 60;
+        let whole = Some(ask(self.rest.clone())).filter(fits);
+        let first = || Some(ask(String::new())).filter(fits).filter(|_| !UNFINISHED.contains(&self.verb.done.as_str()));
+        whole.or_else(first).unwrap_or_else(|| "Who did it?".into())
+    }
+
     /// The sentence with someone who does it.
     pub fn by(&self, who: &str) -> String {
         let who = who.trim();
@@ -674,5 +687,20 @@ mod tests {
         let p = passive(text, 15).unwrap();
         assert_eq!(text[p.start..p.end], *"The window was broken.");
         assert_eq!(passive(text, 36), None);
+    }
+
+    #[test]
+    fn it_asks_in_the_words_of_the_sentence() {
+        for (text, asks) in [
+            ("The window was broken.", "Who broke the window?"),
+            ("In June, the houses were not counted.", "Who did not count the houses?"),
+            ("The report must be finished by Friday.", "Who must finish the report by Friday?"),
+            ("Two men have been killed.", "Who has killed two men?"),
+            ("The room is being painted.", "Who is painting the room?"),
+            ("The two letters were sent in connection with the case that began in the old town last week.", "Who sent the two letters?"),
+            ("He was given permission to go home early on the last day before the long holiday.", "Who did it?"),
+        ] {
+            assert_eq!(passive(text, 0).map(|p| p.asks()).as_deref(), Some(asks), "{text}");
+        }
     }
 }

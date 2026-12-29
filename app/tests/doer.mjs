@@ -24,7 +24,7 @@ for (const [wide, high, phone, dark] of [[1200, 760, false, false], [412, 860, t
   await b.fresh(wide, high, phone, dark, 2);
   await ask('We came home. The window was broken when we came.', 20);
   await until('#doer');
-  check(`${name}: it asks who did it`, (await card()).startsWith('Who did it?'), await card());
+  check(`${name}: it asks who did it`, /^Passive was broken does not say who did it\. Who broke the window( when we came)?\?/.test(await card()), await card());
   if (pictures) await b.shot(`${pictures}/doer-ask-${name}.png`);
   await b.run('document.querySelector("#doer").focus()');
   await b.type('the boys');
@@ -52,7 +52,7 @@ if (pictures) await b.shot(`${pictures}/doer-marked.png`);
 const spot = await b.run(`(() => { const r = [...CSS.highlights.get('passive')][0], range = new Range(); range.setStart(r.startContainer, r.startOffset); range.setEnd(r.endContainer, r.endOffset); const box = range.getBoundingClientRect(); return [box.x + box.width / 2, box.y + box.height / 2]; })()`);
 await b.click(...spot);
 await until('#doer');
-check('a tap on it asks who did it', (await card()).startsWith('Who did it?'), await card());
+check('a tap on it asks who did it', /^Passive was broken does not say who did it\. Who broke the window( when we came)?\?/.test(await card()), await card());
 if (pictures) await b.shot(`${pictures}/doer-tapped.png`);
 await b.key('Escape');
 await b.run('at("text").focus(); at("text").select()');

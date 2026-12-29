@@ -4,7 +4,7 @@ use std::io::BufRead;
 fn main() {
     for line in std::io::stdin().lock().lines().map_while(Result::ok) {
         match engine::voice::passive(&line, 0) {
-            Some(p) => println!("{}\t{}", p.who.as_deref().unwrap_or("?"), p.by(p.who.as_deref().unwrap_or("SOMEONE"))),
+            Some(p) => println!("{}\t{}\t{}", p.who.as_deref().unwrap_or("?"), p.by(p.who.as_deref().unwrap_or("SOMEONE")), p.asks()),
             None => println!("-"),
         }
     }
