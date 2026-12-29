@@ -1,0 +1,132 @@
+/// What stands beside a marked word: why, and what it could be instead. Words that sound alike are cards with a drawing: "Which one?"
+namespace window
+
+const HELP: f32 = 312.0
+const DRAWING: f32 = 76.0
+/// From one card to the next.
+const APART: f32 = 6.0
+const PAD: f32 = 12.0
+
+/// The words on the cards of a mark: what could be meant, and what was written.
+fn on_cards(s: mix.Editor, m: mix.Mark) -> Vec<str> {
+    let out = Vec.new<str>()
+    if !mix.pictured(s, m) { return move out }
+    for offer in m.offers { out.push(offer.clone()) }
+    out.push(m.was.clone())
+    move out
+}
+
+/// A card with a word: how high it is, and what is in it.
+struct Card { word: str, means: Vec<str>, drawn: u64, wrote: bool, pick: u64, high: f32 }
+
+const WORD_HIGH: f32 = 28.0
+const MEANS_HIGH: f32 = 23.0
+const NOTE_HIGH: f32 = 19.0
+
+fn cards_of(d: Desk, mut v: ui.View<Msg>, m: mix.Mark, w: f32) -> Vec<Card> {
+    let out = Vec.new<Card>()
+    let drawn = mix.pictured(d.editor, m)
+    let words_in = if drawn { on_cards(d.editor, m) } else { m.offers.clone() }
+    let room = w - LEFT * 2.0 - DRAWING - GAP
+    for i in 0..words_in.len() {
+        let at = if drawn { mix.picture(d.editor, words_in[i]) } else { mix.NONE }
+        let means = if at == mix.NONE { Vec.new<str>() } else { lines_of(mut v, d.editor.pictures[at].meaning, normal(BODY), room) }
+        let wrote = drawn && i == m.offers.len()
+        let says = WORD_HIGH + means.len().to_f32() * MEANS_HIGH + if wrote { NOTE_HIGH } else { 0.0 }
+        out.push(Card { word: words_in[i].clone(), means, drawn: at, wrote, pick: i, high: if drawn { std.num.max<f32>(says, DRAWING) + 20.0 } else { WORD_HIGH + 20.0 } })
+    }
+    move out
+}
+
+fn cards_high(cards: Vec<Card>) -> f32 {
+    let all: f32 = 0.0
+    for c in cards { all += c.high + APART }
+    std.num.max<f32>(0.0, all - APART)
+}
+
+/// The first is the likely one, and has the blue edge. To choose what was written is to leave it.
+fn choices(d: Desk, mut v: ui.View<Msg>, p: Paint, m: mix.Mark, cards: Vec<Card>, w: f32) {
+    let likely = v.style(ui.Style { radius: ROUND, border_w: 2.0, border: .Some(p.ask), bg: .Some(clear()), hover_bg: .Some(p.hover) })
+    let other = v.style(ui.Style { radius: ROUND, border_w: 1.0, border: .Some(p.line), bg: .Some(clear()), hover_bg: .Some(p.hover) })
+    let drawn = mix.pictured(d.editor, m)
+    let room = w - LEFT * 2.0 - if drawn { DRAWING + GAP } else { 0.0 }
+    v.col("choices", ui.Box { w: .Fixed(w), h: .Hug, gap: APART }) { mut v =>
+        for c in cards {
+            v.row("card-${c.pick}", ui.Box { style: if c.pick == 0 && m.sure { likely } else { other }, w: .Fixed(w), h: .Fixed(c.high), gap: GAP, align: .Center, pad: ui.Insets.xy(LEFT, 0.0) }) { mut v =>
+                if drawn { picture(d, mut v, "drawing", if c.drawn == mix.NONE { "" } else { drawing_name(d, c.drawn) }, DRAWING) }
+                let high = WORD_HIGH + c.means.len().to_f32() * MEANS_HIGH + if c.wrote { NOTE_HIGH } else { 0.0 }
+                v.stack("says", ui.Box { w: .Fixed(room), h: .Fixed(high) }) { mut v =>
+                    let _ = if c.word.is_empty() { say(mut v, "Take it out", 0.0, 0.0, WORD_HIGH, strong(WORD), p.ink) } else { lit(mut v, p, m, c.word, 0.0, 0.0, WORD_HIGH, WORD) }
+                    let y = WORD_HIGH
+                    for line in c.means {
+                        let _ = say(mut v, line, 0.0, y, MEANS_HIGH, normal(BODY), p.soft)
+                        y += MEANS_HIGH
+                    }
+                    if c.wrote { let _ = say(mut v, "You wrote this", 0.0, y, NOTE_HIGH, normal(NOTE), p.soft) }
+                }
+            }
+            v.on_click(.Tell(if c.wrote { .Leave } else { .Take(c.pick) }))
+        }
+    }
+}
+
+/// What else can be done with a word than changing it.
+fn others_row(d: Desk, mut v: ui.View<Msg>, p: Paint, m: mix.Mark) {
+    if !mix.pictured(d.editor, m) { small_item(d, mut v, p, "leave", mix.IGNORE, "Ignore", .Leave) }
+    if m.kind == "spelling" { small_item(d, mut v, p, "own", mix.BOOK, "Add to dictionary", .Own) }
+}
+
+/// As a line in a list, but side by side: closer, and only as wide as its words.
+fn small_item(d: Desk, mut v: ui.View<Msg>, p: Paint, key: str, path: str, name: str, msg: mix.EditorMsg) {
+    let look = v.style(ui.Style { radius: ROUND, bg: .Some(clear()), hover_bg: .Some(p.hover) })
+    let ink = v.style(ui.Style { color: .Some(p.ink), font: normal(15.0) })
+    v.row(key, ui.Box { style: look, w: .Hug, h: .Fixed(ROW), gap: 8.0, align: .Center, pad: ui.Insets.xy(10.0, 0.0) }) { mut v =>
+        icon(d, mut v, path, .Soft, ICON)
+        v.text("name", name, ink)
+    }
+    v.on_click(.Tell(msg))
+}
+
+fn has_others(d: Desk, m: mix.Mark) -> bool { m.kind == "spelling" || !mix.pictured(d.editor, m) }
+
+/// The reason, where the question "Which one?" is the heading.
+fn under_heading(d: Desk, m: mix.Mark) -> str { if mix.pictured(d.editor, m) && m.why != "Easy to mix up" && !m.why.ends_with(".") { m.why.clone() } else { "" } }
+
+fn help_high(d: Desk, m: mix.Mark, cards: Vec<Card>) -> f32 {
+    PAD * 2.0 + 40.0 + (if under_heading(d, m).is_empty() { 0.0 } else { 30.0 }) + cards_high(cards) + if has_others(d, m) { ROW + APART } else { 0.0 }
+}
+
+fn help(d: Desk, mut v: ui.View<Msg>, p: Paint, m: mix.Mark, cards: Vec<Card>) {
+    let look = floats(mut v, p)
+    let title = v.style(ui.Style { color: .Some(p.ink), font: strong(TITLE) })
+    let w = HELP - PAD * 2.0
+    v.col("help", ui.Box { style: look, w: .Fixed(HELP), h: .Fixed(help_high(d, m, cards)), pad: ui.Insets.all(PAD) }) { mut v =>
+        v.row("top", ui.Box { w: .Fixed(w + 6.0), h: .Fixed(40.0), align: .Center }) { mut v =>
+            v.text_box("why", if mix.pictured(d.editor, m) { "Which one?" } else { mix.reason(m) }, .Fill, .Hug, title)
+            if mix.last_fix(d.editor) != mix.NONE { icon_button(d, mut v, p, "unfix", "Undo the last fix", mix.UNDO, .Soft, 22.0, 36.0, false, .Unfix(mix.last_fix(d.editor))) }
+            if d.editor.left > 1 || d.editor.some {
+                icon_button(d, mut v, p, "before", "The one before", mix.BACK, .Soft, 22.0, 36.0, false, .Before)
+                icon_button(d, mut v, p, "on", "Next", mix.ON, .Soft, 22.0, 36.0, false, .Next)
+            }
+        }
+        let why = under_heading(d, m)
+        if !why.is_empty() { v.stack("reason", ui.Box { w: .Fill, h: .Fixed(30.0) }) { mut v => let _ = say(mut v, why, 0.0, -2.0, 24.0, normal(BODY), p.soft) } }
+        choices(d, mut v, p, m, cards, w)
+        if has_others(d, m) { v.row("others", ui.Box { w: .Fill, h: .Fixed(ROW + APART), align: .End }) { mut v => others_row(d, mut v, p, m) } }
+    }
+}
+
+test "a drawing is made in the colours of the window" {
+    let points = points_of(icon_svg("M0 12h24", .Blue, 20.0, false), 24)
+    assert points.len() == 24 * 24 * 4
+    let middle = (12 * 24 + 12) * 4
+    assert points[middle] == 0x24 && points[middle + 1] == 0x68 && points[middle + 2] == 0xB8 && points[middle + 3] > 150
+}
+
+test "every icon can be drawn" {
+    for i in icons() {
+        let any = false
+        for b in points_of(icon_svg(i.path, i.tone, i.size, true), 24) { if b > 0 { any = true } }
+        assert any
+    }
+}

@@ -1,30 +1,25 @@
-/// How the window looks: the paper with its words, the waves under them, the help beside a word, and a row of buttons.
+/// The page: the text with the waves under it, and round it the few things that can be done. See grid.blood for what they are made of.
 namespace window
 
-/// The colours are those of the web page: see ../../site/editor.css.
-struct Paint { paper: ui.Color, card: ui.Color, ink: ui.Color, soft: ui.Color, line: ui.Color, chosen: ui.Color, spelling: ui.Color, grammar: ui.Color, marks: ui.Color }
-
-fn rgb(c: u32) -> ui.Color { ui.Color.from_rgb(c, 1.0) }
-
-fn paint_of(dark: bool) -> Paint {
-    if dark {
-        Paint { paper: rgb(0x1D1B18), card: rgb(0x292622), ink: rgb(0xE8E1D5), soft: rgb(0xA89F90), line: rgb(0x3D3830), chosen: rgb(0x6B3A4A), spelling: rgb(0xF2705C), grammar: rgb(0xF0CB6A), marks: rgb(0xB49AF5) }
-    } else {
-        Paint { paper: rgb(0xFBF8F1), card: rgb(0xFFFFFF), ink: rgb(0x2B2620), soft: rgb(0x6E6558), line: rgb(0xE6DFD1), chosen: rgb(0xFBDDE3), spelling: rgb(0xA8201A), grammar: rgb(0xBC7C00), marks: rgb(0x6B4BB8) }
-    }
-}
-
-fn hue(p: Paint, m: mix.Mark) -> ui.Color { if m.kind == "grammar" { p.grammar } else if m.kind == "marks" { p.marks } else { p.spelling } }
-
-/// Inter, in the three weights that are used. Without it the letters are those of the system.
-const PLAIN: u8 = ui.FACE_USER
-const FIRM: u8 = ui.FACE_USER + 1u8
-const HEAVY: u8 = ui.FACE_USER + 2u8
-
 const SIZES: [f32; 6] = [18.0, 20.0, 23.0, 26.0, 30.0, 36.0]
-const BAR: f32 = 64.0
-const EDGE: f32 = 28.0
-const CARD: f32 = 312.0
+
+/// The space at each side of the text.
+const EDGE: f32 = 24.0
+/// From this width on there is a margin at the right of the text for what was found, so that help never lies over the words.
+const ROOMY: f32 = 1080.0
+
+/// Where the text stands. In a wide window it stands where it stands, also when the list at the right is opened.
+struct Place { list: f32, margin: bool, left: f32, room: f32, air: f32 }
+
+fn place_of(d: Desk, w: f32, h: f32) -> Place {
+    let list = if d.editor.panel == .Review { std.num.min<f32>(SIDE, (w * 0.5).round()) } else { 0.0 }
+    let margin = w >= ROOMY
+    let room = std.num.min<f32>(long_lines(d), w - EDGE * 2.0 - if margin { SIDE } else { list })
+    let spare = w - room - EDGE * 2.0
+    let left = if margin { std.num.min<f32>(spare / 2.0, spare - SIDE) } else { (spare - list) / 2.0 }
+    let air: f32 = if h <= 520.0 { 64.0 } else if w <= 760.0 { 76.0 } else { std.num.max<f32>(88.0, h * 0.14) }
+    Place { list, margin, left: (left + EDGE).round(), room, air: air.round() }
+}
 
 fn high_of(d: Desk) -> f32 { (size_of(d) * [1.5f32, 1.75, 2.1][std.num.min(d.editor.look.space, 2)]).round() }
 fn long_lines(d: Desk) -> f32 { size_of(d) * [27.0f32, 32.0, 38.0][std.num.min(d.editor.look.wide, 2)] }
@@ -77,7 +72,7 @@ fn top_for(d: Desk, caret_y: f32, high: f32, room: f32, all: f32) -> f32 {
     let top = d.top
     if d.follow || d.seek {
         if caret_y + high * 2.0 > top + room { top = caret_y + high * 2.0 - room }
-        if caret_y - high < top { top = caret_y - high }
+        if caret_y - high < top + BAR { top = caret_y - high - BAR }
     }
     std.num.max<f32>(0.0, std.num.min<f32>(top, std.num.max<f32>(0.0, all - room)))
 }
@@ -104,12 +99,11 @@ fn led(text: str, wide: Wide, rows: Vec<Row>, caret: u64, key: ui.KeyIn, ctrl: b
     place_at(text, wide, rows[to], ends_line(text, rows[to]), x)
 }
 
-fn paper(d: Desk, mut v: ui.View<Msg>, p: Paint, w: f32, h: f32) {
+fn paper(d: Desk, mut v: ui.View<Msg>, p: Paint, at: Place, w: f32, h: f32) {
     let size = size_of(d)
-    let font = ui.Font.sized(size, PLAIN)
+    let font = normal(size)
     let high = high_of(d)
-    let room = std.num.min<f32>(w - EDGE * 2.0, long_lines(d))
-    let left = ((w - room) / 2.0).round()
+    let (room, left) = (at.room, at.left)
     let text = d.box.text.clone()
     let wide = wide_of(mut v, text, font)
     let rows = rows_of(text, wide, room)
@@ -125,17 +119,18 @@ fn paper(d: Desk, mut v: ui.View<Msg>, p: Paint, w: f32, h: f32) {
     }
     let found = d.editor.find
     if d.seek && d.editor.panel == .Find && found.at > 0 { seen = row_at(rows, mix.byte_at(text, found.start)) }
-    let top = top_for(d, seen.to_f32() * high, high, h - EDGE, rows.len().to_f32() * high + high)
-    let down = EDGE - top
-    let first = (top / high).to_u64()
+    // Below the last line there is air, so that nobody writes at the very foot of the window.
+    let all = at.air + rows.len().to_f32() * high + h * 0.55
+    let top = top_for(d, at.air + seen.to_f32() * high, high, h, all)
+    let down = at.air - top
+    let first = (std.num.max<f32>(0.0, top - at.air) / high).to_u64()
     let first_row = if first > 0 { first - 1 } else { 0 }
     let last = std.num.min(rows.len(), first_row + (h / high).to_u64() + 4)
     let clip = v.style(ui.Style { clip_children: true })
-    let (card_x, card_y, card) = (left, 0.0f32, false)
     v.stack("paper", ui.Box { w: .Fixed(w), h: .Fixed(h), style: clip }) { mut v =>
         let (low, top_end) = (d.box.low(), d.box.high())
         if text.is_empty() {
-            let _ = v.paint_text("Write here", ui.PaintText { at: ui.Rect.new(left + 4.0, down, room, high), color: p.soft, font })
+            let _ = v.paint_text("Write here…", ui.PaintText { at: ui.Rect.new(left, down, room, high), color: p.soft, font })
         }
         for i in first_row..last {
             let r = rows[i]
@@ -144,7 +139,7 @@ fn paper(d: Desk, mut v: ui.View<Msg>, p: Paint, w: f32, h: f32) {
             if low < top_end && low <= r.end && top_end > r.at {
                 let a = exact(mut v, text, wide, r, std.num.max(low, r.at), font)
                 let z = if top_end > r.end { x_at(text, wide, r, r.end) + size * 0.3 } else { exact(mut v, text, wide, r, top_end, font) }
-                let _ = v.paint_rect(ui.PaintRect { at: ui.Rect.new(left + a, y, std.num.max<f32>(2.0, z - a), high), fill: p.chosen })
+                let _ = v.paint_rect(ui.PaintRect { at: ui.Rect.new(left + a, y, std.num.max<f32>(2.0, z - a), high), fill: p.selection })
             }
             if r.line < d.editor.lines.len() {
                 let line = d.editor.lines[r.line]
@@ -155,7 +150,7 @@ fn paper(d: Desk, mut v: ui.View<Msg>, p: Paint, w: f32, h: f32) {
                     let from = exact(mut v, text, wide, r, std.num.max(a, r.at), font)
                     let to = exact(mut v, text, wide, r, std.num.min(z, r.end), font)
                     let now = found.at > 0 && a == mix.byte_at(text, found.start)
-                    let _ = v.paint_rect(ui.PaintRect { at: ui.Rect.new(left + from - 1.0, y + high * 0.12, to - from + 2.0, high * 0.76), fill: if now { p.chosen } else { p.line }, radius: 4.0 })
+                    let _ = v.paint_rect(ui.PaintRect { at: ui.Rect.new(left + from - 1.0, y + high * 0.12, to - from + 2.0, high * 0.76), fill: if now { p.now } else { p.hit }, radius: 4.0 })
                 }
             }
             // Only the paragraph with the caret stands out, if that was asked for.
@@ -188,7 +183,8 @@ fn paper(d: Desk, mut v: ui.View<Msg>, p: Paint, w: f32, h: f32) {
                     if a < r.end && z > r.at {
                         let from = left + exact(mut v, text, wide, r, std.num.max(a, r.at), font)
                         let to = left + exact(mut v, text, wide, r, std.num.min(z, r.end), font)
-                        wave(mut v, from, to, y + high * 0.5 + size * 0.52, if open { 3.2 } else { 1.8 }, hue(p, m))
+                        if open { let _ = v.paint_rect(ui.PaintRect { at: ui.Rect.new(from, y + high * 0.5 - size * 0.62, to - from, size * 1.24), fill: tint(p.paper, hue(p, m), 0.14) }) }
+                        wave(mut v, from, to, y + high * 0.5 + size * 0.52, if open { 2.4 } else { 1.5 }, hue(p, m))
                     }
                 }
             }
@@ -197,26 +193,31 @@ fn paper(d: Desk, mut v: ui.View<Msg>, p: Paint, w: f32, h: f32) {
             let r = rows[here]
             let x = exact(mut v, text, wide, r, d.box.caret, font)
             let y = down + here.to_f32() * high
-            let _ = v.paint_rect(ui.PaintRect { at: ui.Rect.new(left + x - 1.0, y + high * 0.14, 2.0, high * 0.72), fill: p.ink })
+            let _ = v.paint_rect(ui.PaintRect { at: ui.Rect.new(left + x - 1.0, y + high * 0.14, 2.0, high * 0.72), fill: p.ask })
             if !d.composing.is_empty() { let _ = v.paint_text(d.composing, ui.PaintText { at: ui.Rect.new(left + x + 2.0, y, room, high), color: p.soft, font }) }
         }
         // With the list open, its help is there.
         if d.editor.panel != .Review && mix.open_mark(d.editor) is .Some(open) {
             let (i, k, _start) = open
             let m = d.editor.lines[i].found[k]
-            // Under the word, or over it where there is no room.
-            let r = row_at(rows, open_at)
-            let y = down + r.to_f32() * high
-            let tall = 96.0 + choices_high(d.editor, m, 44.0)
-            let x = std.num.max<f32>(12.0, std.num.min<f32>(left + x_at(text, wide, rows[r], open_at) - 14.0, w - CARD - 12.0))
-            let under = y + high + 8.0
-            let place = if under + tall <= h { under } else if y - tall - 4.0 > 0.0 { y - tall - 4.0 } else { std.num.max<f32>(8.0, h - tall - 8.0) }
-            help(d, mut v, p, m, x, place)
+            let y = down + row_at(rows, open_at).to_f32() * high
+            let cards = cards_of(d, mut v, m, HELP - PAD * 2.0)
+            let tall = help_high(d, m, cards)
+            let x = left + room + EDGE
+            let place = std.num.max<f32>(CHECKS_TOP + CHECKS + 12.0, std.num.min<f32>(y - 8.0, h - tall - AWAY))
+            // Without a margin it is under the word, or over it where there is no room.
+            if !at.margin {
+                let word = x_at(text, wide, rows[row_at(rows, open_at)], open_at)
+                x = std.num.max<f32>(AWAY, std.num.min<f32>(left + word - LEFT, w - HELP - AWAY))
+                let under = y + high + 8.0
+                place = if under + tall <= h { under } else if y - tall - 4.0 > BAR { y - tall - 4.0 } else { std.num.max<f32>(BAR, h - tall - AWAY) }
+            }
+            over(mut v, "beside", x, place) { mut v => help(d, mut v, p, m, cards) }
         }
     }
     let page = std.num.max<u64>(1, (h / high).to_u64() - 1)
     let caret = d.box.caret
-    let whole = rows.len().to_f32() * high + high - h + EDGE
+    let whole = all - h
     v.on_input { move e =>
         match e.kind {
             .Text { text: new } => .Send(.Did { act: .Text(new.clone()), top })
@@ -235,24 +236,75 @@ fn paper(d: Desk, mut v: ui.View<Msg>, p: Paint, w: f32, h: f32) {
     }
 }
 
-/// Why the word is marked, and what it could be instead.
-fn help(d: Desk, mut v: ui.View<Msg>, p: Paint, m: mix.Mark, x: f32, y: f32) {
-    let card = v.style(ui.Style { bg: .Some(p.card), radius: 12.0, border_w: 1.0, border: .Some(p.line), shadow_blur: 24.0, shadow_dy: 6.0, shadow_alpha: 0.16 })
-    let quiet = v.style(ui.Style { color: .Some(p.soft), font: ui.Font.sized(15.0, PLAIN), radius: 8.0, bg: .Some(p.card), hover_bg: .Some(p.paper), pad: ui.Insets.all(8.0) })
-    let word = v.style(ui.Style { color: .Some(p.ink), font: ui.Font.sized(20.0, HEAVY), radius: 8.0, bg: .Some(p.card), hover_bg: .Some(p.paper), pad: ui.Insets.all(8.0), text_align: .Some(.Left) })
-    let why = v.style(ui.Style { color: .Some(p.soft), font: ui.Font.sized(15.0, PLAIN), pad: ui.Insets.all(8.0) })
-    let clear = v.style(ui.Style { blocks_input: false })
-    v.col("beside", ui.Box { style: clear, w: .Fill, h: .Fill, pad: ui.Insets { left: x, top: y, right: 0.0, bottom: 0.0 } }) { mut v =>
-        v.col("help", ui.Box { style: card, w: .Fixed(CARD), h: .Hug, gap: 2.0, pad: ui.Insets.all(8.0) }) { mut v =>
-            v.text("why", mix.reason(m), why)
-            let drawn = mix.pictured(d.editor, m)
-            if drawn { cards(d, mut v, p, m, CARD - 18.0, p.card, p.paper) } else {
-                for i in 0..m.offers.len() { v.button_box("offer-$i", m.offers[i], .Fill, .Fixed(42.0), word, .Tell(.Take(i))) }
+const CHECKS: f32 = 46.0
+const CHECKS_TOP: f32 = 68.0
+
+/// What was found, in one piece: how many, which opens the list of them, and what can be put right at once.
+fn checks(d: Desk, mut v: ui.View<Msg>, p: Paint) {
+    let look = v.style(ui.Style { bg: .Some(p.card), radius: ROUND_CARD, border_w: 1.0, border: .Some(p.line) })
+    v.row("checks", ui.Box { style: look, w: .Hug, h: .Fixed(CHECKS), align: .Center, pad: ui.Insets.all(4.0) }) { mut v =>
+        button(mut v, p, "count", mix.left_words(d.editor), .Plain, 36.0, .Review)
+        if d.editor.sure > 0 {
+            let fix = v.style(ui.Style { radius: ROUND, bg: .Some(tint(p.card, p.ask, 0.14)), hover_bg: .Some(tint(p.card, p.ask, 0.22)) })
+            let ink = v.style(ui.Style { color: .Some(p.ask), font: strong(BODY) })
+            v.row("fix", ui.Box { style: fix, w: .Hug, h: .Fixed(36.0), gap: 6.0, align: .Center, pad: ui.Insets.xy(LEFT, 0.0) }) { mut v =>
+                icon(d, mut v, mix.TICK, .Blue, 18.0)
+                v.text("name", mix.fix_words(d.editor), ink)
             }
-            if !drawn || m.kind == "spelling" { v.row("other", ui.Box { h: .Hug, gap: 4.0 }) { mut v =>
-                if !drawn { v.button_styled("leave", "Ignore", quiet, .Tell(.Leave)) }
-                if m.kind == "spelling" { v.button_styled("own", "Add to dictionary", quiet, .Tell(.Own)) }
-            } }
+            v.on_click(.Tell(.FixAll))
+        }
+    }
+}
+
+/// Shows and hides the list. It is in the corner in both cases, so that one place does both.
+fn sidebar_button(d: Desk, mut v: ui.View<Msg>, p: Paint) {
+    let open = d.editor.panel == .Review
+    icon_button(d, mut v, p, "sidebar", if open { "Hide the list" } else { "Show the list" }, SIDEBAR, .Ink, 24.0, ROW, open, .Review)
+}
+
+fn bar(d: Desk, mut v: ui.View<Msg>, p: Paint, at: Place, w: f32) {
+    let look = v.style(ui.Style { bg: .Some(p.paper) })
+    let now = d.editor.panel
+    let found = d.editor.left > 0 || d.editor.some
+    v.row("bar", ui.Box { style: look, w: .Fixed(w), h: .Fixed(BAR), gap: 4.0, align: .Center, pad: ui.Insets.xy(8.0, 0.0) }) { mut v =>
+        // A text that is lent has no others beside it.
+        if d.editor.lent.is_empty() { icon_button(d, mut v, p, "texts", "Your texts", mix.TEXTS, .Ink, 24.0, ROW, now == .Texts, .Open(.Texts)) } else {
+            button(mut v, p, "give", d.editor.lent, .Main, 40.0, .GiveBack)
+        }
+        v.spacer("before", .Fill, .Fixed(1.0))
+        if found && !at.margin && now != .Review { checks(d, mut v, p) }
+        v.spacer("after", .Fill, .Fixed(1.0))
+        icon_button(d, mut v, p, "find", "Find", mix.FIND, .Ink, 24.0, ROW, now == .Find, .Find)
+        icon_button(d, mut v, p, "more", "More", mix.MORE, .Ink, 24.0, ROW, in_menu(now), .Open(if in_menu(now) { now } else { .More }))
+        if now != .Review { sidebar_button(d, mut v, p) }
+    }
+    if found && at.margin && now != .Review {
+        over(mut v, "checks-at", at.left + at.room + EDGE, CHECKS_TOP) { mut v => checks(d, mut v, p) }
+    }
+}
+
+/// What just happened, with a way back. It goes by itself.
+fn toast(d: Desk, mut v: ui.View<Msg>, p: Paint, w: f32, h: f32) {
+    let look = floats(mut v, p)
+    let ink = v.style(ui.Style { color: .Some(p.ink), font: normal(BODY) })
+    let undo = !(d.editor.back is .None)
+    let wide = 18.0 + v.measure_text(d.editor.says, normal(BODY)) + if undo { 8.0 + LEFT * 2.0 + v.measure_text("Undo", strong(BODY)) + 8.0 } else { 18.0 }
+    over(mut v, "toast-at", ((w - wide) / 2.0).round(), h - 56.0 - 20.0) { mut v =>
+        v.row("toast", ui.Box { style: look, w: .Hug, h: .Fixed(56.0), gap: 8.0, align: .Center, pad: ui.Insets { left: 18.0, top: 0.0, right: if undo { 8.0 } else { 18.0 }, bottom: 0.0 } }) { mut v =>
+            v.text("says", d.editor.says, ink)
+            if undo { button(mut v, p, "undo", "Undo", .Blue, ROW, .Undo) }
+        }
+    }
+}
+
+/// What does not work, and what still does, small in the corner.
+fn state(mut v: ui.View<Msg>, p: Paint, says: str, h: f32) {
+    let lines = lines_of(mut v, says, normal(NOTE), 332.0)
+    let high = lines.len().to_f32() * 19.0
+    over(mut v, "state-at", 12.0, h - high - 20.0) { mut v =>
+        let ground = v.style(ui.Style { bg: .Some(p.paper), radius: ROUND })
+        v.stack("state", ui.Box { style: ground, w: .Fixed(360.0), h: .Fixed(high + 8.0) }) { mut v =>
+            for i in 0..lines.len() { let _ = say(mut v, lines[i], LEFT, 4.0 + i.to_f32() * 19.0, 19.0, normal(NOTE), p.soft) }
         }
     }
 }
@@ -260,34 +312,13 @@ fn help(d: Desk, mut v: ui.View<Msg>, p: Paint, m: mix.Mark, x: f32, y: f32) {
 pub fn draw(_w: ui.app.Main, d: Desk, mut v: ui.View<Msg>) {
     let p = paint_of(is_dark(d))
     let (w, h) = (v.width(), v.height())
-    let page = v.style(ui.Style { bg: .Some(p.paper) })
-    let bar = v.style(ui.Style { bg: .Some(p.paper), border_w: 0.0 })
-    let main = v.style(ui.Style { bg: .Some(p.ink), color: .Some(p.paper), font: ui.Font.sized(16.0, HEAVY), radius: 10.0, hover_opacity: .Some(0.86), pad: ui.Insets.xy(18.0, 10.0) })
-    let plain = v.style(ui.Style { color: .Some(p.ink), font: ui.Font.sized(16.0, FIRM), radius: 10.0, border_w: 1.0, border: .Some(p.line), bg: .Some(p.paper), hover_bg: .Some(p.card), pad: ui.Insets.xy(18.0, 10.0) })
-    let small = v.style(ui.Style { color: .Some(p.soft), font: ui.Font.sized(15.0, PLAIN) })
-    v.col("page", ui.Box { style: page, w: .Fill, h: .Fill }) { mut v =>
-        let high = std.num.max<f32>(80.0, h - BAR)
-        let list = side_of(d, w)
-        v.row("desk", ui.Box { w: .Fill, h: .Fixed(high) }) { mut v =>
-            paper(d, mut v, p, w - list, high)
-            if d.editor.panel == .Review { side(d, mut v, p, list, high) } else if list > 0.0 { panel(d, mut v, p, list, high) }
-        }
-        let quiet = v.style(ui.Style { color: .Some(p.soft), font: ui.Font.sized(15.0, FIRM), radius: 8.0, bg: .Some(p.paper), hover_bg: .Some(p.card), pad: ui.Insets.xy(10.0, 8.0) })
-        let there = v.style(ui.Style { color: .Some(p.ink), font: ui.Font.sized(15.0, FIRM), radius: 8.0, bg: .Some(p.card), pad: ui.Insets.xy(10.0, 8.0) })
-        let now = d.editor.panel
-        v.row("bar", ui.Box { style: bar, w: .Fill, h: .Fixed(BAR), gap: 10.0, align: .Center, pad: ui.Insets.xy(12.0, 0.0) }) { mut v =>
-            // A text that is lent has no others beside it.
-            if d.editor.lent.is_empty() { v.button_styled("texts", "Texts", if now == .Texts { there } else { quiet }, .Tell(.Open(.Texts))) }
-            v.button_styled("find", "Find", if now == .Find { there } else { quiet }, .Tell(.Find))
-            v.button_styled("look", "Look", if now == .Look { there } else { quiet }, .Tell(.Open(.Look)))
-            let open = now == .Review
-            let button = open || d.editor.left > 0
-            v.text("left", if d.editor.says.is_empty() && !button { mix.left_words(d.editor) } else { d.editor.says.clone() }, small)
-            if !(d.editor.back is .None) { v.button_styled("undo", "Undo", plain, .Tell(.Undo)) }
-            v.spacer("between", .Fill, .Fixed(1.0))
-            if button { v.button_styled("list", if open { "Close the list" } else { mix.left_words(d.editor) }, plain, .Tell(.Review)) }
-            if d.editor.sure > 0 { v.button_styled("fix", "Fix all", if d.editor.lent.is_empty() { main } else { plain }, .Tell(.FixAll)) }
-            if !d.editor.lent.is_empty() { v.button_styled("give", d.editor.lent, main, .Tell(.GiveBack)) }
-        }
+    let at = place_of(d, w, h)
+    let ground = v.style(ui.Style { bg: .Some(p.paper) })
+    v.stack("page", ui.Box { style: ground, w: .Fill, h: .Fill }) { mut v =>
+        paper(d, mut v, p, at, w - at.list, h)
+        bar(d, mut v, p, at, w - at.list)
+        if d.editor.panel == .Review { over(mut v, "side-at", w - at.list, 0.0) { mut v => side(d, mut v, p, at.list, h) } } else if d.editor.panel != .None { panel(d, mut v, p, w, h) }
+        let says = mix.state_words(d.editor)
+        if !d.editor.says.is_empty() { toast(d, mut v, p, w - at.list, h) } else if !says.is_empty() { state(mut v, p, says, h) }
     }
 }

@@ -27,8 +27,8 @@ pub struct Desk {
     /// What is written in a field of a panel, and what comes in the place of what is found.
     field: ui.TextField = ui.TextField {}
     with: ui.TextField = ui.TextField {}
-    /// The drawings that were made until now.
-    drawn: Vec<Drawn> = []
+    /// The icons and drawings that were made until now.
+    art: Vec<Art> = []
     dark: bool = false
     /// Letters that are still being put together, such as ´ before e.
     composing: str = ""
@@ -60,6 +60,8 @@ pub enum Msg {
     Side(f32)
     /// Somebody writes in a field, or a name is finished.
     Wrote(Field, ui.FieldChange)
+    /// A key that means the same in a field as in the text.
+    Press(ui.KeyIn, ui.Mods)
     Named
     /// Something is ready outside: `main` looks after it.
     Wake
@@ -89,8 +91,11 @@ pub fn Desk.tell(mut d: Desk, msg: mix.EditorMsg, ev: web.Event) -> bool {
     let (line, at) = (d.editor.open_line, d.editor.open_at)
     let panel = d.editor.panel
     let _ = mix.editor_on(mut d.editor, msg, ev, mut cmds)
+    // Who asks for the list gets it, also when there is nothing in it.
+    if msg is .Review && panel != .Review && d.editor.panel == .None { d.editor.panel = .Review }
     // Those are only on the web page until now.
     if d.editor.panel != .None && !is_here(d.editor.panel) { d.editor.panel = .None }
+    if msg is .Rename(n) && n != 0 { d.editor.panel = .Texts }
     // The search begins empty, also when a key opened it.
     if d.editor.panel != panel && d.editor.panel == .Texts { d.field.set("") }
     if d.editor.open_line != mix.NONE && (d.editor.open_line != line || d.editor.open_at != at) {
@@ -215,12 +220,33 @@ pub fn key_name(key: ui.KeyIn, shift: bool) -> (str, str) {
     }
 }
 
+/// The keys of VS Code that a browser keeps for itself. The brain knows the others.
+fn Desk.ours(d: Desk, name: str, ctrl: bool, mods: ui.Mods) -> Option<mix.EditorMsg> {
+    let lent = !d.editor.lent.is_empty()
+    let size = d.editor.look.size
+    if name == "F2" && !lent { return .Some(.Rename(d.editor.note)) }
+    if !ctrl { return .None }
+    match name {
+        "b" => .Some(.Review)
+        "M" => .Some(.Review)
+        "n" => if lent || mods.opt { Option<mix.EditorMsg>.None } else { .Some(.NewText) }
+        "+" | "=" => .Some(.Size(std.num.min(size + 1, 5)))
+        "-" => .Some(.Size(if size == 0 { 0 } else { size - 1 }))
+        "0" => .Some(.Size(1))
+        _ => .None
+    }
+}
+
 fn Desk.press(mut d: Desk, key: ui.KeyIn, mods: ui.Mods, to: u64) {
     let ctrl = mods.cmd || mods.ctrl
     let (name, code) = key_name(key, mods.shift)
     let lent = !d.editor.lent.is_empty()
     if lent && ctrl && key is .Enter {
         let _ = d.tell(.GiveBack, web.Event.empty())
+        return
+    }
+    if d.ours(name, ctrl, mods) is .Some(msg) {
+        let _ = d.tell(msg, web.Event.empty())
         return
     }
     let bits: u32 = (if mods.shift { 1 } else { 0 }) + (if ctrl { 2 } else { 0 }) + (if mods.opt { 4 } else { 0 })
@@ -242,10 +268,18 @@ fn Desk.press(mut d: Desk, key: ui.KeyIn, mods: ui.Mods, to: u64) {
                 "a" => d.box.choose(0, d.box.text.len())
                 "z" => { let _ = d.box.undo() }
                 "y" | "Z" => { let _ = d.box.redo() }
-                "c" => d.take_copy()
-                "x" => if d.box.caret != d.box.from {
-                    d.take_copy()
-                    d.box.type_in("")
+                // Without a choice it is the whole line.
+                "c" => {
+                    let (a, z) = d.with_line()
+                    if z > a { d.todo.push(.Copy(d.box.text[a..z].clone())) }
+                }
+                "x" => {
+                    let (a, z) = d.with_line()
+                    if z > a {
+                        d.todo.push(.Copy(d.box.text[a..z].clone()))
+                        d.box.choose(a, z)
+                        d.box.type_in("")
+                    }
                 }
                 "v" => d.todo.push(.Paste)
                 _ => {}
@@ -259,7 +293,12 @@ fn Desk.press(mut d: Desk, key: ui.KeyIn, mods: ui.Mods, to: u64) {
     }
 }
 
-fn Desk.take_copy(mut d: Desk) { if d.box.caret != d.box.from { d.todo.push(.Copy(d.box.chosen())) } }
+/// What is chosen, or else the line with the caret and its end.
+fn Desk.with_line(d: Desk) -> (u64, u64) {
+    if d.box.caret != d.box.from { return (d.box.low(), d.box.high()) }
+    let (a, z) = line_at(d.box.text, d.box.caret)
+    (a, if z < d.box.text.len() && d.box.text.byte(z) == 10 { z + 1 } else { z })
+}
 
 pub fn Desk.pasted(mut d: Desk, text: str) {
     if text.is_empty() { return }
@@ -377,4 +416,30 @@ test "a caret in a changed word lands after it" {
     assert moved(5, "3 8 9") == 12
     assert moved(2, "3 8 9") == 2
     assert moved(20, "3 8 9 10 12 1") == 23
+}
+
+fn press_ctrl(mut d: Desk, ch: u32) { d.did(.Key { key: .Char { ch }, mods: ui.Mods { cmd: true }, to: 0 }, 0.0) }
+
+test "the keys of VS Code" {
+    let d = desk()
+    type_all(mut d, "one\ntwo")
+    // Ctrl+X takes the line when nothing is chosen.
+    d.todo = []
+    d.did(.Key { key: .Home, mods: ui.Mods { cmd: true }, to: 0 }, 0.0)
+    press_ctrl(mut d, 120)
+    assert d.box.text == "two"
+    let copied = false
+    for one in d.todo { if one is .Copy(it) { copied = it == "one\n" } }
+    assert copied
+    let size = d.editor.look.size
+    press_ctrl(mut d, 43)
+    assert d.editor.look.size == size + 1
+    press_ctrl(mut d, 48)
+    assert d.editor.look.size == 1
+    press_ctrl(mut d, 98)
+    assert d.editor.panel == .Review
+    press_ctrl(mut d, 98)
+    assert d.editor.panel == .None
+    d.did(.Key { key: .F { n: 2 }, mods: ui.Mods {}, to: 0 }, 0.0)
+    assert d.editor.panel == .Texts && d.editor.renaming == d.editor.note
 }

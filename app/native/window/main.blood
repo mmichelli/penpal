@@ -96,10 +96,10 @@ fn prefers_dark() -> bool needs { std.sys.Process } {
 
 fn on(mut d: Desk, move msg: Msg, mut cmds: ui.Cmds<Msg>) {
     let was = field_now(d.editor)
-    let to_text = ui.key("page").child("desk").child("paper")
+    let to_text = ui.key("page").child("paper")
     // A button does not take the keys from where somebody writes: a field, if one is open, and else the text.
-    let button = msg is .Begin || msg is .Tell(_) || msg is .Named
-    let replaced = msg is .Tell(.Replace) || msg is .Tell(.ReplaceAll)
+    let button = msg is .Begin || msg is .Tell(_) || msg is .Named || msg is .Press(_, _)
+    let replaced = msg is .Tell(.Replace) || msg is .Tell(.ReplaceAll) || msg is .Tell(.Replacing)
     match move msg {
         .Begin | .Wake => {}
         .Tell(it) => { let _ = d.tell(it, web.Event.empty()) }
@@ -109,6 +109,7 @@ fn on(mut d: Desk, move msg: Msg, mut cmds: ui.Cmds<Msg>) {
             d.seek_side = false
         }
         .Wrote(field, change) => d.wrote(field, change)
+        .Press(key, mods) => d.press(key, mods, d.box.caret)
         .Named => { let _ = d.tell(.Renamed, web.Event.text(web.EVENT_INPUT, d.field.value.clone())) }
     }
     let now = field_now(d.editor)
@@ -136,14 +137,13 @@ fn show(home: str, folder: str, lent: Option<Marked>) -> Option<str> needs { std
     let r = ui.app.Runner.open<ui.app.Main, Msg>()
     defer r.close()
     r.font(PLAIN, "Inter")
-    r.font(FIRM, "Inter", 1)
     r.font(HEAVY, "Inter", 2)
     let begun = false
     loop {
         let listens = waits && ear is .Some(_)
         let small = lent is .Some(_)
         let more = r.next(mut d, { _s, mut sh =>
-            if small { sh.window(ui.app.MAIN, "Penpal", 720.0, 520.0) } else { sh.window(ui.app.MAIN, "Penpal", 960.0, 760.0) }
+            if small { sh.window(ui.app.MAIN, "Penpal", 760.0, 560.0) } else { sh.window(ui.app.MAIN, "Penpal", 1160.0, 800.0) }
             if due > 0 { sh.at("pause", due, .Wake) }
             if listens { sh.every("ear", std.time.millis(15), .Wake) }
         }, draw, on)
@@ -225,13 +225,13 @@ fn show(home: str, folder: str, lent: Option<Marked>) -> Option<str> needs { std
                 }
             }
         }
-        for picture in to_draw(d) {
+        for need in needs_art(d) {
             let scale = match r.window(ui.app.MAIN) { .Some(info) => info.scale, .None => 1.0 }
-            let wide = std.num.max<u64>(16, (DRAWING * scale).round().to_u64())
-            let points = drawing_of(d, picture, wide)
+            let wide = std.num.max<u64>(16, (need.size * scale).round().to_u64())
+            let points = points_of(need.svg, wide)
             let image = ui.ImageId.none()
             if !points.is_empty() { let _ = r.with_window(ui.app.MAIN, { mut sh => image = sh.upload_image(points.view_of(), wide, wide) }) }
-            d.drawn.push(Drawn { picture, dark: is_dark(d), image })
+            d.art.push(Art { name: need.name.clone(), image })
             changed = true
         }
         if !ready { waits = true }

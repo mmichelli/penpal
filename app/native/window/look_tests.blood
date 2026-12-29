@@ -32,12 +32,10 @@ fn marked() -> Desk {
 
 /// The middle of a letter on the screen, with the widths that the test draws with.
 fn spot(mut w: ui.Scene<Msg>, d: Desk, place: u64) -> (f32, f32) {
-    let font = ui.Font.sized(size_of(d), PLAIN)
-    let wide = wide_of(mut w.draft, d.box.text, font)
-    let room = std.num.min<f32>(700.0 - EDGE * 2.0, size_of(d) * 32.0)
-    let row = rows_of(d.box.text, wide, room)[0]
-    let left = ((700.0 - room) / 2.0).round()
-    (left + x_at(d.box.text, wide, row, place) + 2.0, EDGE + 15.0)
+    let wide = wide_of(mut w.draft, d.box.text, normal(size_of(d)))
+    let at = place_of(d, 700.0, 500.0)
+    let row = rows_of(d.box.text, wide, at.room)[0]
+    (at.left + x_at(d.box.text, wide, row, place) + 2.0, at.air + 15.0)
 }
 
 test "a click on a marked word opens its help, and a drag chooses" {
@@ -70,12 +68,37 @@ test "the list shows what was found, and a fix in it changes the text" {
     let found = all_found(d.editor)
     assert found.len() == 1 && found[0].open
     // "Fix" is at the right in the row of buttons under the words.
-    let (x, y) = (900.0f32 - 40.0, SHUT + WAYS * 0.4)
+    let (x, y) = (900.0f32 - 40.0, BAR + 1.0 + SHUT + ROW * 0.5)
     play(mut w, mut d, .Down { x, y })
     play(mut w, mut d, .Up { x, y })
     assert d.box.text == "my friend was"
     play(mut w, mut d, .Commit { text: "x" })
     assert d.box.text.contains("x")
+}
+
+test "one button in the corner shows and hides the list, also with nothing in it" {
+    for some in [true, false] {
+        let d = if some { marked() } else { desk() }
+        let w = ui.Scene.open<Msg>(256, 900.0, 500.0)
+        step(mut w, d)
+        for open in [true, false] {
+            let (x, y) = (900.0f32 - 8.0 - ROW / 2.0, BAR / 2.0)
+            play(mut w, mut d, .Down { x, y })
+            play(mut w, mut d, .Up { x, y })
+            assert (d.editor.panel == .Review) == open
+        }
+        d.did(.Key { key: .Char { ch: 98 }, mods: ui.Mods { cmd: true }, to: 0 }, 0.0)
+        assert d.editor.panel == .Review
+    }
+}
+
+test "the text stays where it is when the list opens in a wide window" {
+    let d = marked()
+    let before = place_of(d, 1200.0, 800.0)
+    let _ = d.tell(.Review, web.Event.empty())
+    let after = place_of(d, 1200.0, 800.0)
+    assert before.left == after.left && before.room == after.room
+    assert after.left + after.room <= 1200.0 - after.list
 }
 
 test "the open one is scrolled to in the list" {
@@ -95,7 +118,7 @@ test "a word that is drawn is chosen on its card, and the last card leaves it" {
         let w = ui.Scene.open<Msg>(256, 900.0, 500.0)
         let _ = d.tell(.Review, web.Event.empty())
         step(mut w, d)
-        let (x, y) = (900.0f32 - 60.0, SHUT + CARD_HIGH * (if leave { 1.5 } else { 0.5 }))
+        let (x, y) = (900.0f32 - 60.0, BAR + 1.0 + SHUT + (DRAWING + 20.0) * (if leave { 1.5 } else { 0.5 }))
         play(mut w, mut d, .Down { x, y })
         play(mut w, mut d, .Up { x, y })
         assert d.box.text == if leave { "my freind was" } else { "my friend was" }

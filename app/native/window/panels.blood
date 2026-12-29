@@ -1,14 +1,20 @@
-/// What else can be open at the right: the texts, how it looks, and find. The editor in ../../mix lets only one be open.
+/// What floats over the text when it is asked for: the texts, find, and the menu with how it looks and the keys. The editor in ../../mix lets only one be open.
 namespace window
 
 /// The fields to write in. Only one of a name is there at a time.
 @derive(Copy, Eq) pub enum Field { Find, With, Search, Rename }
 
-fn is_here(panel: mix.Panel) -> bool { panel == .Review || panel == .Texts || panel == .Look || panel == .Find }
+/// The older versions are only on the web page until now.
+fn is_here(panel: mix.Panel) -> bool { panel != .Past }
+
+/// The menu is open too when a part of it is, and then its button closes that.
+fn in_menu(panel: mix.Panel) -> bool { panel == .More || panel == .Look || panel == .Keys }
 
 fn key_of(f: Field) -> ui.Id {
     let name = match f { .Find => "find", .With => "with", .Search => "search", .Rename => "rename" }
-    ui.key("page").child("desk").child("side").child("panel").child(name)
+    let list = ui.key("page").child("panel-at").child("panel").child("in")
+    let row = if f is .Find { list.child("top") } else if f is .With { list.child("replace") } else { list }
+    row.child("$name-row").child(name)
 }
 
 /// Which field has the keys when a panel opens. With none the text has them.
@@ -35,97 +41,139 @@ pub fn Desk.wrote(mut d: Desk, f: Field, change: ui.FieldChange) {
     }
 }
 
-struct Looks { head: ui.StyleId, item: ui.StyleId, here: ui.StyleId, quiet: ui.StyleId, on: ui.StyleId, off: ui.StyleId, field: ui.StyleId, small: ui.StyleId }
-
-fn looks(mut v: ui.View<Msg>, p: Paint) -> Looks {
-    let pad = ui.Insets.xy(12.0, 8.0)
-    Looks {
-        head: v.style(ui.Style { color: .Some(p.soft), font: ui.Font.sized(14.0, PLAIN) })
-        item: v.style(ui.Style { color: .Some(p.ink), font: ui.Font.sized(16.0, PLAIN), radius: 8.0, bg: .Some(p.card), hover_bg: .Some(p.paper), pad, text_align: .Some(.Left) })
-        here: v.style(ui.Style { color: .Some(p.ink), font: ui.Font.sized(16.0, HEAVY), radius: 8.0, bg: .Some(p.paper), pad, text_align: .Some(.Left) })
-        quiet: v.style(ui.Style { color: .Some(p.soft), font: ui.Font.sized(15.0, PLAIN), radius: 8.0, bg: .Some(p.card), hover_bg: .Some(p.paper), pad })
-        on: v.style(ui.Style { color: .Some(p.paper), font: ui.Font.sized(15.0, FIRM), radius: 8.0, bg: .Some(p.ink), pad })
-        off: v.style(ui.Style { color: .Some(p.ink), font: ui.Font.sized(15.0, PLAIN), radius: 8.0, bg: .Some(p.paper), hover_opacity: .Some(0.7), pad })
-        field: v.style(ui.Style { color: .Some(p.ink), font: ui.Font.sized(16.0, PLAIN), radius: 8.0, bg: .Some(p.paper), border_w: 1.0, border: .Some(p.line), pad: ui.Insets.xy(12.0, 6.0) })
-        small: v.style(ui.Style { color: .Some(p.soft), font: ui.Font.sized(13.0, PLAIN) })
-    }
-}
+const PANEL: f32 = 420.0
 
 fn panel(d: Desk, mut v: ui.View<Msg>, p: Paint, w: f32, h: f32) {
-    let ground = v.style(ui.Style { bg: .Some(p.card), clip_children: true })
-    let edge = v.style(ui.Style { bg: .Some(p.line) })
-    let l = looks(mut v, p)
-    v.row("side", ui.Box { style: ground, w: .Fixed(w), h: .Fixed(h) }) { mut v =>
-        v.stack("edge", ui.Box { style: edge, w: .Fixed(1.0), h: .Fill }) { mut v => }
-        v.scroll("panel", ui.Box { w: .Fixed(w - 1.0), h: .Fill, gap: 8.0, pad: ui.Insets.all(20.0) }) { mut v =>
-            match d.editor.panel {
-                .Texts => texts(d, mut v, l)
-                .Look => look(d.editor.look, mut v, l)
-                .Find => find(d, mut v, l)
-                _ => {}
+    let look = floats(mut v, p)
+    let wide = std.num.min<f32>(PANEL, w - AWAY * 2.0)
+    // Each opens under its own button.
+    let x = if d.editor.panel == .Texts { AWAY } else { w - wide - AWAY }
+    over(mut v, "panel-at", x, BAR + 2.0) { mut v =>
+        v.col("panel", ui.Box { style: look, w: .Fixed(wide), h: .Hug }) { mut v =>
+            v.scroll("in", ui.Box { w: .Fixed(wide), h: .Hug, max_h: h - BAR - 14.0, pad: ui.Insets.all(RIM) }) { mut v =>
+                let room = wide - RIM * 2.0
+                match d.editor.panel {
+                    .Texts => texts(d, mut v, p, room)
+                    .Look => look_panel(d, mut v, p)
+                    .Find => find(d, mut v, p, room)
+                    .More => menu(d, mut v, p)
+                    .Keys => keys(d, mut v, p)
+                    _ => {}
+                }
             }
         }
     }
 }
 
-/// The kit shows a field's name in it, in the colour of what is written. So the name stands over it.
-fn write_in(mut v: ui.View<Msg>, l: Looks, key: str, value: ui.TextField, f: Field) {
-    v.text_field(key, "", value, ui.FieldSpec { style: l.field, h: .Fixed(40.0) }, { move change => Msg.Wrote(f, change) })
-}
-
-/// A choice of a few, with its name before it.
-fn few(mut v: ui.View<Msg>, l: Looks, name: str, of: Vec<str>, now: u64, msg: (u64) -> mix.EditorMsg) {
-    v.text("$name-name", name, l.head)
-    v.row(name, ui.Box { h: .Hug, gap: 6.0, pad: ui.Insets { left: 0.0, top: 0.0, right: 0.0, bottom: 10.0 } }) { mut v =>
-        for i in 0..of.len() { v.button_styled("way-$i", of[i], if i == now { l.on } else { l.off }, .Tell(msg(i))) }
-    }
-}
-
-fn look(now: mix.Look, mut v: ui.View<Msg>, l: Looks) {
-    few(mut v, l, "Size", ["1", "2", "3", "4", "5", "6"], now.size, { n => mix.EditorMsg.Size(n) })
-    few(mut v, l, "Space", ["Close", "Roomy", "Open"], now.space, { n => mix.EditorMsg.Space(n) })
-    few(mut v, l, "Lines", ["Short", "Middle", "Long"], now.wide, { n => mix.EditorMsg.Wide(n) })
-    few(mut v, l, "Colours", ["Auto", "Light", "Dark"], now.light, { n => mix.EditorMsg.Light(n) })
-    few(mut v, l, "Focus", ["All of it", "Only this paragraph"], now.focus, { _n => mix.EditorMsg.Focus })
-}
-
-fn find(d: Desk, mut v: ui.View<Msg>, l: Looks) {
-    let f = d.editor.find
-    write_in(mut v, l, "find", d.field, .Find)
-    v.on_key(.Enter, ui.Mods {}, .Tell(.SeekNext))
-    v.on_key(.Enter, ui.Mods { shift: true }, .Tell(.SeekBack))
-    v.on_key(.Down, ui.Mods {}, .Tell(.SeekNext))
-    v.on_key(.Up, ui.Mods {}, .Tell(.SeekBack))
-    v.on_key(.Escape, ui.Mods {}, .Tell(.Close))
-    v.row("many", ui.Box { h: .Hug, gap: 6.0, align: .Center }) { mut v =>
-        v.text("where", if f.what.trim().is_empty() { "Find" } else if f.many == 0 { "None" } else { "${f.at} of ${f.many}" }, l.head)
-        v.spacer("between", .Fill, .Fixed(1.0))
-        v.button_styled("back", "Before", l.quiet, .Tell(.SeekBack))
-        v.button_styled("next", "Next", l.quiet, .Tell(.SeekNext))
-    }
-    v.row("ways", ui.Box { h: .Hug, gap: 6.0 }) { mut v =>
-        v.button_styled("whole", "Whole word", if f.whole { l.on } else { l.off }, .Tell(.Whole))
-        v.button_styled("caps", "Same capitals", if f.caps { l.on } else { l.off }, .Tell(.Caps))
-    }
-    v.spacer("apart", .Fill, .Fixed(8.0))
-    v.text("with-name", "Replace with", l.head)
-    write_in(mut v, l, "with", d.with, .With)
-    v.on_key(.Enter, ui.Mods {}, .Tell(.Replace))
-    v.on_key(.Escape, ui.Mods {}, .Tell(.Close))
-    v.row("replace", ui.Box { h: .Hug, gap: 6.0 }) { mut v =>
-        v.button_styled("one", "Replace", l.off, .Tell(.Replace))
-        v.button_styled("all", "Replace all", l.off, .Tell(.ReplaceAll))
-    }
-}
-
-fn texts(d: Desk, mut v: ui.View<Msg>, l: Looks) {
+fn menu(d: Desk, mut v: ui.View<Msg>, p: Paint) {
     let s = d.editor
-    if s.notes.len() > 1 && s.renaming == 0 {
-        v.text("search-name", "Search in your texts", l.head)
-        write_in(mut v, l, "search", d.field, .Search)
-        v.on_key(.Escape, ui.Mods {}, .Tell(.Close))
+    let all = mix.words(mix.count_words(s.text))
+    let chosen = s.until > s.caret
+    heading(mut v, p, "This text", if chosen { "${mix.count_words(mix.cut(s.text, s.caret, s.until))} of $all" } else { all })
+    item(d, mut v, p, "copy", mix.COPY, .Soft, "Copy the text", .Fill, false, .Copy)
+    rule(mut v, p, "page-line")
+    heading(mut v, p, "The page", "")
+    item(d, mut v, p, "look", mix.LOOKS, .Soft, "How it looks", .Fill, false, .Open(.Look))
+    item(d, mut v, p, "keys", mix.KEYS, .Soft, "Keys", .Fill, false, .Open(.Keys))
+    if !s.own.is_empty() {
+        rule(mut v, p, "own-line")
+        heading(mut v, p, "Your dictionary", "")
+        for i in 0..s.own.len() {
+            let ink = v.style(ui.Style { color: .Some(p.ink), font: normal(BODY) })
+            v.row("own-$i", ui.Box { w: .Fill, h: .Fixed(ROW), align: .Center, pad: ui.Insets { left: LEFT, top: 0.0, right: 0.0, bottom: 0.0 } }) { mut v =>
+                v.text_box("word", s.own[i], .Fill, .Hug, ink)
+                icon_button(d, mut v, p, "forget", "Take ${s.own[i]} out of your dictionary", mix.BIN, .Soft, ICON, ROW, false, .Forget(i))
+            }
+        }
     }
-    v.button_box("new", "+  New text", .Fill, .Fixed(40.0), l.item, .Tell(.NewText))
+    note(mut v, p, "checker", mix.checker_words(s))
+}
+
+/// A row of the settings: what it is, 96 wide, and then the choices.
+fn setting(mut v: ui.View<Msg>, p: Paint, name: str, body: (mut ui.View<Msg>) -> ()) {
+    let soft = v.style(ui.Style { color: .Some(p.soft), font: normal(BODY), pad: ui.Insets.xy(LEFT, 0.0) })
+    v.row(name, ui.Box { w: .Fill, h: .Fixed(ROW), align: .Center }) { mut v =>
+        v.text_box("name", name, .Fixed(96.0), .Hug, soft)
+        body(mut v)
+    }
+}
+
+fn few(mut v: ui.View<Msg>, p: Paint, name: str, of: Vec<str>, now: u64, msg: (u64) -> mix.EditorMsg) {
+    setting(mut v, p, name) { mut v =>
+        for i in 0..of.len() { button(mut v, p, "way-$i", of[i], if i == now { .Chosen } else { .Plain }, 36.0, msg(i)) }
+    }
+}
+
+fn look_panel(d: Desk, mut v: ui.View<Msg>, p: Paint) {
+    let now = d.editor.look
+    item(d, mut v, p, "menu", mix.BACK, .Soft, "Menu", .Fill, false, .Open(.More))
+    rule(mut v, p, "line")
+    heading(mut v, p, "How it looks", "")
+    setting(mut v, p, "Size") { mut v =>
+        button(mut v, p, "less", "A−", .Plain, 36.0, .Size(if now.size == 0 { 0 } else { now.size - 1 }))
+        button(mut v, p, "more", "A+", .Plain, 36.0, .Size(std.num.min(now.size + 1, 5)))
+    }
+    few(mut v, p, "Space", ["Close", "Roomy", "Open"], now.space, { n => mix.EditorMsg.Space(n) })
+    few(mut v, p, "Lines", ["Short", "Middle", "Long"], now.wide, { n => mix.EditorMsg.Wide(n) })
+    few(mut v, p, "Colours", ["Auto", "Light", "Dark"], now.light, { n => mix.EditorMsg.Light(n) })
+    setting(mut v, p, "Focus") { mut v => button(mut v, p, "one", "Only this paragraph", if now.focus == 1 { .Chosen } else { .Plain }, 36.0, .Focus) }
+}
+
+fn keys(d: Desk, mut v: ui.View<Msg>, p: Paint) {
+    item(d, mut v, p, "menu", mix.BACK, .Soft, "Menu", .Fill, false, .Open(.More))
+    let key = v.style(ui.Style { color: .Some(p.ink), font: strong(BODY), pad: ui.Insets.xy(LEFT, 0.0) })
+    let does = v.style(ui.Style { color: .Some(p.ink), font: normal(BODY) })
+    for group in [
+        "Mistakes\nCtrl B|Show or hide the list\nCtrl Shift M|The same\nF8|The next word to look at\nShift F8|The one before\nCtrl .|Open it, or take what is suggested\nCtrl Shift .|Ignore it\nEsc|Back to the text"
+        "Writing\nCtrl Z|Undo\nCtrl Shift Z|Redo\nAlt ↑ ↓|Move the line\nShift Alt ↑ ↓|Copy the line\nCtrl L|Choose the line\nCtrl X|Cut the line, if nothing is chosen\nCtrl Enter|A new line below\nCtrl Shift K|Delete the line"
+        "Going places\nCtrl P|Your texts\nCtrl N|New text\nF2|A new name for it\nCtrl F|Find\nCtrl H|Find and replace\nF3|The next\nCtrl ,|How it looks\nCtrl + −|Bigger and smaller text\nF1|More"
+    ] {
+        let lines = group.split("\n")
+        rule(mut v, p, "line-${lines[0]}")
+        heading(mut v, p, lines[0], "")
+        for n in 1..lines.len() {
+            let part = lines[n].split("|")
+            v.row("key-${part[0]}", ui.Box { w: .Fill, h: .Fixed(32.0), align: .Center }) { mut v =>
+                v.text_box("key", part[0], .Fixed(134.0), .Hug, key)
+                v.text("does", part[1], does)
+            }
+        }
+    }
+}
+
+fn find(d: Desk, mut v: ui.View<Msg>, p: Paint, room: f32) {
+    let f = d.editor.find
+    let soft = v.style(ui.Style { color: .Some(p.soft), font: normal(NOTE), text_align: .Some(.Center) })
+    v.row("top", ui.Box { w: .Fill, h: .Fixed(ROW), align: .Center }) { mut v =>
+        field(d, mut v, p, "find", "Find", d.field, .Find, room - 72.0 - ROW * 3.0, LEFT)
+        v.text_box("many", if f.what.trim().is_empty() { "" } else if f.many == 0 { "None" } else { "${f.at} of ${f.many}" }, .Fixed(72.0), .Hug, soft)
+        icon_button(d, mut v, p, "back", "The one before", mix.UP, .Ink, 24.0, ROW, false, .SeekBack)
+        icon_button(d, mut v, p, "next", "The next one", mix.DOWN, .Ink, 24.0, ROW, false, .SeekNext)
+        icon_button(d, mut v, p, "close", "Close", mix.CROSS, .Ink, 24.0, ROW, false, .Close)
+    }
+    if f.replacing {
+        v.row("replace", ui.Box { w: .Fill, h: .Fixed(ROW), align: .Center }) { mut v =>
+            field(d, mut v, p, "with", "Replace with", d.with, .With, room - 72.0 - ROW * 3.0, LEFT)
+            v.spacer("between", .Fill, .Fixed(1.0))
+            button(mut v, p, "one", "Replace", .Plain, 36.0, .Replace)
+            button(mut v, p, "all", "All", .Plain, 36.0, .ReplaceAll)
+        }
+    }
+    v.row("ways", ui.Box { w: .Fill, h: .Fixed(ROW), align: .Center }) { mut v =>
+        if !f.replacing { button(mut v, p, "replacing", "Replace…", .Small, 36.0, .Replacing) }
+        button(mut v, p, "whole", "Whole word", if f.whole { .SmallChosen } else { .Small }, 36.0, .Whole)
+        button(mut v, p, "caps", "Same capitals", if f.caps { .SmallChosen } else { .Small }, 36.0, .Caps)
+    }
+}
+
+fn texts(d: Desk, mut v: ui.View<Msg>, p: Paint, room: f32) {
+    let s = d.editor
+    // Where the words begin, after an icon.
+    let after = LEFT + ICON + GAP
+    if s.notes.len() > 1 && s.renaming == 0 {
+        field(d, mut v, p, "search", "Search in your texts", d.field, .Search, room, after)
+    }
+    item(d, mut v, p, "new", mix.PLUS, .Blue, "New text", .Fill, false, .NewText)
     let any = false
     for i in 0..s.notes.len() {
         let n = s.notes[i]
@@ -137,20 +185,21 @@ fn texts(d: Desk, mut v: ui.View<Msg>, l: Looks) {
         }
         any = true
         if s.renaming == n.id {
-            write_in(mut v, l, "rename", d.field, .Rename)
-            v.on_key(.Enter, ui.Mods {}, .Named)
-            v.on_key(.Escape, ui.Mods {}, .Tell(.Rename(0)))
+            field(d, mut v, p, "rename", "", d.field, .Rename, room, after)
             continue
         }
         // The text that is open is renamed with a click on its name.
         let here = n.id == s.note
-        v.row("text-${n.id}", ui.Box { h: .Hug, gap: 4.0, align: .Center }) { mut v =>
-            v.button_box("open", mix.behind(mix.name_of(n), 0, 24), .Fill, .Fixed(40.0), if here { l.here } else { l.item }, .Tell(if here { .Rename(n.id) } else { .GoTo(n.id) }))
-            v.button_styled("drop", "Delete", l.quiet, .Tell(.Drop(n.id)))
+        let name = fitting(mut v, mix.name_of(n), if here { strong(BODY) } else { normal(BODY) }, room - ROW - after - LEFT)
+        v.row("text-${n.id}", ui.Box { w: .Fill, h: .Fixed(ROW), align: .Center }) { mut v =>
+            item(d, mut v, p, "open", mix.TEXTS, .Soft, name, .Fill, here, if here { .Rename(n.id) } else { .GoTo(n.id) })
+            icon_button(d, mut v, p, "drop", "Delete ${mix.name_of(n)}", mix.BIN, .Soft, ICON, ROW, false, .Drop(n.id))
         }
-        if !line.is_empty() { v.text("line-${n.id}", line, l.small) }
+        if !line.is_empty() {
+            let shown = fitting(mut v, line, normal(NOTE), room - after - LEFT)
+            v.stack("line-${n.id}", ui.Box { w: .Fill, h: .Fixed(26.0) }) { mut v => let _ = say(mut v, shown, after, 0.0, 19.0, normal(NOTE), p.soft) }
+        }
     }
-    if !any { v.text("none", "None", l.head) }
-    v.spacer("apart", .Fill, .Fixed(8.0))
-    v.text("where", "Your texts are only on this computer.", l.small)
+    if !any { v.stack("none", ui.Box { w: .Fill, h: .Fixed(ROW) }) { mut v => let _ = say(mut v, "None", after, 0.0, ROW, normal(BODY), p.soft) } }
+    note(mut v, p, "where", "Your texts are only on this computer.")
 }

@@ -69,10 +69,11 @@ Without `KEY` it is signed with a key for trying out. An app for others needs a 
 |---|---|
 | `window/box.blood` | the text, the caret and undo |
 | `window/rows.blood` | how the text falls into rows |
-| `window/look.blood` | draws the words, the waves and the help |
+| `window/grid.blood` | every colour, size, icon and button, as in `docs/brand.md`; nothing else has its own |
+| `window/look.blood` | the page: the words, the waves, the bar at the top |
 | `window/side.blood` | the list at the right, with all that was found |
-| `window/cards.blood` | the words to choose between, with drawings and meanings |
-| `window/panels.blood` | your texts, find and replace, and how it looks |
+| `window/help.blood` | the help beside a word, and the cards with drawings and meanings |
+| `window/panels.blood` | your texts, find and replace, the menu, how it looks, and the keys |
 | `window/desk.blood` | obeys the editor in `mix/` |
 | `window/main.blood` | the window, the files and the checker |
 | `window/lend.blood` | takes a text from another program and puts it back |
