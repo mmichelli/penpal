@@ -64,7 +64,7 @@ Without `KEY` it is signed with a key for trying out. An app for others needs a 
 
 - `penpal` opens the editor. Texts are kept in `~/.local/share/penpal`. There is one window: a second start brings it to the front.
 - `penpal letter.txt` opens a file, as Ctrl+O does. Ctrl+S writes it, and nothing else does: until then what is new is kept in Penpal. It is written into the same file, with its own line ends and rights. If another program changed it, Penpal asks first. Taking it off the list leaves the file where it is.
-- `penpal lend` takes what is marked in another program and opens it. Ctrl+Enter puts it back where it came from, and Escape leaves it as it was. What was on the clipboard comes back too. It needs Hyprland, `wl-copy` and `wl-paste`; elsewhere the text is left on the clipboard.
+- `penpal lend` takes what is marked in another program, or all of the field where nothing is marked, and opens it. Ctrl+Enter puts it back where it came from, and Escape leaves it as it was. A whole text with bold, links or pictures is only copied, because we give back words alone. If the field has changed meanwhile, the text stays on the clipboard. What was on the clipboard comes back too. It needs Hyprland, `wl-copy` and `wl-paste`; elsewhere the text is left on the clipboard.
 
 | File | What it does |
 |---|---|

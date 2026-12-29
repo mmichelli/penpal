@@ -1,4 +1,4 @@
-/// `penpal` opens the editor, and `penpal lend` puts right what is marked in another program.
+/// `penpal` opens the editor, and `penpal lend` puts right what is marked in another program, or all of the field.
 namespace window
 
 /// The checker: a program of its own beside this one, so that writing never waits for it.
