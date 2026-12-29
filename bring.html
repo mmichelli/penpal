@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Your texts are coming</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<style>
+:root { color-scheme: light dark; }
+body { margin: 0; background: light-dark(#FBDDE3, #241720); color: light-dark(#33202B, #FCEBEF); font: 20px/1.6 system-ui, sans-serif; }
+main { max-width: 30em; margin: 15vh auto; padding: 0 24px; }
+h1 { font-size: 32px; line-height: 1.2; }
+a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+<h1 id="says">Your texts are coming…</h1>
+<p><a href="write/">Go to the editor</a></p>
+</main>
+<script>
+// Takes the texts over from the address Penpal had before. They go from one page to the other inside the browser, and
+// over no network. What is here already is never written over.
+const OLD = 'https://mmichelli.github.io';
+const answered = ask => new Promise((yes, no) => { ask.onsuccess = () => yes(ask.result); ask.onerror = () => no(ask.error); });
+const lines = text => (text || '').split('\n').filter(Boolean);
+const kept = key => localStorage.getItem(`write.${key}`) || '';
+
+// The older versions, the same base as in the editor.
+async function putVersions({ now, old }, number) {
+  const ask = indexedDB.open('write', 1);
+  ask.onupgradeneeded = () => {
+    ask.result.createObjectStore('now', { keyPath: 'note' });
+    ask.result.createObjectStore('old', { keyPath: ['note', 'at'] });
+  };
+  const change = (await answered(ask)).transaction(['now', 'old'], 'readwrite');
+  for (const [name, all] of [['now', now], ['old', old]]) for (const one of all) {
+    const id = number.get(String(one.note));
+    if (id) change.objectStore(name).put({ ...one, note: typeof one.note === 'number' ? +id : id });
+  }
+  await new Promise((yes, no) => { change.oncomplete = yes; change.onabort = () => no(change.error); });
+}
+
+async function take({ local, now, old }) {
+  // An empty text without a name is what the editor begins with.
+  const here = lines(kept('notes')).filter(line => { const [id, name] = line.split('\t'); return name || kept(`text.${id}`).trim(); });
+  const texts = new Set(here.map(line => kept(`text.${line.split('\t')[0]}`)));
+  const most = Math.max(0, ...here.map(line => +line.split('\t')[0]));
+  const number = new Map(), put = {}, added = [];
+  for (const line of lines(local['write.notes'])) {
+    const [id, name, first] = line.split('\t'), text = local[`write.text.${id}`] || '';
+    if (!/^\d+$/.test(id) || (!name && !text.trim()) || texts.has(text)) continue;
+    const to = String(most + +id);
+    number.set(id, to);
+    added.push([to, name, first].join('\t'));
+    for (const part of ['text', 'place', 'fixes']) put[`${part}.${to}`] = local[`write.${part}.${id}`] || '';
+  }
+  for (const key of ['words', 'kept']) {
+    const all = new Set([...lines(kept(key)), ...lines(local[`write.${key}`])]);
+    if (all.size) put[key] = [...all].join('\n');
+  }
+  if (!kept('look') && local['write.look']) put.look = local['write.look'];
+  if (!here.length && number.has(local['write.open'])) put.open = number.get(local['write.open']);
+  if (added.length) put.notes = [...here, ...added].join('\n') + '\n';
+  const before = Object.keys(put).map(key => [`write.${key}`, localStorage.getItem(`write.${key}`)]);
+  try {
+    // The list goes last: until it is there, nothing has changed.
+    for (const [key, value] of Object.entries(put)) localStorage.setItem(`write.${key}`, value);
+  } catch (full) {
+    for (const [key, value] of before) if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value);
+    throw full;
+  }
+  await putVersions({ now, old }, number).catch(() => {});
+}
+
+const says = text => { document.getElementById('says').textContent = text; };
+if (opener) {
+  addEventListener('message', async event => {
+    if (event.origin !== OLD || event.source !== opener || !event.data?.local) return;
+    try {
+      await take(event.data);
+      opener.postMessage('done', OLD);
+      location.replace('write/');
+    } catch {
+      opener.postMessage('failed', OLD);
+      says('There is no room for your texts here. They are still at the old address.');
+    }
+  });
+  opener.postMessage('ready', OLD);
+} else says('Your texts can’t come this way in this browser. They are still at the old address.');
+</script>
+</body>
+</html>

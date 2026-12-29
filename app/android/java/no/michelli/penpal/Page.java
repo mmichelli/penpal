@@ -32,7 +32,7 @@ import org.json.JSONObject;
  */
 public class Page extends Activity {
     private static final int OPEN = 1, SAVE = 2;
-    private static final String SITE = "https://mmichelli.github.io/penpal/";
+    private static final String SITE = "https://penpal.michelli.no/";
 
     private WebView page;
     private ValueCallback<Uri[]> opened;

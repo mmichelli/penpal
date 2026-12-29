@@ -236,6 +236,9 @@ addEventListener('beforeinstallprompt', event => { event.preventDefault(); insta
 addEventListener('appinstalled', () => { install = null; canInstall(); });
 if (location.protocol !== 'file:') navigator.serviceWorker?.register('offline.js').catch(() => {});
 // Whoever installed it means to keep what is in it: then the browser does not clear it away for room.
+// Penpal lived here once. A page that was kept from then still opens, with the texts in it: they can come along.
+if (location.hostname === 'mmichelli.github.io') fetch('/easy-to-mix-up/moved.txt', { cache: 'no-store' })
+  .then(answer => { if (answer.ok) location.replace('/easy-to-mix-up/write/'); }).catch(() => {});
 if (matchMedia('(display-mode: standalone)').matches) navigator.storage?.persist?.().catch(() => {});
 
 let voice = 0;
