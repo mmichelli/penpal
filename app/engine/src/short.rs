@@ -1,4 +1,4 @@
-//! Short forms: "ASAP", "tbh", "i.e.". Whoever writes one means it, so none is written out or called a misspelling.
+//! Short forms and slang: "ASAP", "tbh", "rizz", "i.e.". Whoever writes one means it, so none is written out or called a misspelling.
 //! Only the stops that belong in "i.e." and "e.g." are put back, and "ect." becomes "etc.".
 
 use erle_core::check::{Found, Kind};
@@ -9,6 +9,14 @@ const MEANT: &[&str] = &[
     "hmu", "idc", "idk", "iirc", "ikr", "ily", "imho", "imo", "irl", "jk", "lmao", "lmk", "lol", "ngl", "np", "nvm", "omg", "omw", "pe",
     "pls", "plz", "pov", "ps", "rofl", "rsvp", "smh", "tba", "tbc", "tbf", "tbh", "tgif", "thx", "tldr", "tmi", "ttyl", "ty", "wfh", "wtf",
     "wyd", "yolo",
+];
+
+/// Slang that the dictionary lacks. Not here, since they are slips in ordinary words more often: "owt" (two), "fam" (farm), "oof" (of).
+const SLANG: &[&str] = &[
+    "afk", "bae", "bants", "bougie", "boujee", "brekkie", "bruh", "bruv", "bussin", "cheugy", "coulda", "coz", "cuz", "deffo", "defo",
+    "delulu", "finna", "girlboss", "glowup", "goated", "grandad", "griefing", "hangry", "highkey", "ick", "lolz", "lowkey", "mandem",
+    "mansplain", "mansplaining", "mardy", "minging", "nan", "nerfed", "nocap", "obvs", "periodt", "poggers", "probs", "rizz", "sesh",
+    "shoulda", "skibidi", "sksk", "soz", "staycation", "uni", "uwu", "wagwan", "whatevs", "woulda", "yeet", "yeeted",
 ];
 
 /// Half written, whole, and what it says.
@@ -43,13 +51,21 @@ pub fn put_right(text: &str, found: &mut Vec<Found>, yours: impl Fn(&str) -> boo
             // The stop in it does not end the sentence, so the next word needs no capital.
             found.retain(|f| !on(f, end) && !(word.ends_with('.') && f.start == next && f.kind == Kind::Marks && only_a_capital(&letters, f)));
             found.push(Found { start, end, kind: Kind::Marks, why: (*says).into(), offers: vec![(*whole).into()], sure: true });
-        } else if MEANT.contains(&&bare.to_lowercase()[..]) && (bare == bare.to_lowercase() || bare == bare.to_uppercase()) {
+        } else if meant(bare) {
             let end = start + bare.chars().count();
             // What stands after it can still be missing: "fyi, the shop is shut".
             found.retain(|f| !on(f, end) || f.offers.first().is_some_and(|to| to.trim_end_matches([',', '?', '.']) == bare));
         }
     }
     found.sort_by_key(|f| f.start);
+}
+
+/// In small letters, in capitals, or with one capital, as where a sentence begins.
+fn meant(word: &str) -> bool {
+    let small = word.to_lowercase();
+    let after_first: String = word.chars().skip(1).collect();
+    let evenly = word == word.to_uppercase() || after_first == after_first.to_lowercase();
+    evenly && (MEANT.contains(&&small[..]) || SLANG.contains(&&small[..]))
 }
 
 fn only_a_capital(letters: &[char], found: &Found) -> bool {
@@ -68,9 +84,14 @@ mod tests {
 
     #[test]
     fn what_was_shortened_on_purpose_stays() {
-        for text in ["Please call me ASAP.", "I will do it asap.", "IDK what to do, tbh.", "LOL, that is funny.", "We need pens, paper etc for school."] {
+        for text in ["Please call me ASAP.", "I will do it asap.", "IDK what to do, tbh.", "LOL, that is funny.", "Lol, that is funny.", "He has so much rizz.", "Bruh, that was lowkey good.", "My nan made brekkie before uni.", "We need pens, paper etc for school."] {
             assert_eq!(told(text), [], "{text}");
         }
+    }
+
+    #[test]
+    fn a_slip_is_not_slang() {
+        assert_eq!(told("I have owt dogs.").len(), 1);
     }
 
     #[test]
