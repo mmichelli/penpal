@@ -155,6 +155,7 @@ const UNDO: str = "M9 13.5L4.5 9L9 4.5M4.5 9H14a5 5 0 0 1 0 10h-3"
 const ON: str = "M5 12h14M13 6l6 6l-6 6"
 const TICK: str = "M5 12.5l4.5 4.5L19 7.5"
 const SWAP: str = "M4 8.5h14M14.5 5l3.5 3.5l-3.5 3.5M20 15.5H6M9.5 12L6 15.5L9.5 19"
+const TURN: str = "M12 4a4 4 0 1 1 0 8a4 4 0 1 1 0 -8M4.5 20.5c.6-4 3.6-6 7.5-6s6.900 2 7.500 6"
 const BIN: str = "M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7M10 10.5v6M14 10.5v6"
 
 fn choices_of(mut v: web.View<EditorMsg>, name: str, names: Vec<str>, now: u64, msg: (u64) -> EditorMsg) {
@@ -319,6 +320,7 @@ fn more_panel(mut v: web.View<EditorMsg>, s: Editor) {
             }
             .None => ()
         }
+        if may_turn(s).is_some() { item(mut v, TURN, "Say who did it", .WhoDid) }
         item(mut v, COPY, "Copy the text", .Copy)
         item(mut v, SAVE, "Save as a file", .Save)
         item(mut v, PRINT, "Print or save as PDF", .Print)
@@ -869,6 +871,78 @@ fn others_box(mut v: web.View<EditorMsg>, s: Editor) {
     }
 }
 
+/// "The window was broken": who did it? The new sentence is shown while the answer is written, and one tap puts it in the text.
+fn doer_box(mut v: web.View<EditorMsg>, s: Editor) {
+    let found = !s.doer.was.is_empty()
+    v.div { v =>
+        v.id("help")
+        v.key("doer-${s.doer.line}-${s.doer.start}-${s.doer.end}")
+        v.class("help others doer")
+        v.role("dialog")
+        v.aria("labelledby", "why")
+        v.attr("data-line", "${s.doer.line}")
+        v.attr("data-start", "${s.doer.start}")
+        v.attr("data-end", "${s.doer.end}")
+        v.attr("data-hue", "ask")
+        v.hook("help")
+        v.on_keydown(.Key)
+        v.div { v =>
+            v.class("top")
+            v.h2 { v =>
+                v.id("why")
+                v.text(if found && s.doer.own.is_empty() { "Who did it?" } else { "Say who did it" })
+            }
+            v.div { v =>
+                v.class("ways")
+                icon(mut v, "", "Close", CROSS, .Close)
+            }
+        }
+        if !found {
+            v.p { v => v.text(if s.doer.came { "This sentence is fine as it is. This is for one like “The window was broken”." } else { "Looking…" }) }
+        }
+        if found && s.doer.own.is_empty() {
+            v.div { v =>
+                v.class("row")
+                v.input { v =>
+                    v.id("doer")
+                    v.aria_label("Who did it?")
+                    v.attr("placeholder", "the boys, Anna …")
+                    v.attr("autocomplete", "off")
+                    v.attr("autocapitalize", "off")
+                    v.attr("value", s.doer.who)
+                    v.on_input(.Did)
+                    v.on_keydown(.DidKey)
+                }
+            }
+            v.div { v =>
+                v.class("offers")
+                for n in 0..DOERS.len() {
+                    v.button { v =>
+                        v.type_attr("button")
+                        v.on_click(.ByOne(n))
+                        v.text(DOERS[n])
+                    }
+                }
+            }
+        }
+        if found && s.doer.new.is_empty() { v.p { v => v.text("Nobody knows? Then it is fine as it is.") } }
+        if !s.doer.new.is_empty() {
+            v.div { v =>
+                v.class("sense")
+                v.div { v =>
+                    v.class("offers")
+                    v.button { v =>
+                        v.id("turn")
+                        v.type_attr("button")
+                        v.on_click(.Turn)
+                        v.text(s.doer.new)
+                    }
+                }
+            }
+        }
+    }
+}
+
 fn ways_out(mut v: web.View<EditorMsg>, s: Editor, m: Mark) {
     let cards = pictured(s, m)
     let n = m.offers.len()
@@ -1041,7 +1115,7 @@ pub fn editor_draw(s: Editor, mut v: web.View<EditorMsg>) {
                     let (i, k, _start) = m
                     help_box(mut v, s, s.lines[i], s.lines[i].found[k])
                 }
-                .None => if s.others.line != NONE { others_box(mut v, s) }
+                .None => if s.others.line != NONE { others_box(mut v, s) } else if s.doer.line != NONE { doer_box(mut v, s) }
             }
         }
         if s.paper {

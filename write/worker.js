@@ -1,6 +1,6 @@
 // The full checker, away from the page so that typing never waits for it. Everything is fetched from the folder this is
 // in, once, and kept in the browser. The text comes from the page and goes nowhere else.
-const FILES = ["checker-engine-75cdd3bc4e.gz","checker-layers-835c977b2a.gz","checker-table-488130e9c2.gz","checker-words-85d0ae9592.gz"];
+const FILES = ["checker-engine-8a4b446b39.gz","checker-layers-835c977b2a.gz","checker-table-488130e9c2.gz","checker-words-85d0ae9592.gz"];
 let engine;
 
 async function file(name) {
@@ -105,6 +105,12 @@ onmessage = event => {
   if (typeof event.data !== 'string') return meet(event.data);
   const [what, ...rest] = event.data.split('\n');
   if (what === 'names') return engine.names(...told(rest.join('\n')));
+  // "The window was broken", with who did it. When it fails, that is no reason to stop checking.
+  if (what === 'turn') {
+    let turned = '';
+    try { turned = take(engine.turned(...told(rest.join('\n')))); } catch {}
+    return say('turned', `${rest[1]}\n${turned}`);
+  }
   const about = rest[0], line = rest.slice(1).join('\n');
   if (what === 'all') return other.postMessage({ about, line, texts: take(engine.texts(...told(line))) });
   answer(() => `${about}\n${take(engine.check(...told(line)))}`);

@@ -11,6 +11,7 @@ use std::cell::RefCell;
 mod apostrophe;
 mod brands;
 mod short;
+pub mod voice;
 
 /// Between the parts of one finding, between its offers, and between findings.
 const PART: char = '\u{1f}';
@@ -112,6 +113,18 @@ impl Engine {
         short::put_right(text, &mut found, |word| self.names.spells(word));
         brands::put_right(text, &mut found, |word| self.names.spells(word));
         found
+    }
+
+    /// The sentence that holds this place, turned round so that it says who did it: where it is, who it says did it, and
+    /// the new one. That is empty while nobody has said who. Nothing at all comes for a sentence that can't be turned round.
+    pub fn turned(&self, text: &str, place: usize, who: &str) -> String {
+        let letters = |units: usize| text.chars().scan(0, |at, c| { *at += c.len_utf16(); Some(*at) }).take_while(|at| *at <= units).count();
+        let units = |letters: usize| text.chars().take(letters).map(char::len_utf16).sum::<usize>().to_string();
+        let Some(passive) = voice::passive(text, letters(place)) else { return String::new() };
+        let own = passive.who.clone().unwrap_or_default();
+        let who = if own.is_empty() { who.trim() } else { &own };
+        let new = if who.is_empty() { String::new() } else { passive.by(who) };
+        [units(passive.start), units(passive.end), own, new].join(&PART.to_string())
     }
 
     /// The same as text, with places counted as a browser counts them.
@@ -288,6 +301,20 @@ pub unsafe extern "C" fn check(at: *mut u8, long: usize) -> *mut u8 {
     given(ENGINE.with_borrow_mut(|e| e.told(&String::from_utf8_lossy(&text), None)))
 }
 
+/// `Engine::turned`: the place, who did it and the text come on a line each.
+///
+/// # Safety
+/// `at` came from `room(long)`.
+#[no_mangle]
+pub unsafe extern "C" fn turned(at: *mut u8, long: usize) -> *mut u8 {
+    let asked = taken(at, long);
+    let asked = String::from_utf8_lossy(&asked);
+    let mut part = asked.splitn(3, '\n');
+    let place = part.next().and_then(|p| p.parse().ok()).unwrap_or_default();
+    let (who, text) = (part.next().unwrap_or_default(), part.next().unwrap_or_default());
+    given(ENGINE.with_borrow(|e| e.turned(text, place, who)))
+}
+
 /// What the model has to read for a text, a line each.
 ///
 /// # Safety
@@ -396,6 +423,14 @@ mod tests {
             assert_eq!(told(text), [(was.to_string(), to.to_string())], "{text}");
         }
         assert_eq!(told("I can see a red bird in a cage."), []);
+    }
+
+    #[test]
+    fn a_sentence_is_turned_round_where_it_stands() {
+        let told = |place, who| Engine::default().turned("🫐 It fell. The cup was broken.", place, who).replace(PART, "|");
+        assert_eq!(told(20, "Tom"), "12|31||Tom broke the cup.");
+        assert_eq!(told(20, ""), "12|31||");
+        assert_eq!(told(4, "Tom"), "");
     }
 
     #[test]

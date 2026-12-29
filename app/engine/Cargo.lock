@@ -1726,6 +1726,8 @@ dependencies = [
  "erle-core",
  "erle-tidy",
  "getrandom 0.3.4",
+ "harper-core",
+ "harper-pos-utils",
 ]
 
 [[package]]

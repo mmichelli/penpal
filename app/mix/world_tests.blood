@@ -108,7 +108,7 @@ fn obey(mut w: World, move cmds: web.Cmds<EditorMsg>) {
             order(mut w, rest)
         } else if one.kind == web.CMD_PORT && head == "engine" {
             let part = rest.split("\n")
-            if part.len() < 3 || part[0] == "names" { continue }
+            if part.len() < 3 || part[0] == "names" || part[0] == "turn" { continue }
             let about = part[1].split(" ")
             // The model reads one at a time, and of what waits for it only the newest.
             if w.waits.len() > 1 { let _ = w.waits.remove(0) catch { _ => return } }
@@ -299,4 +299,34 @@ test "an old answer, or one after the card was closed, shows nothing" {
     // Between two spaces there is no word.
     w = others_for("A  dog.", 2, "")
     assert w.page.others.line == NONE
+}
+
+test "who did it: asked, shown while it is written, and put in with one tap" {
+    let w = with_checker()
+    write(mut w, "It fell.\nThe cup was broken.", 14)
+    rest(mut w)
+    hear(mut w, "at", "14 14 0 text")
+    does(mut w, .WhoDid)
+    assert w.page.doer.place == 5
+    hear(mut w, "turned", "\n0\u{1f}19\u{1f}\u{1f}")
+    assert w.page.doer.was == "The cup was broken."
+    does(mut w, .ByOne(1))
+    // An answer to what was asked before.
+    hear(mut w, "turned", "\n0\u{1f}19\u{1f}\u{1f}")
+    assert w.page.doer.new == ""
+    hear(mut w, "turned", "We\n0\u{1f}19\u{1f}\u{1f}We broke the cup.")
+    does(mut w, .Turn)
+    assert w.box == "It fell.\nWe broke the cup."
+    assert w.page.doer.line == NONE
+    does(mut w, .Undo)
+    assert w.box == "It fell.\nThe cup was broken."
+}
+
+test "who did it is only offered where something is or was" {
+    let w = with_checker()
+    write(mut w, "The boys broke it.", 4)
+    rest(mut w)
+    hear(mut w, "at", "4 4 0 text")
+    does(mut w, .WhoDid)
+    assert w.page.doer.line == NONE
 }

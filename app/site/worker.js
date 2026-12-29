@@ -105,6 +105,12 @@ onmessage = event => {
   if (typeof event.data !== 'string') return meet(event.data);
   const [what, ...rest] = event.data.split('\n');
   if (what === 'names') return engine.names(...told(rest.join('\n')));
+  // "The window was broken", with who did it. When it fails, that is no reason to stop checking.
+  if (what === 'turn') {
+    let turned = '';
+    try { turned = take(engine.turned(...told(rest.join('\n')))); } catch {}
+    return say('turned', `${rest[1]}\n${turned}`);
+  }
   const about = rest[0], line = rest.slice(1).join('\n');
   if (what === 'all') return other.postMessage({ about, line, texts: take(engine.texts(...told(line))) });
   answer(() => `${about}\n${take(engine.check(...told(line)))}`);
