@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Packs out/penpal for others: out/Penpal.deb, for Ubuntu, Debian and Mint, and out/Penpal-for-Linux.tar.gz for every other Linux.
-# To be built on the oldest Linux it is for (.github/workflows/linux.yml).   VERSION=0.1 linux/pack.sh
+# To be built on the oldest Linux it is for (.github/workflows/linux.yml).   VERSION=0.2 linux/pack.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 folder=out/pack/Penpal deb=out/pack/deb
@@ -24,7 +24,7 @@ install -Dm644 ../write/LICENSES.txt "$deb/usr/share/doc/penpal/copyright"
 # The last two draw the window, also where the computer has no graphics card that can.
 cat > "$deb/DEBIAN/control" <<CONTROL
 Package: penpal
-Version: ${VERSION:-0.1}
+Version: ${VERSION:-0.2}
 Architecture: amd64
 Maintainer: Mario Michelli <mmichelli@users.noreply.github.com>
 Homepage: https://penpal.michelli.no
