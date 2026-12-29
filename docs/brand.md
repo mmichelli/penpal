@@ -244,7 +244,7 @@ Pink is where we are, blue is what you press. Red, amber and violet belong to th
 - Up to 24 pixels use `icon-small.svg`: it has one wave, and a thicker band.
 - The name is at least 110 pixels wide. Smaller than that, its line looks like the mark under a misspelling: use the symbol alone.
 - On dark use the `-dark` files.
-- The band is dark, so the symbol never stands on something as dark as the band.
+- There is pink all round the band. When it ran out to the edges, the symbol looked cut in two on dark.
 
 ### Type
 
