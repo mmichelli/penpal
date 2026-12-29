@@ -45,9 +45,11 @@ Press '^.' 3
 Shot 'fixed'
 Write-Host "After one fix: $(Text)"
 if ((Text) -notmatch 'could have') { throw 'The first mistake is not fixed' }
-Press '{ESC}^b' 2
+Press '{ESC}'
+Press '^b' 2
 Shot 'list'
-Press '^b^o' 2
+Press '^b'
+Press '^o' 2
 Shot 'files'
 Press '{ESC}'
 
@@ -58,7 +60,8 @@ $second = Start-Process $program -ArgumentList "`"$file`"" -PassThru
 if (-not $second.WaitForExit(8000)) { $second.Kill(); throw 'There are two of them' }
 Start-Sleep 4
 Shot 'letter'
-Press '^{END} More.' 2
+Press '^{END}'
+Press ' More.' 2
 Press '^s' 2
 $now = [System.IO.File]::ReadAllText($file)
 Write-Host "The file: $($now.Replace("`r", '<CR>').Replace("`n", '<LF>'))"

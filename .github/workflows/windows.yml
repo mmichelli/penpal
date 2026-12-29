@@ -22,7 +22,14 @@ jobs:
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v7
+      # The same program is not built and tested twice.
+      - uses: actions/cache@v6
+        id: made
+        with:
+          path: app/out/penpal-windows
+          key: made-${{ hashFiles('app/native/**', 'app/mix/**', 'app/checker/**', 'app/engine/Cargo.lock', 'app/engine/*.patch', 'app/engine/get-*.sh', 'app/engine/src/**', 'app/site/icons/**', 'fonts/**', 'words.json', 'drawings/**') }}
       - name: The window kit
+        if: steps.made.outputs.cache-hit != 'true'
         uses: actions/checkout@v7
         with:
           repository: anomalyco/blood
@@ -32,6 +39,7 @@ jobs:
             pkg
             tools/install
       - uses: actions/cache@v6
+        if: steps.made.outputs.cache-hit != 'true'
         with:
           path: |
             ~/.cargo/registry
@@ -39,22 +47,27 @@ jobs:
           key: checker-${{ hashFiles('app/engine/Cargo.lock', 'app/engine/*.patch', 'app/engine/get-*.sh', 'app/engine/src/**') }}
           restore-keys: checker-
       - name: Blood
+        if: steps.made.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
           & kit/tools/install/install.ps1 -Version $env:BLOOD_VERSION
           "$env:LOCALAPPDATA\Programs\Blood\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
           "C:\Program Files\LLVM\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
       - name: The checker's source
+        if: steps.made.outputs.cache-hit != 'true'
         run: cd app/engine && ./get-erle.sh && ./get-parts.sh
       - name: The model, the same as on the web page
+        if: steps.made.outputs.cache-hit != 'true'
         run: |
           mkdir -p model
           gunzip -c write/checker-layers-*.gz > model/layers.onnx
           gunzip -c write/checker-table-*.gz > model/table.bin
           gunzip -c write/checker-words-*.gz > model/words.json
       - name: Build
+        if: steps.made.outputs.cache-hit != 'true'
         run: cd app && blood pkg fetch && KIT="$(cygpath -m "$PWD/../kit/pkg")" MODEL="$(cygpath -m "$PWD/../model")" blood run make.main
       - name: Tests
+        if: steps.made.outputs.cache-hit != 'true'
         run: cd app/out/native && blood test window
       - name: Write in it
         shell: pwsh
