@@ -333,6 +333,7 @@ fn more_panel(mut v: web.View<EditorMsg>, s: Editor) {
         way_out(mut v, PICTURE, "All the words with drawings", "../index.html")
         way_out(mut v, SCREEN, "Penpal for Windows", "../windows.html")
         way_out(mut v, PHONE, "Penpal for Android", "../android.html")
+        way_out(mut v, SCREEN, "Penpal for Linux", "../linux.html")
         way_out(mut v, HOST, "Host it yourself", "../host.html")
     }
     if !s.own.is_empty() {

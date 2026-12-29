@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Penpal for Linux</title>
+<meta name="description" content="The editor as a program for Linux. It works without internet, and what you write stays on your computer.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'">
+<style>
+:root { color-scheme: light dark; --ground: light-dark(#FFFFFF, #241720); --card: light-dark(#FDEFF2, #33202B); --ink: light-dark(#33202B, #FCEBEF); --soft: light-dark(#6F5562, #C9ADB8); --line: light-dark(#F0D3DA, #5E4351); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 18px/1.6 system-ui, sans-serif; }
+main { max-width: 680px; margin: auto; padding: 40px 16px 64px; }
+h1 { font-size: clamp(32px, 6vw, 48px); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 12px; }
+h2 { font-size: 24px; margin: 40px 0 8px; }
+a { color: inherit; text-underline-offset: 4px; }
+ol, ul { padding-left: 1.3em; }
+li { margin: 6px 0; }
+code { font: .9em ui-monospace, monospace; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+table { border-collapse: collapse; width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-top: 1px solid var(--line); }
+tr:first-child > * { border-top: 0; }
+th { width: 42%; font-weight: 600; }
+.soft { color: var(--soft); }
+.get { display: inline-block; padding: 14px 22px; border-radius: 12px; background: light-dark(#6B3FA0, #CBABF7); color: light-dark(#FFFFFF, #241720); font-weight: 600; text-decoration: none; }
+.get:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+img { display: block; width: 100%; height: auto; margin: 24px 0; border: 1px solid var(--line); border-radius: 12px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Penpal for Linux</h1>
+<p>The same editor, as a program on your computer. It works without internet, and what you write stays on your computer.</p>
+<p><a class="get" href="https://github.com/mmichelli/penpal/releases/download/linux-0.1/Penpal.deb">Download Penpal</a></p>
+<p class="soft">49 MB, for Ubuntu 22.04, Debian 12, Mint 21 and newer, on an ordinary computer (not ARM).</p>
+<img src="linux.png" width="1400" height="640" alt="Penpal with a short text. A wavy line marks a word, and a small box shows how to spell it.">
+
+<h2>Two steps</h2>
+<ol>
+<li>Open the file you downloaded, and choose <strong>Install</strong>. Or write this in a terminal, in the folder with the file: <code>sudo apt install ./Penpal.deb</code></li>
+<li>Penpal is now among your programs.</li>
+</ol>
+
+<h2>Another Linux</h2>
+<p>For Fedora, Arch and the others there is <a href="https://github.com/mmichelli/penpal/releases/download/linux-0.1/Penpal-for-Linux.tar.gz">a folder with the program</a>. Unpack it, and start <code>penpal</code> in it. To get it among your programs, run <code>./install.sh</code>. It needs a driver for Vulkan, which most have.</p>
+
+<h2>This is the first version</h2>
+<p>We have tested it, but not on many computers yet. It doesn’t update by itself, so look here for a newer one now and then. These are only in <a href="write/">the editor in your browser</a> so far: reading aloud, printing, older versions of a text, and help for screen readers.</p>
+<p>Something wrong? <a href="https://github.com/mmichelli/penpal/issues">Tell us on GitHub</a>.</p>
+
+<h2>Your texts</h2>
+<p>They are kept in your own folder, in <code>.local/share/penpal</code>. They are not the same as the texts in your browser. If you remove Penpal, your texts stay until you delete that folder too.</p>
+</main>
+</body>
+</html>

@@ -90,4 +90,6 @@ Without `KEY` it is signed with a key for trying out. An app for others needs a 
 
 **Windows.** The same program is built, tested and tried on a Windows machine at GitHub (`.github/workflows/windows.yml`), each time something in it changes. `.github/windows/try.ps1` writes in it, takes what it suggests, opens a file and saves it, and takes pictures. What comes out is under the run, as `Penpal-for-Windows`: a folder with `Penpal.exe` in it, and nothing to install. Texts are kept in `%LOCALAPPDATA%\Penpal`. It is not signed, so Windows can warn the first time. `penpal lend` and `penpal fix`, for texts in other programs, are only on Linux.
 
+**For other people's Linux.** `.github/workflows/linux.yml` builds it on Ubuntu 22.04, so that it opens there and on everything newer, and `linux/pack.sh` packs it: `Penpal.deb`, and a folder with `install.sh` for the rest. `.github/linux/try.sh` installs it on three systems with nothing on them, writes in it and takes pictures. In GNOME `linux/penpal` starts it as an X11 program, because the window kit draws no bar at the top of a window by itself.
+
 Not there yet: screen readers (the window kit has them only on Mac), older versions of a text, reading aloud and printing. The web page has them all.
