@@ -47,4 +47,12 @@ for (const [name, wide, high, left] of [['phone', 384, 780, 318], ['phone on its
   await sleep(300);
   check(`the keyboard does not move the text: ${name}`, await top() === was, `${was} ${await top()}`);
 }
+
+// Where there is little memory it says so, and all of it stays in its box.
+await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `Object.defineProperty(navigator, 'deviceMemory', { value: 2 })` });
+await b.fresh(384, 780, true);
+await b.run('at("text").focus(); document.execCommand("insertText", false, "My freind.")');
+for (let i = 0; i < 60 && !await b.run('!!document.querySelector("#state button")'); i++) await sleep(250);
+const [box, inside] = await b.run('[at("state"), document.querySelector("#state button")].map(e => e?.getBoundingClientRect().right)');
+check('what it says stays in its box', inside <= box, `${inside} ${box}`);
 await done(b);

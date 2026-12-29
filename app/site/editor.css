@@ -240,6 +240,7 @@ td { padding: 6px 0; }
 @media (max-width: 760px) {
   #under, #text { padding: 76px 20px 55vh; }
   #state { display: flex; align-items: center; }
+  #state span { flex: 1; min-width: 0; }
   .bar { gap: 0; }
   .name-drawn { display: none; }
   #checks { position: fixed; left: 50%; bottom: calc(var(--foot, 0px) + max(12px, env(safe-area-inset-bottom))); transform: translateX(-50%); box-shadow: 0 6px 20px light-dark(#5a203822, #0007); }
