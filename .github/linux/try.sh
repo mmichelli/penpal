@@ -13,10 +13,11 @@ fi
 apt-get -qq install -y --no-install-recommends xvfb openbox xdotool imagemagick procps mesa-vulkan-drivers libvulkan1 libwayland-client0 libxkbcommon0 libxcb-randr0 libharfbuzz0b libfontconfig1 > /dev/null
 useradd -m somebody 2>/dev/null || true
 if [ "$1" = folder ]; then
-    tar xzf Penpal-for-Linux.tar.gz -C /home/somebody
-    su somebody -c '~/Penpal/install.sh'
+    su somebody -c "tar xzf '$PWD/Penpal-for-Linux.tar.gz' -C ~ && ~/Penpal/install.sh"
 fi
 chmod a+rwx pictures
+closed="$(su somebody -c 'find /usr/lib/penpal ~/Penpal ! -readable 2>/dev/null' || true)"
+if [ -n "$closed" ]; then echo "Somebody may not read $closed"; exit 1; fi
 cat > /tmp/write.sh <<'W'
 set -euo pipefail
 cd "$HOME"; export DISPLAY=:7 XDG_CURRENT_DESKTOP=ubuntu:GNOME WAYLAND_DISPLAY=wayland-none PENPAL_TEXTS="$HOME/texts"

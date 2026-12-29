@@ -94,3 +94,18 @@ jobs:
         with:
           name: pictures-${{ matrix.name }}
           path: pictures
+  gnome:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: Penpal-for-Linux
+      - run: .github/linux/gnome.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures-gnome
+          path: pictures

@@ -8,6 +8,8 @@ rm -rf out/pack
 mkdir -p "$folder" "$deb/DEBIAN"
 cp -r out/penpal/bin out/penpal/share "$folder/"
 strip "$folder"/bin/*
+# Everybody on the computer may read them.
+chmod -R u=rwX,go=rX "$folder"
 install -m755 linux/penpal linux/install.sh "$folder/"
 install -m644 linux/penpal.desktop "$folder/"
 install -m644 site/icons/icon-512.png "$folder/icon.png"
