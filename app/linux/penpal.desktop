@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Penpal
+Comment=Write, and see which words may be mixed up
+Exec=penpal %f
+Icon=penpal
+StartupWMClass=penpal
+Categories=Office;WordProcessor;
+MimeType=text/plain;text/markdown;
+Keywords=write;spelling;dyslexia;text;

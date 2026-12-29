@@ -1,0 +1,96 @@
+# Builds Penpal for Linux on an old one, so that it opens on newer ones too, and tries it on several with nothing on them.
+name: Linux
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, linux]
+    paths: [app/native/**, app/mix/**, app/checker/**, app/engine/**, app/linux/**, .github/workflows/linux.yml, .github/linux/**]
+permissions:
+  contents: read
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  BLOOD_VERSION: 0.0.25
+  # Also for older computers, as schools have.
+  BLOOD_CPU: x86-64
+  WGPU_SUM: 95a4d90c071005a98d03eab348beaa6b07e16eb00d1dcdb9f8348f75eb97ec5a
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: anomalyco/blood
+          ref: v0.0.25
+          path: kit
+          sparse-checkout: |
+            pkg
+            tools/install
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            app/engine/target
+          key: checker-linux-${{ hashFiles('app/engine/Cargo.lock', 'app/engine/*.patch', 'app/engine/get-*.sh', 'app/engine/src/**') }}
+          restore-keys: checker-linux-
+      - name: What the window kit is built with
+        run: |
+          curl -sSfL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/trusted.gpg.d/llvm.asc > /dev/null
+          echo 'deb https://apt.llvm.org/jammy/ llvm-toolchain-jammy-19 main' | sudo tee /etc/apt/sources.list.d/llvm.list
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y clang-19 lld-19 llvm-19 libwayland-dev libxkbcommon-dev libxcb1-dev libxcb-randr0-dev libharfbuzz-dev libfontconfig-dev libfreetype-dev > /dev/null
+          echo /usr/lib/llvm-19/bin >> "$GITHUB_PATH"
+          curl -sSfL -o wgpu.zip https://github.com/gfx-rs/wgpu-native/releases/download/v29.0.1.1/wgpu-linux-x86_64-release.zip
+          echo "$WGPU_SUM  wgpu.zip" | sha256sum -c
+          unzip -q wgpu.zip -d wgpu
+      - name: Blood
+        run: |
+          sh kit/tools/install/install.sh --version "$BLOOD_VERSION"
+          echo ~/.blood/bin >> "$GITHUB_PATH"
+      - name: The checker's source
+        run: cd app/engine && ./get-erle.sh && ./get-parts.sh
+      - name: The model, the same as on the web page
+        run: |
+          mkdir -p model
+          gunzip -c write/checker-layers-*.gz > model/layers.onnx
+          gunzip -c write/checker-table-*.gz > model/table.bin
+          gunzip -c write/checker-words-*.gz > model/words.json
+      - name: Build
+        run: cd app && blood pkg fetch && BLOOD_CC=clang KIT="$PWD/../kit/pkg" WGPU="$PWD/../wgpu" MODEL="$PWD/../model" blood run make.main
+      - name: Tests
+        run: cd app/out/native && BLOOD_CC=clang blood test window
+      - name: Pack
+        run: |
+          app/linux/pack.sh
+          objdump -T app/out/pack/Penpal/bin/* | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Penpal-for-Linux
+          path: |
+            app/out/Penpal.deb
+            app/out/Penpal-for-Linux.tar.gz
+  try:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { on: "ubuntu:22.04", as: deb, name: ubuntu-22 }
+          - { on: "ubuntu:26.04", as: deb, name: ubuntu-26 }
+          - { on: "debian:12", as: folder, name: debian-12 }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: Penpal-for-Linux
+      - run: docker run --rm -v "$PWD:/here" -w /here ${{ matrix.on }} .github/linux/try.sh ${{ matrix.as }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures-${{ matrix.name }}
+          path: pictures

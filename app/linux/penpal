@@ -1,0 +1,4 @@
+#!/bin/sh
+# Opens Penpal. The desktop GNOME gives a window no bar at the top unless it is asked in the older way.
+case "${XDG_CURRENT_DESKTOP:-}" in *GNOME*) [ -z "${DISPLAY:-}" ] || unset WAYLAND_DISPLAY ;; esac
+exec "$(dirname "$(readlink -f "$0")")/bin/penpal" "$@"
