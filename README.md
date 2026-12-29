@@ -12,7 +12,7 @@ Drawings, short meanings and example sentences for 453 English words that look o
 
 ## Use it
 
-- **Write with it:** [the editor](https://mmichelli.github.io/easy-to-mix-up/write/) marks words that may be wrong or mixed up, and shows the drawings to choose from. It is in `write/`, made from `app/`.
+- **Write with it:** [the editor](https://mmichelli.github.io/easy-to-mix-up/write/) marks words that may be wrong or mixed up, and shows the drawings to choose from. See [below](#the-editor).
 - **Host it yourself:** [how a school can put it on its own server](https://mmichelli.github.io/easy-to-mix-up/host.html).
 - **Read it:** open `index.html` in a browser. Find a word, hear it read aloud, or print the page.
 - **Use the drawings:** each is an SVG in `drawings/`, named after its word (`its-short.svg` is "it's"). They take the colour of the text around them when placed inline.
@@ -28,6 +28,24 @@ Drawings, short meanings and example sentences for 453 English words that look o
 ```
 
 Some words also have a `tip` for remembering them, that shows more than it tells: `*letters*` to notice are marked, as in `h*ear*`, and `[letters]` that go away are crossed out, as in `we [a]re → we're`. Words like "of" can't be drawn, so their drawing shows the example instead: a cup of tea.
+
+## The editor
+
+A calm place to write, in the browser, on a phone or a computer. There is no account, and your text stays on your device.
+
+| | |
+|---|---|
+| **Finds** | misspellings, words that are mixed up, grammar, commas and full stops |
+| **Asks "Which one?"** | when two words could be meant, with their drawings side by side |
+| **Says why** | "Two letters swapped", with those letters lit in the right word |
+| **Fix** | one word at a time, or all that are sure at once |
+| **Change history** | every change, and each can be taken back |
+| **Made to read easily** | text size, space between lines, light or dark. On a phone, two fingers change the size |
+| **Without internet** | works after the first visit, and can be installed as an app |
+
+It only marks and suggests. Nothing is changed until you ask for it.
+
+It is in `write/`, made from `app/`. [How it is made](app/README.md).
 
 ## Add a word
 
@@ -57,7 +75,7 @@ The meanings and examples were made for this list.
 
 The page collects nothing: no cookies, no counting of visitors, and nothing is fetched from other companies. What you type in the search box stays in your browser, and words are read aloud only by a voice on your own device. The website is on GitHub Pages, and [GitHub logs visitors’ IP addresses](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection). To avoid that, save `index.html` and open it from your own computer or server: it is the whole page in one file.
 
-The editor works the same way. Your texts are kept only in your own browser, on your own device, and the checker runs there too. It is fetched once, from the same site (50 MB). Clearing the browser's data deletes your texts, so save the ones you want to keep as files. On a shared computer, *Delete everything on this device* is under *Your texts*.
+The editor works the same way. Your texts are kept only in your own browser, on your own device, and the checker runs there too. It is fetched once, from the same site (45 MB). Clearing the browser's data deletes your texts, so save the ones you want to keep as files. On a shared computer, *Delete everything on this device* is under *Your texts*.
 
 ## Licence
 

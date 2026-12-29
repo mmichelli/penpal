@@ -6,10 +6,12 @@ Both are written in [Blood](https://github.com/anomalyco/blood). `./build.sh` ma
     ERLE=~/code/erle BLOOD=/path/to/blood ./build.sh
 
 - `mix/` is the app: what it knows, what happens, how it looks. `text.blood` is the text and the marks in it,
-  `editor.blood` what happens, `desk.blood` how it looks.
+  `editor.blood` what happens, `desk.blood` how it looks, `history.blood` what was changed and how it is taken back,
+  `cause.blood` why a word is spelt otherwise, `paper.blood` the text on paper, and `finder.blood` the word finder.
 - `checker/` is the short list of words that are easy to mix up. It works at once, and when nothing else can be had.
 - `engine/` is the full checker: Erle's own (dictionary, rules and the small model for typing) for a browser.
-  `get-erle.sh` takes Erle at one version, and `browser.patch` is the only change to it.
+  `get-erle.sh` takes Erle at one version, and `browser.patch` is the only change to it. `get-parts.sh` does the
+  same with Harper, and `harper.patch` leaves out what is not used here, so that there is half as much to fetch.
 - `site/` puts the pages together. `write.js` and `worker.js` are what Blood cannot reach by itself.
 
 What is in `out/write/` goes on a server; the site has it in `write/`. `LICENSES.txt` there says whose work is in the checker. The full checker is fetched once, from the
@@ -30,10 +32,13 @@ second test that breaks something on purpose, and that must be noticed.
 | 5 | One Undo takes back one step. "Fix all" and "Replace all" are one step. | `promise 5: …` | random writing |
 | 6 | "Fix all" takes only what is sure. A word that was left, or is somebody's own, is not marked again. | `promise 6: …` | random writing, against the same done word by word |
 | 7 | A text that is left alone gets its marks, also when the full checker is gone. | `promise 7: …` | every state, for ever |
+| 8 | Whatever is changed can be taken back from the history. Take all of it back, and the text is what it was. | `promise: …` in `mix/history_tests.blood` | random writing and fixing |
 
 What belongs to the browser is tried in a real Chrome (`tests/`): its own undo and redo, a tab that closes in the middle
-of writing, two tabs at once, that no text leaves the device, and that a letter never waits for the checker.
-`tests/speed.mjs` measures the checker itself, and fails if it gets much slower. `./test.sh` runs everything.
+of writing, two tabs at once, two fingers on the text, that no text leaves the device, and that a letter never waits
+for the checker.
+`tests/speed.mjs` measures the checker itself, and fails if it gets much slower. `./test.sh` runs everything, and
+`./test.sh quick` all but the engine's own tests.
 
 ## Whose work this is
 
