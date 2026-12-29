@@ -1466,6 +1466,14 @@ pub fn editor_hear(mut s: Editor, move event: web.HostEvent, mut cmds: web.Cmds<
                 s.says = p.data.clone()
                 true
             }
+            // Two fingers on the text.
+            "pinch" => {
+                let size = if p.data == "bigger" { std.num.min(s.look.size + 1, 5) } else if s.look.size > 0 { s.look.size - 1 } else { 0 }
+                if size == s.look.size { return false }
+                s.look.size = size
+                save_look(s, mut cmds)
+                true
+            }
             "printed" => {
                 s.paper = false
                 true

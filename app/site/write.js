@@ -196,6 +196,29 @@ function tellSeen() {
   const first = firstBelow(room.top), last = Math.min(firstBelow(room.bottom), lines.length - 1);
   if (lines[first]) tell('seen', `${lines[first].id.slice(5)} ${last - first + 1}`);
 }
+// Two fingers make the text bigger or smaller, not the whole page. The line between them stays between them.
+let apart = 0, held = null;
+function pinch(event) {
+  if (event.touches.length !== 2) return void (apart = 0);
+  const [one, two] = event.touches, now = Math.hypot(one.clientX - two.clientX, one.clientY - two.clientY);
+  if (event.type === 'touchstart' || !apart) return void (apart = now);
+  if (now < apart * 1.2 && now > apart / 1.2) return;
+  const middle = (one.clientY + two.clientY) / 2;
+  const line = document.elementsFromPoint((one.clientX + two.clientX) / 2, middle).find(each => each.parentElement === at('under'));
+  const box = line?.getBoundingClientRect();
+  held = box?.height ? { line, middle, part: (middle - box.top) / box.height } : null;
+  // At the biggest and the smallest nothing changes, and then nothing may move later on.
+  const mine = held;
+  setTimeout(() => { if (held === mine) held = null; }, 1000);
+  tell('pinch', now > apart ? 'bigger' : 'smaller');
+  apart = now;
+}
+function keepHeld() {
+  if (!held) return;
+  const { line, middle, part } = held, box = line.getBoundingClientRect();
+  held = null;
+  scrollBy(0, box.top + part * box.height - middle);
+}
 function tellText(box) {
   told = `${box.selectionStart} ${box.selectionEnd} ${Math.round(scrollY)} text`;
   lightOnly('now');
@@ -427,7 +450,10 @@ window.__bw_hooks = {
         if (event.target.closest('#help, #tools, #toast') && !event.target.closest('input')) event.preventDefault();
       });
       window.addEventListener('storage', event => { if (event.key?.startsWith('write.')) tell('elsewhere', `${event.key}\n${event.newValue ?? ''}`); });
-      new ResizeObserver(() => { placeSide(); placeHelp(); dim(); }).observe(at('under'));
+      for (const touch of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) document.addEventListener(touch, pinch, { passive: true });
+      // An iPhone zooms the page even where the style says no.
+      document.addEventListener('gesturestart', event => event.preventDefault());
+      new ResizeObserver(() => { keepHeld(); placeSide(); placeHelp(); dim(); }).observe(at('under'));
       for (const change of ['resize', 'scroll']) visualViewport.addEventListener(change, () => { placeFoot(); placeHelp(); });
       const tellVoice = () => tell('voice', speaks && deviceVoice() ? 'yes' : 'no');
       if (speaks) speechSynthesis.addEventListener('voiceschanged', tellVoice);
