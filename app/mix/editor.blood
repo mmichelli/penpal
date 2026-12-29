@@ -4,8 +4,8 @@
 /// the text, it asks the box to (`put`), and the box tells the new text back as if it was typed.
 namespace mix
 
-/// A word with its meaning and drawing, and the group it is in.
-pub struct Picture { word: str, meaning: str, svg: str, group: u64 }
+/// A word with its meaning and drawing, and the group it is in. The drawing shows what the example says.
+pub struct Picture { word: str, meaning: str, svg: str, example: str = "", group: u64 }
 
 /// One of the texts on this device.
 pub struct Note { id: u64, name: str, first: str }
@@ -165,7 +165,7 @@ const KEPT_GONE: u32 = 10
 /// The texts that are searched: this and their place in the list.
 const KEPT_BODY: u32 = 100
 
-/// The rules, a line with "---", and one word on each line: word, meaning and drawing with tabs between. An empty line ends a group.
+/// The rules, a line with "---", and one word on each line: word, meaning, drawing and example with tabs between. An empty line ends a group.
 pub fn Editor.open(text: str) -> Editor {
     let part = text.split("\n---\n")
     let s = Editor {}
@@ -177,7 +177,7 @@ pub fn Editor.open(text: str) -> Editor {
     for line in part[1].split("\n") {
         if line.is_empty() { group += 1 }
         let one = line.split("\t")
-        if one.len() == 3 { s.pictures.push(Picture { word: one[0].clone(), meaning: one[1].clone(), svg: one[2].clone(), group }) }
+        if one.len() >= 3 { s.pictures.push(Picture { word: one[0].clone(), meaning: one[1].clone(), svg: one[2].clone(), example: if one.len() > 3 { one[3].clone() } else { "" }, group }) }
     }
     move s
 }

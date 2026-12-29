@@ -17,11 +17,18 @@ fn on_cards(s: mix.Editor, m: mix.Mark) -> Vec<str> {
 }
 
 /// A card with a word: how high it is, and what is in it.
-struct Card { word: str, means: Vec<str>, drawn: u64, wrote: bool, pick: u64, high: f32 }
+struct Card { word: str, means: Vec<str>, example: Vec<str>, drawn: u64, wrote: bool, pick: u64, high: f32 }
 
 const WORD_HIGH: f32 = 28.0
 const MEANS_HIGH: f32 = 23.0
-const NOTE_HIGH: f32 = 19.0
+const EXAMPLE: f32 = 15.0
+const EXAMPLE_HIGH: f32 = 21.0
+/// "You wrote", over the card with what stands there now.
+const YOURS: f32 = 24.0
+
+fn says_high(c: Card) -> f32 {
+    WORD_HIGH + c.means.len().to_f32() * MEANS_HIGH + if c.example.is_empty() { 0.0 } else { 4.0 + c.example.len().to_f32() * EXAMPLE_HIGH }
+}
 
 fn cards_of(d: Desk, mut v: ui.View<Msg>, m: mix.Mark, w: f32) -> Vec<Card> {
     let out = Vec.new<Card>()
@@ -32,15 +39,18 @@ fn cards_of(d: Desk, mut v: ui.View<Msg>, m: mix.Mark, w: f32) -> Vec<Card> {
         let at = if drawn { mix.picture(d.editor, words_in[i]) } else { mix.NONE }
         let means = if at == mix.NONE { Vec.new<str>() } else { lines_of(mut v, d.editor.pictures[at].meaning, normal(BODY), room) }
         let wrote = drawn && i == m.offers.len()
-        let says = WORD_HIGH + means.len().to_f32() * MEANS_HIGH + if wrote { NOTE_HIGH } else { 0.0 }
-        out.push(Card { word: words_in[i].clone(), means, drawn: at, wrote, pick: i, high: if drawn { std.num.max<f32>(says, DRAWING) + 20.0 } else { WORD_HIGH + 20.0 } })
+        // A little less room, for the word is bold in it and so somewhat wider.
+        let example = if at == mix.NONE || d.editor.pictures[at].example.is_empty() { Vec.new<str>() } else { lines_of(mut v, d.editor.pictures[at].example, normal(EXAMPLE), room - 6.0) }
+        let card = Card { word: words_in[i].clone(), means, example, drawn: at, wrote, pick: i, high: WORD_HIGH + 20.0 }
+        if drawn { card.high = std.num.max<f32>(says_high(card), DRAWING) + 20.0 }
+        out.push(card)
     }
     move out
 }
 
 fn cards_high(cards: Vec<Card>) -> f32 {
     let all: f32 = 0.0
-    for c in cards { all += c.high + APART }
+    for c in cards { all += c.high + APART + if c.wrote { YOURS + APART } else { 0.0 } }
     std.num.max<f32>(0.0, all - APART)
 }
 
@@ -52,22 +62,36 @@ fn choices(d: Desk, mut v: ui.View<Msg>, p: Paint, m: mix.Mark, cards: Vec<Card>
     let room = w - LEFT * 2.0 - if drawn { DRAWING + GAP } else { 0.0 }
     v.col("choices", ui.Box { w: .Fixed(w), h: .Hug, gap: APART }) { mut v =>
         for c in cards {
+            // It stands apart: it is no suggestion, and to choose it changes nothing.
+            if c.wrote { v.stack("yours", ui.Box { w: .Fixed(w), h: .Fixed(YOURS) }) { mut v => let _ = say(mut v, "You wrote", 2.0, YOURS - 18.0, 18.0, normal(NOTE), p.soft) } }
             v.row("card-${c.pick}", ui.Box { style: if c.pick == 0 && m.sure { likely } else { other }, w: .Fixed(w), h: .Fixed(c.high), gap: GAP, align: .Center, pad: ui.Insets.xy(LEFT, 0.0) }) { mut v =>
                 if drawn { picture(d, mut v, "drawing", if c.drawn == mix.NONE { "" } else { drawing_name(d, c.drawn) }, DRAWING) }
-                let high = WORD_HIGH + c.means.len().to_f32() * MEANS_HIGH + if c.wrote { NOTE_HIGH } else { 0.0 }
-                v.stack("says", ui.Box { w: .Fixed(room), h: .Fixed(high) }) { mut v =>
+                v.stack("says", ui.Box { w: .Fixed(room), h: .Fixed(says_high(c)) }) { mut v =>
                     let _ = if c.word.is_empty() { say(mut v, "Take it out", 0.0, 0.0, WORD_HIGH, strong(WORD), p.ink) } else { lit(mut v, p, m, c.word, 0.0, 0.0, WORD_HIGH, WORD) }
+                    if c.wrote { let _ = say(mut v, "Keep", room - v.measure_text("Keep", strong(BODY)), 1.0, WORD_HIGH, strong(BODY), p.ask) }
                     let y = WORD_HIGH
                     for line in c.means {
                         let _ = say(mut v, line, 0.0, y, MEANS_HIGH, normal(BODY), p.soft)
                         y += MEANS_HIGH
                     }
-                    if c.wrote { let _ = say(mut v, "You wrote this", 0.0, y, NOTE_HIGH, normal(NOTE), p.soft) }
+                    y += 4.0
+                    for line in c.example {
+                        sentence(mut v, p, line, c.word, y)
+                        y += EXAMPLE_HIGH
+                    }
                 }
             }
             v.on_click(.Tell(if c.wrote { .Leave } else { .Take(c.pick) }))
         }
     }
+}
+
+/// A line of an example, with the word in bold: that is what the drawing shows.
+fn sentence(mut v: ui.View<Msg>, p: Paint, line: str, word: str, y: f32) {
+    let (start, end) = mix.word_in(line, word.replace("'", "’"))
+    let x = say(mut v, mix.cut(line, 0, start), 0.0, y, EXAMPLE_HIGH, normal(EXAMPLE), p.soft)
+    if end > start { x += say(mut v, mix.cut(line, start, end), x, y, EXAMPLE_HIGH, strong(EXAMPLE), p.ink) }
+    let _ = say(mut v, mix.cut(line, end, mix.units(line)), x, y, EXAMPLE_HIGH, normal(EXAMPLE), p.soft)
 }
 
 /// What else can be done with a word than changing it.

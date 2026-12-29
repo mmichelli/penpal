@@ -549,8 +549,9 @@ fn find_bar(mut v: web.View<EditorMsg>, s: Editor) {
     }
 }
 
-/// One thing that could stand there. With a drawing and what it means, where there is one.
-fn choice(mut v: web.View<EditorMsg>, s: Editor, m: Mark, n: u64, name: str, tag: str, cards: bool, first: bool, msg: EditorMsg) {
+/// One thing that could stand there. With a drawing, what it means and an example, where there is one.
+/// `wrote`: it is what stands there now, and to choose it changes nothing.
+fn choice(mut v: web.View<EditorMsg>, s: Editor, m: Mark, n: u64, name: str, wrote: bool, cards: bool, first: bool, msg: EditorMsg) {
     v.button { v =>
         v.type_attr("button")
         v.id("choice-$n")
@@ -563,14 +564,57 @@ fn choice(mut v: web.View<EditorMsg>, s: Editor, m: Mark, n: u64, name: str, tag
                 v.raw_html(web.SafeHtml.raw_trusted(s.pictures[p].svg.clone()))
             }
         }
-        v.el("strong", { v => if name.is_empty() { v.text("Take it out") } else { lit_word(mut v, m, name) } })
+        v.span { v =>
+            v.class("name")
+            v.el("strong", { v => if name.is_empty() { v.text("Take it out") } else { lit_word(mut v, m, name) } })
+            if wrote {
+                v.span { v =>
+                    v.class("keep")
+                    v.text("Keep")
+                }
+            }
+        }
         if p != NONE {
             v.span { v =>
                 v.class("meaning")
                 v.text(s.pictures[p].meaning)
             }
+            if !s.pictures[p].example.is_empty() { example(mut v, s.pictures[p]) }
         }
-        if !tag.is_empty() { v.el("small", { v => v.text(tag) }) }
+    }
+}
+
+/// The word in a sentence, for that is what the drawing shows.
+fn example(mut v: web.View<EditorMsg>, p: Picture) {
+    let long = units(p.example)
+    let (start, end) = word_in(p.example, p.word)
+    v.span { v =>
+        v.class("example")
+        v.text(cut(p.example, 0, start))
+        if end > start { v.el("b", { v => v.text(cut(p.example, start, end)) }) }
+        v.text(cut(p.example, end, long))
+    }
+}
+
+/// Where the word is in its example, and nowhere when it isn't there.
+fn word_in(example: str, word: str) -> (u64, u64) {
+    let found = places(example, word, true, false)
+    if found.is_empty() { (0, 0) } else { (found[0].start, found[0].end) }
+}
+
+/// All that can be chosen: what could be meant, and under a heading of its own what was written.
+fn choices(mut v: web.View<EditorMsg>, s: Editor, m: Mark, cards: bool) {
+    let n = m.offers.len()
+    v.div { v =>
+        v.class(if cards { "choices cards" } else { "choices" })
+        for i in 0..n { choice(mut v, s, m, i, m.offers[i], false, cards, i == 0 && m.sure, .Take(i)) }
+        if cards {
+            v.div { v =>
+                v.class("yours")
+                v.span { v => v.text("You wrote") }
+                choice(mut v, s, m, n, m.was, true, cards, false, .Leave)
+            }
+        }
     }
 }
 
@@ -613,11 +657,7 @@ fn help_box(mut v: web.View<EditorMsg>, s: Editor, line: Line, m: Mark) {
         // Some reasons are whole sentences of grammar. The drawings and meanings say it better.
         if cards && m.why != "Easy to mix up" && !m.why.ends_with(".") { v.p { v => v.text(m.why) } }
         let n = m.offers.len()
-        v.div { v =>
-            v.class("choices")
-            for i in 0..n { choice(mut v, s, m, i, m.offers[i], "", cards, i == 0 && m.sure, .Take(i)) }
-            if cards { choice(mut v, s, m, n, m.was, "You wrote this", cards, false, .Leave) }
-        }
+        choices(mut v, s, m, cards)
         v.div { v =>
             v.class("row")
             if !cards { other(mut v, "choice-$n", IGNORE, "Ignore", .Leave) }
@@ -771,11 +811,7 @@ fn ways_out(mut v: web.View<EditorMsg>, s: Editor, m: Mark) {
     let cards = pictured(s, m)
     let n = m.offers.len()
     if n > 1 || cards {
-        v.div { v =>
-            v.class(if cards { "choices cards" } else { "choices" })
-            for i in 0..n { choice(mut v, s, m, i, m.offers[i], "", cards, i == 0 && m.sure, .Take(i)) }
-            if cards { choice(mut v, s, m, n, m.was, "You wrote this", cards, false, .Leave) }
-        }
+        choices(mut v, s, m, cards)
     }
     v.div { v =>
         v.class("answers")
@@ -982,4 +1018,10 @@ pub fn editor_draw(s: Editor, mut v: web.View<EditorMsg>) {
             v.hook("engine")
         }
     }
+}
+
+test "every word is bold in its example, also where it is a part of another word" {
+    assert word_in("We have a cat.", "a") == (8, 9)
+    assert word_in("It’s raining.", "it’s") == (0, 4)
+    assert word_in("Nothing here", "whit") == (0, 0)
 }

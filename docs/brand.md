@@ -106,7 +106,7 @@ Kind, plain, short and honest. We talk about the word, never about the person wh
 | **8 to look at** | 8 errors found |
 | **Two letters swapped** | Incorrect spelling |
 | **Which one?** | Did you mean…? |
-| **You wrote this** | Your mistake |
+| **You wrote** | Your mistake |
 | **Undo freind to friend** | Revert change |
 | **people with dyslexia** | dyslexics, sufferers |
 | **It is fetched once, 45 MB** | Powered by cutting-edge AI |

@@ -129,7 +129,7 @@
     },
     {
       "word": "whether",
-      "meaning": "if",
+      "meaning": "if (yes or no?)",
       "example": "I can't decide whether to have cake or fruit.",
       "drawing": "drawings/whether.svg",
       "tip": "*wh*ether, *wh*y"
@@ -249,7 +249,7 @@
   [
     {
       "word": "which",
-      "meaning": "what one",
+      "meaning": "what one of these",
       "example": "Which one do you want?",
       "drawing": "drawings/which.svg",
       "tip": "*wh*ich, *wh*at, *wh*o"
@@ -273,7 +273,7 @@
     {
       "word": "herd",
       "meaning": "a group of cows or sheep",
-      "example": "A herd of cows crossed the road.",
+      "example": "A herd of sheep crossed the road.",
       "drawing": "drawings/herd.svg"
     }
   ],
@@ -338,14 +338,14 @@
   [
     {
       "word": "woman",
-      "meaning": "one",
+      "meaning": "one woman",
       "example": "That woman is a doctor.",
       "drawing": "drawings/woman.svg",
       "tip": "wom*a*n, m*a*n"
     },
     {
       "word": "women",
-      "meaning": "two or more",
+      "meaning": "two or more women",
       "example": "The two women are friends.",
       "drawing": "drawings/women.svg",
       "tip": "wom*e*n, m*e*n"
@@ -354,13 +354,13 @@
   [
     {
       "word": "man",
-      "meaning": "one",
+      "meaning": "one man",
       "example": "The man has a beard.",
       "drawing": "drawings/man.svg"
     },
     {
       "word": "men",
-      "meaning": "two or more",
+      "meaning": "two or more men",
       "example": "The two men have beards.",
       "drawing": "drawings/men.svg"
     }
@@ -525,7 +525,7 @@
     {
       "word": "tied",
       "meaning": "made a knot",
-      "example": "He tied his shoes.",
+      "example": "He tied a bow.",
       "drawing": "drawings/tied.svg",
       "tip": "*tie*d, *tie*"
     }
@@ -780,7 +780,7 @@
     {
       "word": "past",
       "meaning": "the time before now, or by",
-      "example": "We drove past the school.",
+      "example": "In the past there were no mobile phones.",
       "drawing": "drawings/past.svg"
     },
     {
@@ -795,7 +795,7 @@
     {
       "word": "allowed",
       "meaning": "you may do it",
-      "example": "Dogs are not allowed here.",
+      "example": "Dogs are allowed here.",
       "drawing": "drawings/allowed.svg",
       "tip": "*allow*ed, *allow*"
     },
@@ -904,8 +904,8 @@
     {
       "word": "filled",
       "meaning": "made full",
-      "example": "She filled the glass.",
-      "drawing": "drawings/filled.svg",
+      "example": "She filled the bucket with water.",
+      "drawing": "drawings/fill.svg",
       "tip": "*fill*ed, *fill*"
     },
     {
@@ -1002,7 +1002,7 @@
     {
       "word": "weak",
       "meaning": "not strong",
-      "example": "My legs feel weak.",
+      "example": "The battery is weak.",
       "drawing": "drawings/weak.svg"
     }
   ],
@@ -1271,7 +1271,7 @@
     {
       "word": "live",
       "meaning": "have your home",
-      "example": "I live in a small town.",
+      "example": "I live in this house.",
       "drawing": "drawings/live.svg"
     },
     {
@@ -1639,7 +1639,7 @@
     {
       "word": "lose",
       "meaning": "not find it again",
-      "example": "Don’t lose your phone.",
+      "example": "Don’t lose your keys.",
       "drawing": "drawings/lose.svg",
       "tip": "l*o*se has lost an *o*"
     },
@@ -1699,7 +1699,7 @@
     {
       "word": "tail",
       "meaning": "a cat has one at the back",
-      "example": "The dog wagged its tail.",
+      "example": "The cat has a long tail.",
       "drawing": "drawings/tail.svg"
     },
     {
@@ -1790,14 +1790,14 @@
     {
       "word": "lunch",
       "meaning": "the meal in the middle of the day",
-      "example": "What’s for lunch?",
+      "example": "I had a burger for lunch.",
       "drawing": "drawings/lunch.svg",
       "tip": "l*unch*, m*unch*"
     },
     {
       "word": "launch",
       "meaning": "send it off, start it",
-      "example": "They launch the app on Monday.",
+      "example": "They launch the rocket on Monday.",
       "drawing": "drawings/launch.svg"
     }
   ],
@@ -1879,13 +1879,13 @@
     {
       "word": "hole",
       "meaning": "a gap dug in the ground",
-      "example": "There is a hole in my sock.",
+      "example": "We dug a hole in the ground.",
       "drawing": "drawings/hole.svg"
     },
     {
       "word": "whole",
       "meaning": "all of it, nothing missing",
-      "example": "I ate the whole pizza.",
+      "example": "We did the whole puzzle.",
       "drawing": "drawings/whole.svg"
     }
   ],
@@ -1974,7 +1974,7 @@
     {
       "word": "waste",
       "meaning": "rubbish thrown away",
-      "example": "Don’t waste food.",
+      "example": "Put the waste in the bin.",
       "drawing": "drawings/waste.svg",
       "tip": "w*aste*, p*aste*"
     }
@@ -2014,7 +2014,7 @@
     {
       "word": "stationary",
       "meaning": "standing still, not moving",
-      "example": "The train was stationary.",
+      "example": "The bus was stationary at the stop sign.",
       "drawing": "drawings/stationary.svg",
       "tip": "station*a*ry, st*a*nd"
     },
@@ -2067,7 +2067,7 @@
     {
       "word": "effect",
       "meaning": "what happens because of it",
-      "example": "The pill had no effect.",
+      "example": "One drop has an effect on all the water.",
       "drawing": "drawings/effect.svg",
       "tip": "*e*ffect: the *e*nd"
     }
@@ -2180,7 +2180,7 @@
     {
       "word": "live",
       "meaning": "have your home",
-      "example": "I live in a small town.",
+      "example": "I live in this house.",
       "drawing": "drawings/live.svg"
     },
     {
@@ -2223,7 +2223,7 @@
     {
       "word": "sweet",
       "meaning": "tastes like sugar",
-      "example": "This cake is very sweet.",
+      "example": "Toffee is very sweet.",
       "drawing": "drawings/sweet.svg"
     },
     {
@@ -2245,7 +2245,7 @@
     {
       "word": "kitchen",
       "meaning": "the room where you cook",
-      "example": "She is in the kitchen.",
+      "example": "She is cooking in the kitchen.",
       "drawing": "drawings/kitchen.svg"
     }
   ],
@@ -2269,7 +2269,7 @@
     {
       "word": "trail",
       "meaning": "a path to walk on",
-      "example": "The trail goes up the hill.",
+      "example": "The trail goes through the forest.",
       "drawing": "drawings/trail.svg",
       "tip": "tr*ail*, s*ail*"
     },
@@ -2512,7 +2512,7 @@
     {
       "word": "grown",
       "meaning": "got bigger",
-      "example": "You have grown a lot!",
+      "example": "The plant has grown a lot.",
       "drawing": "drawings/grown.svg",
       "tip": "*grow*n, *grow*"
     },
@@ -2535,7 +2535,7 @@
     {
       "word": "scent",
       "meaning": "a nice smell",
-      "example": "I love the scent of roses.",
+      "example": "I love the scent of this perfume.",
       "drawing": "drawings/scent.svg"
     },
     {
@@ -2592,7 +2592,7 @@
     {
       "word": "tied",
       "meaning": "made a knot",
-      "example": "He tied his shoes.",
+      "example": "He tied a bow.",
       "drawing": "drawings/tied.svg",
       "tip": "*tie*d, *tie*"
     }
@@ -2615,7 +2615,7 @@
     {
       "word": "high",
       "meaning": "far up",
-      "example": "The shelf is too high.",
+      "example": "The balloon is high in the sky.",
       "drawing": "drawings/high.svg"
     },
     {
@@ -2644,14 +2644,14 @@
     {
       "word": "site",
       "meaning": "a place, or a page online",
-      "example": "This is a building site.",
+      "example": "This site shows a map.",
       "drawing": "drawings/site.svg",
       "tip": "*site*, web*site*"
     },
     {
       "word": "sight",
       "meaning": "what you can see",
-      "example": "He lost his sight.",
+      "example": "My sight is better with glasses.",
       "drawing": "drawings/sight.svg",
       "tip": "s*ight*, l*ight*"
     }
@@ -2842,7 +2842,7 @@
     {
       "word": "complement",
       "meaning": "goes well together with",
-      "example": "The wine will complement the food.",
+      "example": "The two pieces complement each other.",
       "drawing": "drawings/complement.svg",
       "tip": "*comple*ment, *comple*te"
     }

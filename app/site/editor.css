@@ -168,6 +168,13 @@ td { padding: 6px 0; }
 .choice { display: grid; justify-items: start; text-align: left; padding: 10px 14px; border: 1px solid var(--line); overflow-wrap: anywhere; }
 .choice strong { font-weight: 600; font-size: 20px; }
 .choice .meaning { color: var(--soft); }
+.choice .example { color: var(--soft); font-size: 15px; margin-top: 4px; }
+.choice .example b { color: var(--ink); font-weight: 600; }
+.choice .name { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; }
+/* What was written stands apart: it is no suggestion, and to choose it changes nothing. */
+.yours { display: grid; gap: 4px; margin-top: 4px; }
+.yours > span { color: var(--soft); font-size: 13px; padding-left: 2px; }
+.keep { color: var(--ask); font-weight: 600; font-size: 16px; }
 .first { border: 2px solid var(--ask); }
 .help > .row { margin-top: 6px; }
 .help .item { width: auto; grid-template-columns: 20px auto; column-gap: 8px; padding-inline: 10px; font-size: 16px; }

@@ -137,7 +137,7 @@ fn build() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malf
             names.push(curly(e.word))
             let svg = drawing(e)?
             if !svg.is_empty() { any = true }
-            pictures.push("${curly(e.word)}\t${curly(e.meaning)}\t$svg\n")
+            pictures.push("${curly(e.word)}\t${curly(e.meaning)}\t$svg\t${curly(e.example)}\n")
             svgs.push(move svg)
         }
         names.push("\n")
