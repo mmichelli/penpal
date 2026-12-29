@@ -916,7 +916,7 @@ fn doer_box(mut v: web.View<EditorMsg>, s: Editor) {
                 v.class("row")
                 v.input { v =>
                     v.id("doer")
-                    v.attr("placeholder", "the boys, Anna …")
+                    v.attr("placeholder", "Type a name, like John")
                     v.attr("autocomplete", "off")
                     v.attr("autocapitalize", "off")
                     v.attr("value", s.doer.who)
