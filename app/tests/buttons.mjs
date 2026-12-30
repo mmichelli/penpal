@@ -32,7 +32,7 @@ check('the links out are folded away', await links() === 0);
 await b.run(`at('outs').scrollIntoView({ block: 'end' })`);
 await b.press('#outs button', true);
 await sleep(700);
-check('a tap shows them, on the screen', await links() === 5 && await b.run(`(() => { const p = at('panel').getBoundingClientRect(), r = [...document.querySelectorAll('#outs a')].at(-1).getBoundingClientRect(); return r.bottom <= p.bottom + 1; })()`));
+check('a tap shows them, on the screen', await links() === 6 && await b.run(`(() => { const p = at('panel').getBoundingClientRect(), r = [...document.querySelectorAll('#outs a')].at(-1).getBoundingClientRect(); return r.bottom <= p.bottom + 1; })()`));
 if (process.argv[2]) await b.shot(`${process.argv[2]}/outs.png`);
 await b.run(`document.querySelector('#outs button').click()`);
 await sleep(200);

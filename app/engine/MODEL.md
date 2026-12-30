@@ -10,10 +10,10 @@ The editor does not use `erle-typing-1`, which is described below, but the one a
 - **Tatoeba** (https://tatoeba.org), English sentences, CC BY 2.0 FR, and **OpenAssistant Conversations**
   (`OpenAssistant/oasst1`), the English ones, Apache License 2.0. Slips were put into them by a script.
 - **Everyday messages with mistakes in them**, written for this by Gemma (`gemma4:e4b`) on our own computer.
-- **The Birkbeck spelling error corpus**, collected by Roger Mitton
-  (https://titan.dcs.bbk.ac.uk/~ROGER/corpora.html): misspellings people really made. It states no licence.
-  We have asked him, and if he would rather it was not used, the model will be made again without it.
-  The list itself is not in the model's files.
+- **The Birkbeck spelling error corpus** (https://titan.dcs.bbk.ac.uk/~ROGER/corpora.html): misspellings people
+  really made. The collection was assembled, put into computer-readable form, and documented by Roger Mitton as part
+  of his PhD project at Birkbeck College, University of London, 1984-86. He is happy for it to be used to make
+  software that helps people with their spelling. The list itself is not in the model's files.
 - **A list of typos, misspellings and homophones** (`guychuk/typos-misspellings-homophones-dataset`). It
   states no licence. The list itself is not in the model's files.
 - **CORYL**, English texts by Norwegian pupils, collected at the University of Bergen

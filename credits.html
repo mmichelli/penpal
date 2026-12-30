@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Credits</title>
+<meta name="description" content="Whose work Penpal is made from.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'">
+<style>
+:root { color-scheme: light dark; --ground: light-dark(#FFFFFF, #241720); --card: light-dark(#FDEFF2, #33202B); --ink: light-dark(#33202B, #FCEBEF); --soft: light-dark(#6F5562, #C9ADB8); --line: light-dark(#F0D3DA, #5E4351); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 18px/1.6 system-ui, sans-serif; }
+main { max-width: 680px; margin: auto; padding: 40px 16px 64px; }
+h1 { font-size: clamp(32px, 6vw, 48px); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 12px; }
+h2 { font-size: 24px; margin: 40px 0 8px; }
+a { color: inherit; text-underline-offset: 4px; }
+ol, ul { padding-left: 1.3em; }
+li { margin: 6px 0; }
+code { font: .9em ui-monospace, monospace; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+table { border-collapse: collapse; width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-top: 1px solid var(--line); }
+tr:first-child > * { border-top: 0; }
+th { width: 42%; font-weight: 600; }
+.soft { color: var(--soft); }
+</style>
+<style>
+li { overflow-wrap: anywhere; }
+summary { cursor: pointer; min-height: 44px; padding: 8px 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>Credits</h1>
+<p>Penpal is made from other people’s work as well as our own. Thank you to all of them.</p>
+<h2>Research on spelling</h2>
+<ul>
+<li><b>Roger Mitton: the Birkbeck spelling error corpus.</b> The collection was assembled, put into computer-readable form, and documented by Roger Mitton as part of his PhD project at Birkbeck College, University of London, 1984-86. Penpal’s model learnt from it how people really misspell. The list itself is not in Penpal. <a href="https://titan.dcs.bbk.ac.uk/~ROGER/corpora.html">His corpora</a></li>
+<li><b>Jennifer Pedler and Roger Mitton: which real words people mix up.</b> They counted them in texts written mostly by people with dyslexia, and that helped us choose the words. <a href="https://aclanthology.org/L10-1077/">A Large List of Confusion Sets for Spellchecking Assessed Against a Corpus of Real-word Errors</a> (2010)</li>
+<li><b>CORYL, University of Bergen.</b> English texts by Norwegian pupils. They showed us what Norwegian pupils mix up, and the model learnt from some of them. No pupil’s text is in Penpal. <a href="http://www.uib.no/en/rg/test/90615/corpus-research">CORYL</a>, CC BY 4.0</li>
+<li><b>David Holbrook’s pupils.</b> Their writing, made readable for computers by Roger Mitton, was only used to measure how well Penpal does.</li>
+</ul>
+<h2>The words and drawings</h2>
+<ul>
+<li><b>Tabler Icons</b>, by Paweł Kuna. 252 of the 453 drawings are, or contain, one of these icons. <a href="https://tabler.io/icons">Tabler Icons</a>, <a href="https://github.com/mmichelli/penpal/blob/main/LICENSE-TABLER">MIT</a></li>
+<li><b>England’s national curriculum.</b> The homophones that schools teach. <a href="https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study">English Appendix 1: Spelling</a></li>
+<li><b>NDLA</b>, the Norwegian school site, on sounds that are hard for Norwegians. <a href="https://ndla.no/r/engelsk-1/pronunciation/a01e17621e">NDLA</a></li>
+<li><b>A teacher of English in Norway</b>, who asked for the pairs that pupils there mix up.</li>
+</ul>
+<p>The other drawings, the meanings and the examples were made for Penpal. They are <a href="https://github.com/mmichelli/penpal/blob/main/LICENSE">CC0</a>: use them for anything, without asking.</p>
+<h2>Other words for a word</h2>
+<ul>
+<li><b>Open English WordNet 2026</b>, by the Open English WordNet team. Shortened, put in another order and spelled as in Britain. <a href="https://github.com/globalwordnet/english-wordnet">Open English WordNet</a>, CC BY 4.0</li>
+<li><b>WordNet 3.1</b>, Princeton University, which it is derived from. <a href="https://wordnet.princeton.edu/">WordNet</a>, WordNet licence</li>
+<li><b>Harper’s thesaurus.</b> <a href="https://github.com/Automattic/harper">Harper</a>, Apache 2.0</li>
+<li><b>Two language models</b> helped to sort them: Claude Haiku for the 1,500 most used words, and <a href="https://huggingface.co/BAAI/bge-m3">bge-m3</a> (MIT) for the rest.</li>
+</ul>
+<h2>Names of people, shops and things</h2>
+<ul>
+<li><b>Wikidata</b>, for which names are well known. <a href="https://www.wikidata.org/">Wikidata</a>, CC0</li>
+</ul>
+<h2>The checker</h2>
+<ul>
+<li><b>Harper</b>, by Automattic and its contributors: the dictionary and the grammar rules. We changed it, mostly by leaving out what is not used here. <a href="https://github.com/Automattic/harper">Harper</a>, Apache 2.0</li>
+<li><b>Erle</b>, our own writing helper, which the checker comes from. <a href="https://github.com/mmichelli/erle">Erle</a>, MIT</li>
+<li><b>tract</b>, by Sonos: runs the model on your own device. <a href="https://github.com/sonos/tract">tract</a>, MIT or Apache 2.0</li>
+</ul>
+<h2>The model that finds the right word</h2>
+<p>It is our own, and it runs on your own device. It started from, or learnt from:</p>
+<ul>
+<li><b>Ettin</b>, by Johns Hopkins University: the model it started from. <a href="https://huggingface.co/jhu-clsp/ettin-encoder-68m">Ettin</a>, MIT</li>
+<li><b>C4_200M</b>, by Google: sentences with mistakes put into them. <a href="https://github.com/google-research-datasets/C4_200M-synthetic-dataset-for-grammatical-error-correction">C4_200M</a>, CC BY 4.0</li>
+<li><b>Tatoeba</b>, by its many contributors: everyday sentences. <a href="https://tatoeba.org">Tatoeba</a>, CC BY 2.0 FR</li>
+<li><b>OpenAssistant Conversations.</b> <a href="https://huggingface.co/datasets/OpenAssistant/oasst1">OASST1</a>, Apache 2.0</li>
+<li><b>The CMU Pronouncing Dictionary</b>, Carnegie Mellon University: which words sound alike. <a href="https://github.com/cmusphinx/cmudict">CMUdict</a>, BSD</li>
+<li><b>A list of typos, misspellings and homophones</b>, shared by guychuk. It states no licence, and the list itself is not in Penpal. <a href="https://huggingface.co/datasets/guychuk/typos-misspellings-homophones-dataset">The list</a></li>
+<li><b>Everyday messages with mistakes in them</b>, written for this by the language model Gemma on our own computer.</li>
+</ul>
+<p>The Birkbeck corpus, CORYL and Harper’s dictionary, named above, were used for it too.</p>
+<h2>The pages and the apps</h2>
+<ul>
+<li><b>Blood</b>, the language Penpal is written in, and <b>blood-web</b>, which its pages run on. By Anomaly. <a href="https://github.com/anomalyco/blood">Blood</a>, <a href="https://github.com/anomalyco/blood-web">blood-web</a>, MIT</li>
+<li><b>Inter</b>, by Rasmus Andersson, and <b>Space Grotesk</b>, by Florian Karsten: the letters. <a href="https://github.com/rsms/inter">Inter</a>, <a href="https://github.com/floriankarsten/space-grotesk">Space Grotesk</a>, <a href="https://github.com/mmichelli/penpal/blob/main/LICENSE-FONTS">SIL Open Font License</a></li>
+<li><b>wgpu</b>, by the gfx-rs developers: draws the window of the app for Linux. <a href="https://github.com/gfx-rs/wgpu">wgpu</a>, MIT or Apache 2.0</li>
+</ul>
+<h2>Every library, and every licence in full</h2>
+<p>The checker is built from many small libraries. All of them are named in <a href="write/LICENSES.txt">write/LICENSES.txt</a>, with their licences in full. The apps carry the same file.</p>
+<p>If your work is here and something is wrong or missing, please <a href="https://github.com/mmichelli/penpal/issues">tell us</a>.</p>
+<details>
+<summary>All 265 libraries in the checker</summary>
+<ul>
+<li><a href="https://github.com/oyvindln/adler2">adler2</a> 2.0.1, 0BSD OR MIT OR Apache-2.0</li>
+<li><a href="https://github.com/tkaitchuck/ahash">ahash</a> 0.8.17, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/BurntSushi/aho-corasick">aho-corasick</a> 1.1.5, Unlicense OR MIT</li>
+<li><a href="https://github.com/zakarumych/allocator-api2">allocator-api2</a> 0.2.22, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-ammonia/ammonia">ammonia</a> 4.2.7, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-cli/anstyle.git">anstream</a> 1.0.1, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-cli/anstyle.git">anstyle</a> 1.0.15, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-cli/anstyle.git">anstyle-parse</a> 1.0.1, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-cli/anstyle.git">anstyle-query</a> 1.1.6, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/dtolnay/anyhow">anyhow</a> 1.0.105, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/reivilibre/anymap3">anymap3</a> 1.1.0, BlueOak-1.0.0 OR MIT OR Apache-2.0</li>
+<li><a href="https://github.com/thomcc/atomic_float">atomic_float</a> 1.1.0, Apache-2.0 OR MIT OR Unlicense</li>
+<li><a href="https://github.com/bincode-org/bincode">bincode</a> 2.0.1, MIT</li>
+<li><a href="https://github.com/contain-rs/bit-vec">bit-set</a> 0.11.1, Apache-2.0 OR MIT</li>
+<li><a href="https://github.com/contain-rs/bit-vec">bit-vec</a> 0.10.2, Apache-2.0 OR MIT</li>
+<li><a href="https://github.com/bitflags/bitflags">bitflags</a> 2.13.2, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/althonos/blanket">blanket</a> 0.4.0, MIT</li>
+<li><a href="https://github.com/ibraheemdev/boxcar">boxcar</a> 0.2.14, MIT</li>
+<li><a href="https://github.com/fitzgen/bumpalo">bumpalo</a> 3.20.4, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/tracel-ai/burn">burn</a> 0.19.1, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/tracel-ai/burn/tree/main/crates/burn-common">burn-common</a> 0.19.1, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/tracel-ai/burn/tree/main/crates/burn-core">burn-core</a> 0.19.1, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/tracel-ai/burn/tree/main/crates/burn-derive">burn-derive</a> 0.19.1, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/tracel-ai/burn/tree/main/crates/burn-ir">burn-ir</a> 0.19.1, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/tracel-ai/burn/tree/main/crates/burn-ndarray">burn-ndarray</a> 0.19.1, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/tracel-ai/burn/tree/main/crates/burn-nn">burn-nn</a> 0.19.1, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/tracel-ai/burn/tree/main/crates/burn-optim">burn-optim</a> 0.19.1, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/tracel-ai/burn/tree/main/crates/burn-tensor">burn-tensor</a> 0.19.1, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/Lokathor/bytemuck">bytemuck</a> 1.25.2, Zlib OR Apache-2.0 OR MIT</li>
+<li><a href="https://github.com/Lokathor/bytemuck">bytemuck_derive</a> 1.12.1, Zlib OR Apache-2.0 OR MIT</li>
+<li><a href="https://github.com/BurntSushi/byteorder">byteorder</a> 1.5.1, Unlicense OR MIT</li>
+<li><a href="https://github.com/tokio-rs/bytes">bytes</a> 1.12.2, MIT</li>
+<li><a href="https://github.com/jaemk/cached">cached</a> 2.0.2, MIT</li>
+<li><a href="https://github.com/jaemk/cached">cached_proc_macro</a> 2.0.0, MIT</li>
+<li><a href="https://github.com/jaemk/cached">cached_proc_macro_types</a> 1.0.0, MIT</li>
+<li><a href="https://github.com/rust-lang/cfg-if">cfg-if</a> 1.0.5, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/RustCrypto/stream-ciphers">chacha20</a> 0.10.2, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/clap-rs/clap">clap</a> 4.6.10, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/clap-rs/clap">clap_builder</a> 4.6.10, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/clap-rs/clap">clap_derive</a> 4.6.9, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/clap-rs/clap">clap_lex</a> 1.1.2, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-cli/anstyle.git">colorchoice</a> 1.0.6, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/mackwic/colored">colored</a> 3.1.1, MPL-2.0</li>
+<li><a href="https://github.com/tkaitchuck/constrandom">const-random</a> 0.1.20, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/tkaitchuck/constrandom">const-random-macro</a> 0.1.18, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rutrum/convert-case">convert_case</a> 0.10.0, MIT</li>
+<li><a href="https://github.com/srijs/rust-crc32fast">crc32fast</a> 1.5.6, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/crossbeam-rs/crossbeam">crossbeam-deque</a> 0.8.8, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/crossbeam-rs/crossbeam">crossbeam-epoch</a> 0.9.21, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/crossbeam-rs/crossbeam">crossbeam-utils</a> 0.8.23, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/eira-fransham/crunchy">crunchy</a> 0.2.4, MIT</li>
+<li><a href="https://github.com/servo/rust-cssparser">cssparser</a> 0.38.0, MPL-2.0</li>
+<li><a href="https://github.com/tracel-ai/cubecl/tree/main/crates/cubecl-common">cubecl-common</a> 0.8.1, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/tracel-ai/cubecl/tree/main/crates/cubecl-quant">cubecl-quant</a> 0.8.1, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/TedDriggs/darling">darling</a> 0.20.11, MIT</li>
+<li><a href="https://github.com/TedDriggs/darling">darling_core</a> 0.20.11, MIT</li>
+<li><a href="https://github.com/TedDriggs/darling">darling_macro</a> 0.20.11, MIT</li>
+<li><a href="https://github.com/ia0/data-encoding">data-encoding</a> 2.11.1, MIT</li>
+<li><a href="https://github.com/nrc/derive-new">derive-new</a> 0.7.0, MIT</li>
+<li><a href="https://github.com/JelteF/derive_more">derive_more</a> 1.0.0, MIT</li>
+<li><a href="https://github.com/JelteF/derive_more">derive_more</a> 2.1.1, MIT</li>
+<li><a href="https://github.com/JelteF/derive_more">derive_more-impl</a> 1.0.0, MIT</li>
+<li><a href="https://github.com/JelteF/derive_more">derive_more-impl</a> 2.1.1, MIT</li>
+<li><a href="https://github.com/yaahc/displaydoc">displaydoc</a> 0.2.7, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/marcianx/downcast-rs">downcast-rs</a> 2.0.2, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/dtolnay/dtoa">dtoa</a> 1.0.11, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/upsuper/dtoa-short">dtoa-short</a> 0.3.5, MPL-2.0</li>
+<li><a href="https://github.com/dtolnay/dyn-clone">dyn-clone</a> 1.0.20, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/dtolnay/dyn-hash">dyn-hash</a> 1.0.0, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rayon-rs/either">either</a> 1.19.0, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/embassy-rs/embassy">embassy-futures</a> 0.1.2, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/indexmap-rs/equivalent">equivalent</a> 1.0.3, Apache-2.0 OR MIT</li>
+<li><a href="https://github.com/dtolnay/erased-serde">erased-serde</a> 0.4.12, MIT OR Apache-2.0</li>
+<li><a href="https://crates.io/crates/erle-core">erle-core</a> 0.1.4, MIT</li>
+<li><a href="https://crates.io/crates/erle-tidy">erle-tidy</a> 0.1.4, MIT</li>
+<li><a href="https://github.com/smol-rs/fastrand">fastrand</a> 2.5.0, Apache-2.0 OR MIT</li>
+<li><a href="https://github.com/laysakura/fid-rs">fid-rs</a> 0.2.0, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/alexcrichton/filetime">filetime</a> 0.2.30, MIT/Apache-2.0</li>
+<li><a href="https://github.com/rust-lang/flate2-rs">flate2</a> 1.1.11, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/EricLBuehler/float8">float8</a> 0.4.2, MIT</li>
+<li><a href="https://github.com/servo/rust-fnv">fnv</a> 1.0.7, Apache-2.0 / MIT</li>
+<li><a href="https://github.com/orlp/foldhash">foldhash</a> 0.1.5, Zlib</li>
+<li><a href="https://github.com/orlp/foldhash">foldhash</a> 0.2.0, Zlib</li>
+<li><a href="https://github.com/servo/rust-url">form_urlencoded</a> 1.2.3, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/BurntSushi/fst">fst</a> 0.4.7, Unlicense/MIT</li>
+<li><a href="https://github.com/rust-lang/futures-rs">futures-core</a> 0.3.34, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-lang/futures-rs">futures-io</a> 0.3.34, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/smol-rs/futures-lite">futures-lite</a> 2.7.0, Apache-2.0 OR MIT</li>
+<li><a href="https://github.com/rust-lang/futures-rs">futures-task</a> 0.3.34, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-lang/futures-rs">futures-util</a> 0.3.34, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-lang/getopts">getopts</a> 0.2.24, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-random/getrandom">getrandom</a> 0.3.4, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-random/getrandom">getrandom</a> 0.4.4, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/VoidStarKat/half-rs">half</a> 2.7.1, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/automattic/harper">harper-brill</a> 3.2.0, Apache-2.0</li>
+<li><a href="https://github.com/automattic/harper">harper-core</a> 3.2.0, Apache-2.0</li>
+<li><a href="https://github.com/automattic/harper">harper-pos-utils</a> 3.2.0, Apache-2.0</li>
+<li><a href="https://github.com/rust-lang/hashbrown">hashbrown</a> 0.15.5, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-lang/hashbrown">hashbrown</a> 0.16.1, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-lang/hashbrown">hashbrown</a> 0.17.2, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/withoutboats/heck">heck</a> 0.5.0, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/servo/html5ever">html5ever</a> 0.40.1, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/unicode-org/icu4x">icu_collections</a> 2.4.0, Unicode-3.0</li>
+<li><a href="https://github.com/unicode-org/icu4x">icu_locale_core</a> 2.4.0, Unicode-3.0</li>
+<li><a href="https://github.com/unicode-org/icu4x">icu_normalizer</a> 2.4.0, Unicode-3.0</li>
+<li><a href="https://github.com/unicode-org/icu4x">icu_normalizer_data</a> 2.4.0, Unicode-3.0</li>
+<li><a href="https://github.com/unicode-org/icu4x">icu_properties</a> 2.4.0, Unicode-3.0</li>
+<li><a href="https://github.com/unicode-org/icu4x">icu_properties_data</a> 2.4.0, Unicode-3.0</li>
+<li><a href="https://github.com/unicode-org/icu4x">icu_provider</a> 2.4.0, Unicode-3.0</li>
+<li><a href="https://github.com/TedDriggs/ident_case">ident_case</a> 1.0.1, MIT/Apache-2.0</li>
+<li><a href="https://github.com/servo/rust-url/">idna</a> 1.1.0, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/hsivonen/idna_adapter">idna_adapter</a> 1.2.2, Apache-2.0 OR MIT</li>
+<li><a href="https://github.com/indexmap-rs/indexmap">indexmap</a> 2.15.0, Apache-2.0 OR MIT</li>
+<li><a href="https://github.com/dtolnay/inventory">inventory</a> 0.3.29, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/dudykr/ddbase.git">is-macro</a> 0.3.8, Apache-2.0</li>
+<li><a href="https://github.com/polyfill-rs/is_terminal_polyfill">is_terminal_polyfill</a> 1.70.2, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-itertools/itertools">itertools</a> 0.15.0, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/dtolnay/itoa">itoa</a> 1.0.19, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys">js-sys</a> 0.3.108, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-lang-nursery/lazy-static.rs">lazy_static</a> 1.5.1, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/tantivy-search/levenshtein-automata">levenshtein_automata</a> 0.2.1, MIT</li>
+<li><a href="https://github.com/rust-lang/libc">libc</a> 0.2.192, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-lang/compiler-builtins">libm</a> 0.2.16, MIT</li>
+<li><a href="https://github.com/unicode-org/icu4x">litemap</a> 0.8.3, Unicode-3.0</li>
+<li><a href="https://github.com/Amanieu/parking_lot">lock_api</a> 0.4.14, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-lang/log">log</a> 0.4.35, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/laysakura/louds-rs">louds-rs</a> 0.7.0, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/jeromefroe/lru-rs.git">lru</a> 0.18.5, MIT</li>
+<li><a href="https://github.com/bluss/maplit">maplit</a> 1.0.2, MIT/Apache-2.0</li>
+<li><a href="https://github.com/servo/html5ever">markup5ever</a> 0.40.0, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/bluss/matrixmultiply/">matrixmultiply</a> 0.3.11, MIT/Apache-2.0</li>
+<li><a href="https://github.com/BurntSushi/memchr">memchr</a> 2.8.4, Unlicense OR MIT</li>
+<li><a href="https://github.com/RazrFalcon/memmap2-rs">memmap2</a> 0.9.12, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/metrics-rs/metrics">metrics</a> 0.24.6, MIT</li>
+<li><a href="https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide">miniz_oxide</a> 0.9.1, MIT OR Zlib OR Apache-2.0</li>
+<li><a href="https://github.com/rust-ndarray/ndarray">ndarray</a> 0.16.1, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-ndarray/ndarray">ndarray</a> 0.17.2, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/mbrubeck/rust-debug-unreachable">new_debug_unreachable</a> 1.0.6, MIT</li>
+<li><a href="https://github.com/rust-bakery/nom">nom</a> 8.0.0, MIT</li>
+<li><a href="https://github.com/rust-bakery/nom">nom-language</a> 0.1.0, MIT</li>
+<li><a href="https://github.com/rust-num/num-bigint">num-bigint</a> 0.4.8, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-num/num-complex">num-complex</a> 0.4.6, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-num/num-integer">num-integer</a> 0.1.47, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-num/num-rational">num-rational</a> 0.4.2, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-num/num-traits">num-traits</a> 0.2.19, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/matklad/once_cell">once_cell</a> 1.21.4, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/reem/rust-ordered-float">ordered-float</a> 5.5.1, MIT</li>
+<li><a href="https://github.com/smol-rs/parking">parking</a> 2.2.1, Apache-2.0 OR MIT</li>
+<li><a href="https://github.com/Amanieu/parking_lot">parking_lot</a> 0.12.5, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/Amanieu/parking_lot">parking_lot_core</a> 0.9.12, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/dtolnay/paste">paste</a> 1.0.15, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/as1100k/pastey">pastey</a> 0.2.4, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/servo/rust-url/">percent-encoding</a> 2.3.2, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-phf/rust-phf">phf</a> 0.14.0, MIT</li>
+<li><a href="https://github.com/rust-phf/rust-phf">phf_shared</a> 0.14.0, MIT</li>
+<li><a href="https://github.com/taiki-e/pin-project-lite">pin-project-lite</a> 0.2.19, Apache-2.0 OR MIT</li>
+<li><a href="https://github.com/taiki-e/portable-atomic">portable-atomic</a> 1.15.0, Apache-2.0 OR MIT</li>
+<li><a href="https://github.com/unicode-org/icu4x">potential_utf</a> 0.1.6, Unicode-3.0</li>
+<li><a href="https://github.com/cryptocorrosion/cryptocorrosion">ppv-lite86</a> 0.2.21, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/emilio/precomputed-hash">precomputed-hash</a> 0.1.1, MIT</li>
+<li><a href="https://github.com/huonw/primal">primal-check</a> 0.3.4, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/dtolnay/proc-macro2">proc-macro2</a> 1.0.109, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/tokio-rs/prost">prost</a> 0.14.6, Apache-2.0</li>
+<li><a href="https://github.com/tokio-rs/prost">prost-derive</a> 0.14.6, Apache-2.0</li>
+<li><a href="https://github.com/raphlinus/pulldown-cmark">pulldown-cmark</a> 0.13.6, MIT</li>
+<li><a href="https://github.com/raphlinus/pulldown-cmark">pulldown-cmark-escape</a> 0.11.0, MIT</li>
+<li><a href="https://github.com/dtolnay/quote">quote</a> 1.0.47, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-random/rand">rand</a> 0.10.5, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-random/rand">rand</a> 0.9.5, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-random/rand">rand_chacha</a> 0.9.0, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-random/rand_core">rand_core</a> 0.10.1, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-random/rand">rand_core</a> 0.9.5, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-random/rand_distr">rand_distr</a> 0.5.1, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-random/rand_distr">rand_distr</a> 0.6.0, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/hoxxep/rapidhash">rapidhash</a> 4.5.1, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/bluss/rawpointer/">rawpointer</a> 0.2.1, MIT/Apache-2.0</li>
+<li><a href="https://github.com/rayon-rs/rayon">rayon</a> 1.12.0, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rayon-rs/rayon">rayon-core</a> 1.13.0, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-lang/regex">regex</a> 1.13.2, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-lang/regex">regex-automata</a> 0.4.19, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rust-lang/regex">regex-syntax</a> 0.8.12, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/3Hren/msgpack-rust">rmp</a> 0.8.15, MIT</li>
+<li><a href="https://github.com/3Hren/msgpack-rust">rmp-serde</a> 1.3.1, MIT</li>
+<li><a href="https://github.com/davidhelbig/rs-conllu">rs-conllu</a> 0.3.0, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/ejmahler/RustFFT">rustfft</a> 6.4.1, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/dtolnay/rustversion">rustversion</a> 1.0.23, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/BurntSushi/same-file">same-file</a> 1.0.6, Unlicense/MIT</li>
+<li><a href="https://github.com/bluss/scopeguard">scopeguard</a> 1.2.0, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/serde-rs/serde">serde</a> 1.0.230, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/serde-rs/bytes">serde_bytes</a> 0.11.19, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/serde-rs/serde">serde_core</a> 1.0.230, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/serde-rs/serde">serde_derive</a> 1.0.230, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/serde-rs/json">serde_json</a> 1.0.157, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/mcountryman/simd-adler32">simd-adler32</a> 0.3.10, MIT</li>
+<li><a href="https://github.com/jedisct1/rust-siphash">siphasher</a> 1.0.6, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/tokio-rs/slab">slab</a> 0.4.12, MIT</li>
+<li><a href="https://github.com/smallvec/smallvec">smallvec</a> 1.16.7, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/mvdnes/spin-rs.git">spin</a> 0.10.1, MIT</li>
+<li><a href="https://github.com/storyyeller/stable_deref_trait">stable_deref_trait</a> 1.2.1, MIT OR Apache-2.0</li>
+<li><a href="http://github.com/ejmahler/strength_reduce">strength_reduce</a> 0.2.4, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/robbepop/string-interner">string-interner</a> 0.20.0, MIT/Apache-2.0</li>
+<li><a href="https://github.com/servo/string-cache">string_cache</a> 0.11.0, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/rapidfuzz/strsim-rs">strsim</a> 0.11.1, MIT</li>
+<li><a href="https://github.com/Peternator7/strum">strum</a> 0.28.0, MIT</li>
+<li><a href="https://github.com/Peternator7/strum">strum_macros</a> 0.28.0, MIT</li>
+<li><a href="https://github.com/dalek-cryptography/subtle">subtle</a> 2.6.1, BSD-3-Clause</li>
+<li><a href="https://github.com/dtolnay/syn">syn</a> 2.0.119, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/dtolnay/syn">syn</a> 3.0.10, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/mystor/synstructure">synstructure</a> 0.14.0, MIT</li>
+<li><a href="https://github.com/composefs/tar-rs">tar</a> 0.4.47, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/servo/html5ever">tendril</a> 0.5.1, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/dtolnay/thiserror">thiserror</a> 1.0.69, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/dtolnay/thiserror">thiserror</a> 2.0.24, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/dtolnay/thiserror">thiserror-impl</a> 1.0.69, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/dtolnay/thiserror">thiserror-impl</a> 2.0.24, MIT OR Apache-2.0</li>
+<li><a href="https://crates.io/crates/tiny-keccak">tiny-keccak</a> 2.0.2, CC0-1.0</li>
+<li><a href="https://github.com/unicode-org/icu4x">tinystr</a> 0.8.5, Unicode-3.0</li>
+<li><a href="https://github.com/sonos/tract">tract-core</a> 0.23.12, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/sonos/tract">tract-data</a> 0.23.12, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/sonos/tract">tract-extra</a> 0.23.12, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/sonos/tract">tract-hir</a> 0.23.12, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/sonos/tract">tract-linalg</a> 0.23.12, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/sonos/tract">tract-nnef</a> 0.23.12, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/sonos/tract">tract-onnx</a> 0.23.12, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/sonos/tract">tract-onnx-opl</a> 0.23.12, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/ejmahler/transpose">transpose</a> 0.2.3, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/laysakura/trie-rs">trie-rs</a> 0.4.2, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/chipsenkbeil/typed-path">typed-path</a> 0.12.4, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/dtolnay/typeid">typeid</a> 1.0.3, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/seanmonstar/unicase">unicase</a> 2.10.0, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/magiclen/unicode-blocks">unicode-blocks</a> 0.1.11, MIT</li>
+<li><a href="https://github.com/dtolnay/unicode-ident">unicode-ident</a> 1.0.27, (MIT OR Apache-2.0) AND Unicode-3.0</li>
+<li><a href="https://github.com/unicode-rs/unicode-script">unicode-script</a> 0.5.9, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/unicode-rs/unicode-segmentation">unicode-segmentation</a> 1.14.0, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/unicode-rs/unicode-width">unicode-width</a> 0.2.3, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/unicode-rs/unicode-xid">unicode-xid</a> 0.2.6, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/bincode-org/unty">unty</a> 0.0.4, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/servo/rust-url">url</a> 2.5.9, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/hsivonen/utf8_iter">utf8_iter</a> 1.1.0, Apache-2.0 OR MIT</li>
+<li><a href="https://github.com/alacritty/vte">utf8parse</a> 0.2.2, Apache-2.0 OR MIT</li>
+<li><a href="https://github.com/hsivonen/utf_types">utf_types</a> 1.0.0, Apache-2.0 OR MIT</li>
+<li><a href="https://github.com/uuid-rs/uuid">uuid</a> 1.30.0, Apache-2.0 OR MIT</li>
+<li><a href="https://github.com/BurntSushi/walkdir">walkdir</a> 2.5.1, Unlicense/MIT</li>
+<li><a href="https://github.com/BurntSushi/walkdir">walkdir</a> 3.1.1, Unlicense OR MIT</li>
+<li><a href="https://github.com/wasm-bindgen/wasm-bindgen">wasm-bindgen</a> 0.2.131, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/futures">wasm-bindgen-futures</a> 0.4.81, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/macro">wasm-bindgen-macro</a> 0.2.131, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/wasm-bindgen/wasm-bindgen/tree/main/crates/macro-support">wasm-bindgen-macro-support</a> 0.2.131, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/shared">wasm-bindgen-shared</a> 0.2.131, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/daxpedda/web-time">web-time</a> 1.1.0, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/servo/html5ever">web_atoms</a> 0.3.0, MIT OR Apache-2.0</li>
+<li><a href="https://github.com/unicode-org/icu4x">writeable</a> 0.6.4, Unicode-3.0</li>
+<li><a href="https://github.com/unicode-org/icu4x">yoke</a> 0.8.4, Unicode-3.0</li>
+<li><a href="https://github.com/unicode-org/icu4x">yoke-derive</a> 0.8.4, Unicode-3.0</li>
+<li><a href="https://github.com/google/zerocopy">zerocopy</a> 0.8.66, BSD-2-Clause OR Apache-2.0 OR MIT</li>
+<li><a href="https://github.com/google/zerocopy">zerocopy-derive</a> 0.8.66, BSD-2-Clause OR Apache-2.0 OR MIT</li>
+<li><a href="https://github.com/unicode-org/icu4x">zerofrom</a> 0.1.8, Unicode-3.0</li>
+<li><a href="https://github.com/unicode-org/icu4x">zerofrom-derive</a> 0.1.8, Unicode-3.0</li>
+<li><a href="https://github.com/unicode-org/icu4x">zerotrie</a> 0.2.5, Unicode-3.0</li>
+<li><a href="https://github.com/unicode-org/icu4x">zerovec</a> 0.11.9, Unicode-3.0</li>
+<li><a href="https://github.com/unicode-org/icu4x">zerovec-derive</a> 0.11.7, Unicode-3.0</li>
+<li><a href="https://github.com/zip-rs/zip2">zip</a> 8.6.0, MIT</li>
+<li><a href="https://github.com/trifectatechfoundation/zlib-rs">zlib-rs</a> 0.6.10, Zlib</li>
+<li><a href="https://github.com/dtolnay/zmij">zmij</a> 1.0.23, MIT</li>
+<li><a href="https://github.com/zopfli-rs/zopfli">zopfli</a> 0.8.4, Apache-2.0</li>
+</ul>
+</details>
+</main>
+</body>
+</html>

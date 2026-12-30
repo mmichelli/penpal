@@ -86,7 +86,7 @@ The editor works the same way. Your texts are kept only in your own browser, on 
 
 ## Licence
 
-The editor's checker has other people's work in it, under their own licences: see `write/LICENSES.txt`.
+Penpal is made from other people's work as well as our own: [the credits](CREDITS.md) name them all. The licences are in full in `write/LICENSES.txt`.
 
 The words, meanings, examples, page and the other drawings are [CC0](LICENSE): no rights reserved. Use them for anything, without asking.
 

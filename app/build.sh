@@ -36,4 +36,4 @@ for name in finder editor; do
 done
 "$blood" build site.main -o out/build
 ./out/build
-{ (cd engine && python3 licences.py); printf '\n%s\n\n' "$(printf '=%.0s' {1..80})"; cat others/CREDITS.md; } > out/write/LICENSES.txt
+{ (cd engine && python3 licences.py); printf '\n%s\n\n' "$(printf '=%.0s' {1..80})"; cat others/CREDITS.md; printf '\n%s\n\n' "$(printf '=%.0s' {1..80})"; cat others/RUNTIME.txt; } > out/write/LICENSES.txt

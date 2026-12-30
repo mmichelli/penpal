@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check words.json and build index.html from it."""
+"""Check words.json and build index.html from it, and credits.html from CREDITS.md."""
 
 import base64
 import json
@@ -78,6 +78,49 @@ def group_html(group: list) -> str:
     )
 
 
+def inline_html(text: str) -> str:
+    html = escape(curly(text), quote=False)
+    html = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", html)
+    return re.sub(r"\[(.+?)\]\((.+?)\)", r'<a href="\2">\1</a>', html)
+
+
+def credits_html(text: str) -> str:
+    """The Markdown that CREDITS.md uses: headings, paragraphs and lists, each on one line."""
+    out = []
+    for block in text.strip().split("\n\n"):
+        if block.startswith("- "):
+            items = "\n".join(f"<li>{inline_html(line[2:])}</li>" for line in block.splitlines())
+            out.append(f"<ul>\n{items}\n</ul>")
+        elif block.startswith("#"):
+            marks, heading = block.split(" ", 1)
+            out.append(f"<h{len(marks)}>{inline_html(heading)}</h{len(marks)}>")
+        else:
+            out.append(f"<p>{inline_html(block)}</p>")
+    return "\n".join(out)
+
+
+def libraries_html(text: str) -> str:
+    """The checker's libraries, as they are named at the top of LICENSES.txt."""
+    listed = re.findall(r"^- (\S+) (\S+): (.+?)(?: (https?://\S+))?(?: \(changed here.*)?$", text.split("The model for typing")[0], re.MULTILINE)
+    items = "\n".join(
+        f'<li><a href="{escape(source or f"https://crates.io/crates/{name}")}">{name}</a> {version}, {escape(licence)}</li>'
+        for name, version, licence, source in listed
+    )
+    return f"<details>\n<summary>All {len(listed)} libraries in the checker</summary>\n<ul>\n{items}\n</ul>\n</details>"
+
+
+def build_credits() -> None:
+    """The page looks like host.html, and takes its style from there."""
+    style = re.search(r"<style>.*?</style>", (ROOT / "host.html").read_text(), re.DOTALL)[0]
+    page = (ROOT / "credits.template.html").read_text()
+    page = page.replace("{{style}}", style)
+    page = page.replace("{{credits}}", credits_html((ROOT / "CREDITS.md").read_text()))
+    # The licences have no ending to their names, so a web server would offer them as downloads.
+    page = page.replace('href="LICENSE', 'href="https://github.com/mmichelli/penpal/blob/main/LICENSE')
+    page = page.replace("{{libraries}}", libraries_html((ROOT / "write/LICENSES.txt").read_text()))
+    (ROOT / "credits.html").write_text(page)
+
+
 def main() -> None:
     groups = json.loads((ROOT / "words.json").read_text())
     check(groups)
@@ -86,6 +129,7 @@ def main() -> None:
     for font in (ROOT / "fonts").glob("*.woff2"):
         page = page.replace(f"{{{{{font.stem}}}}}", base64.b64encode(font.read_bytes()).decode())
     (ROOT / "index.html").write_text(page)
+    build_credits()
     words = {entry["word"] for group in groups for entry in group}
     print(f"{len(groups)} groups, {len(words)} words")
 

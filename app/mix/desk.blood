@@ -146,6 +146,7 @@ const FULL: str = "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"
 const KEYS: str = "M3 6.5h18v11H3zM7 10h.01M10.3 10h.01M13.6 10h.01M17 10h.01M8 14h8"
 const PICTURE: str = "M4 5h16v14H4zM4 16.5l5-5l4 4l3-3l4 4M15.5 9h.01"
 const SCREEN: str = "M3.5 5h17v11h-17zM8.5 20h7M12 16v4"
+const HEART: str = "M12 19.5l-7-7a4.6 4.6 0 0 1 7-6a4.6 4.6 0 0 1 7 6z"
 const HOST: str = "M4 4.5h16v6.5H4zM4 13h16v6.5H4zM7.5 7.75h.01M7.5 16.25h.01"
 const IGNORE: str = "M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16M6.4 6.4l11.2 11.2"
 const BOOK: str = "M12 20H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11v8M5 18a2 2 0 0 1 2-2h5M18 15v6M15 18h6"
@@ -347,6 +348,7 @@ fn more_panel(mut v: web.View<EditorMsg>, s: Editor) {
             way_out(mut v, PHONE, "Penpal for Android", "../android.html")
             way_out(mut v, SCREEN, "Penpal for Linux", "../linux.html")
             way_out(mut v, HOST, "Host it yourself", "../host.html")
+            way_out(mut v, HEART, "Credits", "../credits.html")
         }
     }
     if !s.own.is_empty() {
