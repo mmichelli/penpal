@@ -206,7 +206,9 @@ fn paper(d: Desk, mut v: ui.View<Msg>, p: Paint, at: Place, w: f32, h: f32) {
                         let from = left + exact(mut v, text, wide, r, std.num.max(a, r.at), font)
                         let to = left + exact(mut v, text, wide, r, std.num.min(z, r.end), font)
                         if open { let _ = v.paint_rect(ui.PaintRect { at: ui.Rect.new(from, y + high * 0.5 - size * 0.62, to - from, size * 1.24), fill: tint(p.paper, hue(p, m), 0.14) }) }
-                        wave(mut v, from, to, y + high * 0.5 + size * 0.52, if open { 2.4 } else { 1.5 }, hue(p, m))
+                        if mix.doubted(m) {
+                            dashes(mut v, from, to, y + high * 0.5 + size * 0.56, hue(p, m))
+                        } else { wave(mut v, from, to, y + high * 0.5 + size * 0.52, if open { 2.4 } else { 1.5 }, hue(p, m)) }
                     }
                 }
             }

@@ -18,8 +18,14 @@ fn pictured(s: Editor, m: Mark) -> bool {
     false
 }
 
-/// Which colour a mark has: one for each kind of mistake, the same as in Erle.
-fn hue(m: Mark) -> str { if m.kind == "grammar" || m.kind == "marks" { m.kind.clone() } else { "spelling" } }
+/// The word can be right, and the model is not sure of it: it asks, and says nothing is wrong.
+fn doubted(m: Mark) -> bool { m.kind == "doubt" }
+
+/// What was written stands among the answers, for that can be the right one.
+fn with_yours(s: Editor, m: Mark) -> bool { doubted(m) || pictured(s, m) }
+
+/// Which colour a mark has: one for each kind of mistake, the same as in Erle, and one for a doubt.
+fn hue(m: Mark) -> str { if m.kind == "grammar" || m.kind == "marks" || doubted(m) { m.kind.clone() } else { "spelling" } }
 
 fn marks_of(line: Line) -> str {
     let out = ""
@@ -627,7 +633,7 @@ fn choices(mut v: web.View<EditorMsg>, s: Editor, m: Mark, cards: bool) {
     v.div { v =>
         v.class(if cards { "choices cards" } else { "choices" })
         for i in 0..n { choice(mut v, s, m, i, m.offers[i], false, cards, i == 0 && m.sure, .Take(i)) }
-        if cards {
+        if with_yours(s, m) {
             v.div { v =>
                 v.class("yours")
                 v.span { v => v.text("You wrote") }
@@ -674,12 +680,12 @@ fn help_box(mut v: web.View<EditorMsg>, s: Editor, line: Line, m: Mark) {
             }
         }
         // Some reasons are whole sentences of grammar. The drawings and meanings say it better.
-        if cards && m.why != "Easy to mix up" && !m.why.ends_with(".") { v.p { v => v.text(m.why) } }
+        if cards && !doubted(m) && m.why != "Easy to mix up" && !m.why.ends_with(".") { v.p { v => v.text(m.why) } }
         let n = m.offers.len()
         choices(mut v, s, m, cards)
         v.div { v =>
             v.class("row")
-            if !cards { other(mut v, "choice-$n", IGNORE, "Ignore", .Leave) }
+            if !with_yours(s, m) { other(mut v, "choice-$n", IGNORE, "Ignore", .Leave) }
             if m.kind == "spelling" { other(mut v, "choice-${n + 1}", BOOK, "Add to dictionary", .Own) }
         }
     }
@@ -741,6 +747,7 @@ fn put_lit(mut v: web.View<EditorMsg>, part: str, lit: bool) {
 /// What a card is called: a question, when it could be more than one word.
 fn heading_for(s: Editor, m: Mark) -> str {
     let which = m.kind == "spelling" && !m.sure && m.offers.len() > 1
+    if doubted(m) { return m.why.clone() }
     if which || pictured(s, m) { "Which one?" } else { reason(m) }
 }
 
@@ -750,6 +757,7 @@ fn reason(m: Mark) -> str {
         .Some(c) => return c.why
         .None => {}
     }
+    if doubted(m) { return m.why.clone() }
     if m.why.contains("closed compound") { return "One word" }
     if !m.why.ends_with(".") && !m.why.ends_with("?") { return m.why.clone() }
     if m.kind == "marks" { "Punctuation" } else { "Grammar" }
@@ -822,7 +830,7 @@ fn in_words(mut v: web.View<EditorMsg>, line: Line, m: Mark) {
         let long = units(m.was) + if m.offers.is_empty() { 0 } else { units(m.offers[0]) }
         v.class(if long > 20 { "words long" } else { "words" })
         v.text(before(line.text, m.start, if long > 20 { 6 } else { std.num.min(16, 22 - long) }))
-        v.el("s", { v => v.text(m.was) })
+        v.el(if doubted(m) { "span" } else { "s" }, { v => v.text(m.was) })
         if !m.offers.is_empty() && !m.offers[0].is_empty() {
             v.text(" ")
             v.mark { v => lit_word(mut v, m, m.offers[0]) }
@@ -963,14 +971,14 @@ fn doer_box(mut v: web.View<EditorMsg>, s: Editor) {
 fn ways_out(mut v: web.View<EditorMsg>, s: Editor, m: Mark) {
     let cards = pictured(s, m)
     let n = m.offers.len()
-    if n > 1 || cards {
+    if n > 1 || with_yours(s, m) {
         choices(mut v, s, m, cards)
     }
     v.div { v =>
         v.class("answers")
-        if !cards { other(mut v, "choice-$n", IGNORE, "Ignore", .Leave) }
+        if !with_yours(s, m) { other(mut v, "choice-$n", IGNORE, "Ignore", .Leave) }
         if m.kind == "spelling" { other(mut v, "choice-${n + 1}", BOOK, "Add to dictionary", .Own) }
-        if n == 1 && !cards {
+        if n == 1 && !with_yours(s, m) {
             v.button { v =>
                 v.type_attr("button")
                 v.id("choice-0")

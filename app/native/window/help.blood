@@ -10,7 +10,7 @@ const PAD: f32 = 12.0
 /// The words on the cards of a mark: what could be meant, and what was written.
 fn on_cards(s: mix.Editor, m: mix.Mark) -> Vec<str> {
     let out = Vec.new<str>()
-    if !mix.pictured(s, m) { return move out }
+    if !mix.with_yours(s, m) { return move out }
     for offer in m.offers { out.push(offer.clone()) }
     out.push(m.was.clone())
     move out
@@ -33,12 +33,13 @@ fn says_high(c: Card) -> f32 {
 fn cards_of(d: Desk, mut v: ui.View<Msg>, m: mix.Mark, w: f32) -> Vec<Card> {
     let out = Vec.new<Card>()
     let drawn = mix.pictured(d.editor, m)
-    let words_in = if drawn { on_cards(d.editor, m) } else { m.offers.clone() }
+    let yours = mix.with_yours(d.editor, m)
+    let words_in = if yours { on_cards(d.editor, m) } else { m.offers.clone() }
     let room = w - LEFT * 2.0 - DRAWING - GAP
     for i in 0..words_in.len() {
         let at = if drawn { mix.picture(d.editor, words_in[i]) } else { mix.NONE }
         let means = if at == mix.NONE { Vec.new<str>() } else { lines_of(mut v, d.editor.pictures[at].meaning, normal(BODY), room) }
-        let wrote = drawn && i == m.offers.len()
+        let wrote = yours && i == m.offers.len()
         // A little less room, for the word is bold in it and so somewhat wider.
         let example = if at == mix.NONE || d.editor.pictures[at].example.is_empty() { Vec.new<str>() } else { lines_of(mut v, d.editor.pictures[at].example, normal(EXAMPLE), room - 6.0) }
         let card = Card { word: words_in[i].clone(), means, example, drawn: at, wrote, pick: i, high: WORD_HIGH + 20.0 }
@@ -96,7 +97,7 @@ fn sentence(mut v: ui.View<Msg>, p: Paint, line: str, word: str, y: f32) {
 
 /// What else can be done with a word than changing it.
 fn others_row(d: Desk, mut v: ui.View<Msg>, p: Paint, m: mix.Mark) {
-    if !mix.pictured(d.editor, m) { small_item(d, mut v, p, "leave", mix.IGNORE, "Ignore", .Leave) }
+    if !mix.with_yours(d.editor, m) { small_item(d, mut v, p, "leave", mix.IGNORE, "Ignore", .Leave) }
     if m.kind == "spelling" { small_item(d, mut v, p, "own", mix.BOOK, "Add to dictionary", .Own) }
 }
 
@@ -111,10 +112,10 @@ fn small_item(d: Desk, mut v: ui.View<Msg>, p: Paint, key: str, path: str, name:
     v.on_click(.Tell(msg))
 }
 
-fn has_others(d: Desk, m: mix.Mark) -> bool { m.kind == "spelling" || !mix.pictured(d.editor, m) }
+fn has_others(d: Desk, m: mix.Mark) -> bool { m.kind == "spelling" || !mix.with_yours(d.editor, m) }
 
 /// The reason, where the question "Which one?" is the heading.
-fn under_heading(d: Desk, m: mix.Mark) -> str { if mix.pictured(d.editor, m) && m.why != "Easy to mix up" && !m.why.ends_with(".") { m.why.clone() } else { "" } }
+fn under_heading(d: Desk, m: mix.Mark) -> str { if mix.pictured(d.editor, m) && !mix.doubted(m) && m.why != "Easy to mix up" && !m.why.ends_with(".") { m.why.clone() } else { "" } }
 
 fn help_high(d: Desk, m: mix.Mark, cards: Vec<Card>) -> f32 {
     PAD * 2.0 + 40.0 + (if under_heading(d, m).is_empty() { 0.0 } else { 30.0 }) + cards_high(cards) + if has_others(d, m) { ROW + APART } else { 0.0 }

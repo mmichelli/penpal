@@ -97,10 +97,10 @@ index fe460c7..6a39f0b 100644
  use std::path::Path;
 diff --git i/crates/tidy/src/mending.rs w/crates/tidy/src/mending.rs
 new file mode 100644
-index 0000000..a1513fc
+index 0000000..aef3a2e
 --- /dev/null
 +++ w/crates/tidy/src/mending.rs
-@@ -0,0 +1,818 @@
+@@ -0,0 +1,859 @@
 +//! The second model for typing, which says more than which word was meant.
 +//!
 +//! Of every word it says whether it stands, is one too many, is one word with the next, was meant
@@ -135,6 +135,9 @@ index 0000000..a1513fc
 +const OTHERS: usize = 2;
 +/// Whatever stands there, its word is at least this likely.
 +const LEAST: f32 = 0.2;
++/// From where the writer is asked: "Are you sure?" About half of these are mistakes, and of what is right one word in 600 is asked about.
++const DOUBT: f32 = 0.5;
++const LEAST_DOUBT: f32 = 0.05;
 +/// Two words written as one, how likely the two are at least, and one word written as two.
 +const TWO: f32 = 0.6;
 +const BOTH: f32 = 0.35;
@@ -209,6 +212,8 @@ index 0000000..a1513fc
 +    word: String,
 +    /// Other words that were nearly as likely, without the signs around them.
 +    or: Vec<String>,
++    /// What it may have to be, while it stands as it was written: likelier than not, and not sure enough to say so.
++    doubt: Vec<String>,
 +    from: usize,
 +    to: usize,
 +}
@@ -274,7 +279,7 @@ index 0000000..a1513fc
 +            for (n, w) in written.iter().enumerate() {
 +                let word = w.word.replace('’', "'");
 +                let word = shared::apart_at_a_stop(&word, |w| self.rules.place.contains_key(w)).unwrap_or(word);
-+                now.extend(word.split(' ').map(|word| Now { word: word.into(), or: Vec::new(), from: n, to: n + 1 }));
++                now.extend(word.split(' ').map(|word| Now { word: word.into(), or: Vec::new(), doubt: Vec::new(), from: n, to: n + 1 }));
 +            }
 +            for _ in 0..PASSES {
 +                let next = self.pass(&now)?;
@@ -439,6 +444,7 @@ index 0000000..a1513fc
 +            if out[i].word.is_empty() {
 +                continue;
 +            }
++            out[i].doubt.clear();
 +            if let Some(w) = Core::of(&now[i].word) {
 +                let next = now.get(i + 1).and_then(|n| Core::of(&n.word));
 +                let before = i.checked_sub(1).and_then(|n| Core::of(&now[n].word));
@@ -466,6 +472,7 @@ index 0000000..a1513fc
 +                            out[i].word = one;
 +                            out[i].or = or;
 +                        }
++                        Done::Doubted(words) => out[i].doubt = words,
 +                    }
 +                }
 +            }
@@ -495,7 +502,7 @@ index 0000000..a1513fc
 +            };
 +        }
 +        out.into_iter()
-+            .flat_map(|n| n.word.split_whitespace().map(|word| Now { word: word.into(), or: n.or.clone(), from: n.from, to: n.to }).collect::<Vec<_>>())
++            .flat_map(|n| n.word.split_whitespace().map(|word| Now { word: word.into(), or: n.or.clone(), doubt: n.doubt.clone(), from: n.from, to: n.to }).collect::<Vec<_>>())
 +            .collect()
 +    }
 +
@@ -536,7 +543,9 @@ index 0000000..a1513fc
 +            let enough = (n > 0 && small != bare).then(|| self.enough(bare, &small, stands.is_some(), w.bare))??;
 +            Some((p * say.what[3], meant, enough))
 +        })?;
-+        if p / (p + right + 1e-9) <= enough || p <= LEAST {
++        let part = p / (p + right + 1e-9);
++        let sure = part > enough && p > LEAST;
++        if !sure && (stands.is_none() || part <= DOUBT || p <= LEAST_DOUBT) {
 +            return None;
 +        }
 +        let mut or = Vec::new();
@@ -547,6 +556,10 @@ index 0000000..a1513fc
 +                small != bare && small != meant.to_lowercase() && self.enough(bare, &small, stands.is_some(), w.bare).is_some()
 +            });
 +            or.extend(others.take(OTHERS).map(|other| cased(other, w.bare)));
++        }
++        if !sure {
++            or.insert(0, cased(meant, w.bare));
++            return Some(Done::Doubted(or));
 +        }
 +        Some(Done::Another(format!("{}{}{}", w.lead, cased(meant, w.bare), w.tail), or))
 +    }
@@ -665,6 +678,15 @@ index 0000000..a1513fc
 +                    }
 +                }
 +                out.push(fix);
++            } else if let (1, [Now { word, doubt, .. }]) = (was.len(), &now[from..n]) {
++                let (before, after) = (at.checked_sub(1).map(|n| &written[n]), written.get(to));
++                if let Some(core) = Core::of(word) {
++                    let mut others = doubt.iter().map(|or| self.fix(was, &[&format!("{}{or}{}", core.lead, core.tail)], before, after));
++                    if let Some(first) = others.next() {
++                        let or = others.filter(|o| (o.start, o.end) == (first.start, first.end)).map(|o| o.to).collect();
++                        out.push(Fix { slip: Slip::Doubt, or, ..first });
++                    }
++                }
 +            }
 +            at = to;
 +        }
@@ -754,6 +776,8 @@ index 0000000..a1513fc
 +    Two(String),
 +    /// The likeliest, and those that are nearly as likely.
 +    Another(String, Vec<String>),
++    /// It stands, and the writer is asked whether it was one of these.
++    Doubted(Vec<String>),
 +}
 +
 +/// A word between its signs: letters, with an apostrophe between them or at the end.
@@ -852,7 +876,7 @@ index 0000000..a1513fc
 +    /// What is told of a line, when this is said of its beginning and of each of its words.
 +    fn told(line: &str, all: &[Says]) -> Vec<(usize, usize, String, Slip)> {
 +        let written = written(line, 0);
-+        let now: Vec<Now> = written.iter().enumerate().map(|(n, w)| Now { word: w.word.into(), or: Vec::new(), from: n, to: n + 1 }).collect();
++        let now: Vec<Now> = written.iter().enumerate().map(|(n, w)| Now { word: w.word.into(), or: Vec::new(), doubt: Vec::new(), from: n, to: n + 1 }).collect();
 +        let rules = rules();
 +        rules.told(&written, &rules.judge(&now, all, true, None)).into_iter().map(|f| (f.start, f.end, f.to, f.slip)).collect()
 +    }
@@ -881,13 +905,30 @@ index 0000000..a1513fc
 +            let mut say = says(3, 0, &[5, 12], &[]);
 +            say.first[1].0 = second;
 +            let line = written("(shos) went", 0);
-+            let now: Vec<Now> = line.iter().enumerate().map(|(n, w)| Now { word: w.word.into(), or: Vec::new(), from: n, to: n + 1 }).collect();
++            let now: Vec<Now> = line.iter().enumerate().map(|(n, w)| Now { word: w.word.into(), or: Vec::new(), doubt: Vec::new(), from: n, to: n + 1 }).collect();
 +            rules.told(&line, &rules.judge(&now, &[says(0, 0, &[], &[]), say, says(0, 0, &[], &[])], true, None)).remove(0)
 +        };
 +        let (close, clear) = (which(0.5), which(0.1));
 +        assert_eq!((close.start, close.end, &close.to[..], close.sure()), (1, 5, "shop", false));
 +        assert_eq!(close.or, ["shot"]);
 +        assert_eq!((&clear.to[..], clear.sure(), clear.or.len()), ("shop", true, 0));
++    }
++
++    #[test]
++    fn a_word_that_may_be_right_is_asked_about() {
++        let rules = rules();
++        let asked = |stands: f32| {
++            let mut say = says(3, 0, &[5, 12], &[]);
++            say.first[0].0 = 1.0 - stands;
++            say.first[1].0 = stands;
++            let line = written("(shot) went", 0);
++            let now: Vec<Now> = line.iter().enumerate().map(|(n, w)| Now { word: w.word.into(), or: Vec::new(), doubt: Vec::new(), from: n, to: n + 1 }).collect();
++            rules.told(&line, &rules.judge(&now, &[says(0, 0, &[], &[]), say, says(0, 0, &[], &[])], true, None))
++        };
++        assert_eq!(asked(0.4), [Fix { start: 1, end: 5, to: "shop".into(), slip: Slip::Doubt, or: Vec::new() }]);
++        assert!(!asked(0.4)[0].sure());
++        assert_eq!(asked(0.6), []);
++        assert_eq!(asked(0.05)[0].slip, Slip::Other);
 +    }
 +
 +    #[test]
@@ -920,7 +961,7 @@ index 0000000..a1513fc
 +    }
 +}
 diff --git i/crates/tidy/src/typing.rs w/crates/tidy/src/typing.rs
-index 64ddf7c..304a6d2 100644
+index 64ddf7c..d381d9f 100644
 --- i/crates/tidy/src/typing.rs
 +++ w/crates/tidy/src/typing.rs
 @@ -6,9 +6,14 @@
@@ -1004,7 +1045,7 @@ index 64ddf7c..304a6d2 100644
  /// After a stop these are the end of a name, and not the next sentence.
  const ENDINGS: &[&str] = &[
      "com", "org", "net", "no", "uk", "io", "app", "dev", "md", "py", "rs", "js", "ts", "json", "txt", "pdf", "doc", "docx", "toml", "kt", "sh", "html",
-@@ -89,6 +115,28 @@ pub enum Slip {
+@@ -89,6 +115,30 @@ pub enum Slip {
      Mark,
      /// A comma that is missing after it.
      Comma,
@@ -1022,18 +1063,20 @@ index 64ddf7c..304a6d2 100644
 +    Extra,
 +    /// The verb does not go with who does it.
 +    Agree,
++    /// The word can be right, and another is likelier.
++    Doubt,
 +}
 +
 +impl Slip {
 +    /// Whether it is put right with all the others at one tap, or the writer is asked. A word that
 +    /// goes, where a sentence ends, and "they was", are for the writer to say.
 +    pub fn sure(self) -> bool {
-+        !matches!(self, Slip::Extra | Slip::Stop | Slip::NoComma | Slip::Agree)
++        !matches!(self, Slip::Extra | Slip::Stop | Slip::NoComma | Slip::Agree | Slip::Doubt)
 +    }
  }
  
  /// One word to put right, counted in characters.
-@@ -98,9 +146,26 @@ pub struct Fix {
+@@ -98,9 +148,26 @@ pub struct Fix {
      pub end: usize,
      pub to: String,
      pub slip: Slip,
@@ -1061,7 +1104,7 @@ index 64ddf7c..304a6d2 100644
      pieces: Pieces,
      layers: Arc<TypedRunnableModel>,
      hands: Executor,
-@@ -117,8 +182,12 @@ pub struct Typing {
+@@ -117,8 +184,12 @@ pub struct Typing {
  }
  
  #[derive(Deserialize)]
@@ -1075,7 +1118,7 @@ index 64ddf7c..304a6d2 100644
      wide: usize,
      rows: usize,
      /// The row of "it is right".
-@@ -131,14 +200,14 @@ struct File {
+@@ -131,14 +202,14 @@ struct File {
  }
  
  /// Rows of numbers in four bits, each row with a scale of its own.
@@ -1093,7 +1136,7 @@ index 64ddf7c..304a6d2 100644
          if !wide.is_multiple_of(2) || file.len() != rows * (4 + wide / 2) {
              return Err(format!("{TABLE} is of another size"));
          }
-@@ -146,11 +215,17 @@ impl Fours {
+@@ -146,11 +217,17 @@ impl Fours {
          Ok(Fours { scales: scales.as_chunks().0.iter().map(|b| f32::from_le_bytes(*b)).collect(), bytes: bytes.to_vec(), wide })
      }
  
@@ -1112,7 +1155,7 @@ index 64ddf7c..304a6d2 100644
  }
  
  fn halves(byte: u8) -> [f32; 2] {
-@@ -177,19 +252,62 @@ struct Word<'a> {
+@@ -177,19 +254,62 @@ struct Word<'a> {
  impl Typing {
      pub fn open(folder: &Path) -> Result<Typing, String> {
          let read = |name: &str| std::fs::read(folder.join(name)).map_err(|e| format!("{name}: {e}"));
@@ -1181,7 +1224,7 @@ index 64ddf7c..304a6d2 100644
              hands: Executor::multithread_with_name(threads(), "typing"),
              wide: file.wide,
              table,
-@@ -203,7 +321,7 @@ impl Typing {
+@@ -203,7 +323,7 @@ impl Typing {
      }
  
      /// The words to put right in `text`, in the order they stand. Lines are read apart.
@@ -1190,7 +1233,7 @@ index 64ddf7c..304a6d2 100644
          let mut out = Vec::new();
          let mut at = 0;
          for line in text.split('\n') {
-@@ -236,7 +354,7 @@ impl Typing {
+@@ -236,7 +356,7 @@ impl Typing {
          for part in line.split(char::is_whitespace) {
              let long = part.chars().count();
              if long > 0 {
@@ -1199,7 +1242,7 @@ index 64ddf7c..304a6d2 100644
                  out.push(Word { start: at, end: at + long, was: part, done: apart.is_some(), now: apart.unwrap_or_else(|| part.to_string()) });
              }
              at += long + 1;
-@@ -244,23 +362,10 @@ impl Typing {
+@@ -244,23 +364,10 @@ impl Typing {
          out
      }
  
@@ -1224,7 +1267,7 @@ index 64ddf7c..304a6d2 100644
          let (mut from, mut any) = (0, false);
          while from < words.len() {
              let (mut ids, mut to, mut first) = (vec![before], from, Vec::new());
-@@ -278,10 +383,11 @@ impl Typing {
+@@ -278,10 +385,11 @@ impl Typing {
                      some.iter().zip(self.scores(&of)).filter_map(|((n, _), scores)| Some((*n, self.meant(&words[*n].now, scores, helped(words, *n))?))).collect()
                  };
                  let part = look.len().div_ceil(threads()).max(LEAST_EACH);
@@ -1238,7 +1281,7 @@ index 64ddf7c..304a6d2 100644
                  for (n, now) in new {
                      words[n].done = now.contains(' ');
                      words[n].now = now;
-@@ -308,8 +414,7 @@ impl Typing {
+@@ -308,8 +416,7 @@ impl Typing {
  
      /// What the model knows of the place after each word of a line: the end of that word, and the
      /// beginning of the next.
@@ -1248,7 +1291,7 @@ index 64ddf7c..304a6d2 100644
          let line = self.lined(words)?;
          let states = self.states(&line.ids)?;
          let next = line.first.iter().skip(1).copied().chain([line.ids.len() - 1]);
-@@ -324,7 +429,7 @@ impl Typing {
+@@ -324,7 +431,7 @@ impl Typing {
      fn lined(&self, words: &[&str]) -> Result<Line, String> {
          let mut line = Line { ids: vec![self.pieces.special("[CLS]")?], first: Vec::new(), last: Vec::new() };
          for (n, word) in words.iter().enumerate() {
@@ -1257,7 +1300,7 @@ index 64ddf7c..304a6d2 100644
              if line.ids.len() + cut.len() >= AT_ONCE {
                  break;
              }
-@@ -426,19 +531,6 @@ impl Typing {
+@@ -426,19 +533,6 @@ impl Typing {
          }))
      }
  
@@ -1277,7 +1320,7 @@ index 64ddf7c..304a6d2 100644
      fn states(&self, ids: &[u32]) -> Result<Vec<f32>, String> {
          let mut x = Vec::with_capacity(ids.len() * self.wide);
          ids.iter().for_each(|&i| x.extend(self.table.row(i as usize)));
-@@ -484,7 +576,7 @@ impl Typing {
+@@ -484,7 +578,7 @@ impl Typing {
          // Only the first few are looked at: a word that is close but unlikely was not meant.
          let mut order: Vec<usize> = (1..p.len()).filter(|&n| p[n] > LEAST * all).collect();
          order.sort_by(|&x, &y| p[y].total_cmp(&p[x]));
@@ -1286,7 +1329,7 @@ index 64ddf7c..304a6d2 100644
          let sure = if here.is_some() { SURE_OF_A_WORD } else { SURE };
          if p[best] / (p[best] + right) <= sure {
              return None;
-@@ -493,21 +585,6 @@ impl Typing {
+@@ -493,21 +587,6 @@ impl Typing {
          Some(format!("{}{to_be}{}", &word[..from], &word[to..]))
      }
  
@@ -1308,7 +1351,7 @@ index 64ddf7c..304a6d2 100644
      /// What kind of slip it was to write `was` where `now` was meant.
      fn slip(&self, was: &str, now: &str) -> Slip {
          let bare = |w: &str| core(w).map(|(from, to)| small(&w[from..to]));
-@@ -536,12 +613,54 @@ impl Typing {
+@@ -536,12 +615,54 @@ impl Typing {
                  end: word.end - word.was[b..].chars().count(),
                  to: word.now[a..word.now.len() - (word.was.len() - b)].to_string(),
                  slip,
@@ -1364,7 +1407,7 @@ index 64ddf7c..304a6d2 100644
  /// Whether one of the two words before this one helps a verb, with no sign in between.
  fn helped(words: &[Word], at: usize) -> bool {
      let before = |n: usize| at.checked_sub(n).map(|n| &words[n].now[..]).filter(|w| w.ends_with(char::is_alphanumeric));
-@@ -552,11 +671,11 @@ fn helped(words: &[Word], at: usize) -> bool {
+@@ -552,11 +673,11 @@ fn helped(words: &[Word], at: usize) -> bool {
  /// The word with a comma after it, without the quote or bracket before it.
  fn comma(word: &Word) -> Fix {
      let lead = word.was.find(char::is_alphanumeric).unwrap_or(0);
@@ -1378,7 +1421,7 @@ index 64ddf7c..304a6d2 100644
      let mut sums = [0f32; 16];
      let (a, rest) = a.as_chunks::<16>();
      let (b, tail) = b.as_chunks::<16>();
-@@ -583,7 +702,7 @@ fn core(word: &str) -> Option<(usize, usize)> {
+@@ -583,7 +704,7 @@ fn core(word: &str) -> Option<(usize, usize)> {
  }
  
  /// A word with the capitals and the apostrophe of the one it is put in place of.
@@ -1387,7 +1430,7 @@ index 64ddf7c..304a6d2 100644
      let long = was.chars().count();
      let out = if long > 2 && was.chars().all(|c| !c.is_lowercase()) {
          word.to_uppercase()
-@@ -597,7 +716,7 @@ fn dressed(word: &str, was: &str) -> String {
+@@ -597,7 +718,7 @@ fn dressed(word: &str, was: &str) -> String {
  
  /// How many slips of the finger are between two words: a letter more, less or other, or two that
  /// changed places.
@@ -1396,7 +1439,7 @@ index 64ddf7c..304a6d2 100644
      let (a, b): (Vec<char>, Vec<char>) = (a.chars().collect(), b.chars().collect());
      let mut d = vec![vec![0; b.len() + 1]; a.len() + 1];
      for i in 0..=a.len() {
-@@ -617,7 +736,7 @@ fn apart(a: &str, b: &str) -> usize {
+@@ -617,7 +738,7 @@ fn apart(a: &str, b: &str) -> usize {
  }
  
  /// Roughly how a word sounds: its consonants, with the ones that are said alike written alike.
@@ -1405,7 +1448,7 @@ index 64ddf7c..304a6d2 100644
      let mut w: String = word.chars().filter(char::is_ascii_lowercase).collect();
      for (a, b) in [("tion", "shn"), ("sion", "shn"), ("ough", "o"), ("augh", "o"), ("igh", "i"), ("ph", "f")] {
          w = w.replace(a, b);
-@@ -645,11 +764,12 @@ fn sound(word: &str) -> String {
+@@ -645,11 +766,12 @@ fn sound(word: &str) -> String {
      out.into_iter().collect()
  }
  
@@ -1422,7 +1465,7 @@ index 64ddf7c..304a6d2 100644
      let graph = proto.graph.as_mut().ok_or("the typing model is empty")?;
      let scales: HashMap<String, Vec<f32>> = graph
          .initializer
-@@ -657,22 +777,151 @@ fn layers(file: &Path, wide: usize) -> Result<Arc<TypedRunnableModel>, String> {
+@@ -657,22 +779,151 @@ fn layers(file: &Path, wide: usize) -> Result<Arc<TypedRunnableModel>, String> {
          .filter_map(|t| Some((t.name.strip_suffix(" scale")?.to_string(), t.raw_data.as_chunks().0.iter().map(|b| f32::from_le_bytes(*b)).collect())))
          .collect();
      graph.initializer.retain(|t| !t.name.ends_with(" scale"));

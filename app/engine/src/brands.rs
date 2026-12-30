@@ -33,6 +33,12 @@ fn shortened(word: &str, shouted: bool) -> bool {
     !shouted && capitals > 1 && word.chars().count() <= 5 && word.chars().all(|c| c.is_uppercase() || c.is_ascii_digit() || c == '&')
 }
 
+/// "My ", "the ": what comes after it is a thing.
+fn owned(before: &[char]) -> bool {
+    let before: String = before.iter().flat_map(|c| c.to_lowercase()).collect();
+    ["my ", "your ", "his ", "her ", "our ", "their ", "the ", "an ", "a ", "this ", "that ", "new ", "old "].contains(&before.as_str())
+}
+
 /// `yours` says whether somebody has said that a word is right as it is.
 pub fn put_right(text: &str, found: &mut Vec<Found>, yours: impl Fn(&str) -> bool) {
     let letters: Vec<char> = text.chars().collect();
@@ -53,6 +59,8 @@ pub fn put_right(text: &str, found: &mut Vec<Found>, yours: impl Fn(&str) -> boo
             let end = words[n + many - 1].1;
             let one = (1..many).all(|k| words[n + k].0 == words[n + k - 1].1 + 1 && letters[words[n + k].0 - 1] == ' ');
             let said: String = letters[start..end].iter().collect();
+            // "I phone my mum" is no iPhone, and "my I phone" is.
+            let one = one && !(said.starts_with("I ") && !n.checked_sub(1).is_some_and(|before| owned(&letters[words[before].0..start])));
             let whole = said.replace('’', "'");
             // "Lidl's" is Lidl.
             let short = whole.strip_suffix("'s").unwrap_or(&whole);
@@ -95,6 +103,12 @@ mod tests {
     fn told(text: &str) -> Vec<(String, String)> {
         let found = Engine::default().check(text, None);
         found.into_iter().map(|f| (text.chars().skip(f.start).take(f.end - f.start).collect(), f.offers.first().cloned().unwrap_or_default())).collect()
+    }
+
+    #[test]
+    fn i_phone_is_a_name_only_after_whose_it_is() {
+        assert_eq!(told("I phone my mum every night."), []);
+        assert_eq!(told("My I phone is broken."), [("I phone".to_string(), "iPhone".to_string())]);
     }
 
     #[test]

@@ -103,7 +103,14 @@ impl Engine {
         checker.forget();
         if let Some(fixes) = fixes {
             let fixes = fixes.into_iter().filter(|f| !matches!(f.slip, Slip::Ask) || asks(text, f.start));
-            found = checker.with_typing(text, found, fixes.map(as_found).collect(), &self.names);
+            let (doubts, typed): (Vec<Found>, Vec<Found>) = fixes.map(as_found).partition(|f| f.why == DOUBT);
+            found = checker.with_typing(text, found, typed, &self.names);
+            // Whatever else was found there is surer.
+            let doubts = checker.with_typing(text, Vec::new(), doubts, &self.names);
+            let alone = |d: &Found| found.iter().all(|f| f.end <= d.start || f.start >= d.end);
+            let alone: Vec<Found> = doubts.into_iter().filter(alone).collect();
+            found.extend(alone);
+            found.sort_by_key(|f| f.start);
         }
         found.iter_mut().filter(|f| beside_it(text, f)).for_each(|f| (f.kind, f.sure, f.why) = (Kind::Marks, true, "Apostrophe".into()));
         // The rules can also stumble over the letter that is left after it.
@@ -147,6 +154,7 @@ impl Engine {
         }));
         let one = |f: Found| {
             let kind = match f.kind {
+                _ if f.why == DOUBT => "doubt",
                 Kind::Spelling => "spelling",
                 Kind::Grammar => "grammar",
                 Kind::Marks => "marks",
@@ -233,10 +241,13 @@ fn unpacked(said: &str) -> Vec<Fix> {
     said.split(ONE).filter_map(one).collect()
 }
 
-const SLIPS: [Slip; 13] = [
+const SLIPS: [Slip; 14] = [
     Slip::Spelling, Slip::Alike, Slip::Other, Slip::Space, Slip::Mark, Slip::Comma, Slip::NoComma, Slip::Ask, Slip::Stop, Slip::One,
-    Slip::Missing, Slip::Extra, Slip::Agree,
+    Slip::Missing, Slip::Extra, Slip::Agree, Slip::Doubt,
 ];
+
+/// The word can be right.
+const DOUBT: &str = "Are you sure?";
 
 /// The verb does not go with who does it.
 const MATCH: &str = "Must match";
@@ -272,6 +283,7 @@ fn as_found(fix: Fix) -> Found {
         Slip::Missing => (Kind::Grammar, "A word is missing"),
         Slip::Extra => (Kind::Grammar, "A word too many"),
         Slip::Agree => (Kind::Grammar, MATCH),
+        Slip::Doubt => (Kind::Grammar, DOUBT),
     };
     let sure = fix.sure();
     Found { start: fix.start, end: fix.end, kind, why: why.into(), offers: std::iter::once(fix.to).chain(fix.or).collect(), sure }

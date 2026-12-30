@@ -10,7 +10,7 @@ let tell = () => {};
 // Light behind the words: what may be wrong, what is looked for, and what is read aloud.
 // An older browser has none. Then a tap on the word still helps.
 const lights = {};
-if ('highlights' in CSS) for (const name of ['hit', 'now', 'sentence', 'spoken', 'spelling', 'grammar', 'marks', 'passive', 'open']) CSS.highlights.set(name, lights[name] = new Highlight());
+if ('highlights' in CSS) for (const name of ['hit', 'now', 'sentence', 'spoken', 'spelling', 'grammar', 'marks', 'doubt', 'passive', 'open']) CSS.highlights.set(name, lights[name] = new Highlight());
 const lit = new WeakMap();
 const part = (line, start, end) => ({ startContainer: line.firstChild, startOffset: +start, endContainer: line.firstChild, endOffset: +end });
 function unlight(line) { for (const [name, range] of lit.get(line) || []) lights[name].delete(range); }
@@ -34,11 +34,11 @@ function openWord(line, start, end) {
   opened.own = (lit.get(line) || []).find(([, range]) => range.startOffset === +start && range.endOffset === +end);
   if (opened.own) lights[opened.own[0]].delete(opened.own[1]);
 }
-// A word that is right is lit, but gets no wave.
+// A word that is right, or can be, is lit, but gets no wave.
 function colourOpen(hue) {
   const { style } = at('under');
   style.setProperty('--open', `var(--${hue})`);
-  style.setProperty('--wave', hue === 'ask' ? 'transparent' : `var(--${hue})`);
+  style.setProperty('--wave', hue === 'ask' || hue === 'doubt' ? 'transparent' : `var(--${hue})`);
 }
 function closeWord() {
   // Drawn again since, the line has other marks.

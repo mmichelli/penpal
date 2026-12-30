@@ -180,3 +180,12 @@ fn dots(mut v: ui.View<Msg>, from: f32, to: f32, y: f32, ink: ui.Color) {
         x += 4.0
     }
 }
+
+/// Dashes under a word that can be right.
+fn dashes(mut v: ui.View<Msg>, from: f32, to: f32, y: f32, ink: ui.Color) {
+    let x = from.round()
+    while x < to {
+        let _ = v.paint_rect(ui.PaintRect { at: ui.Rect.new(x, y.round(), std.num.min<f32>(6.0, to - x), 2.0), fill: ink })
+        x += 9.0
+    }
+}

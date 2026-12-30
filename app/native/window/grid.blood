@@ -47,7 +47,7 @@ fn paint_of(dark: bool) -> Paint {
     }
 }
 
-fn hue(p: Paint, m: mix.Mark) -> ui.Color { if m.kind == "grammar" { p.grammar } else if m.kind == "marks" { p.marks } else { p.spelling } }
+fn hue(p: Paint, m: mix.Mark) -> ui.Color { if m.kind == "grammar" { p.grammar } else if m.kind == "marks" { p.marks } else if mix.doubted(m) { p.soft } else { p.spelling } }
 
 /// A little of a colour on a ground, as the web page mixes them.
 fn tint(ground: ui.Color, c: ui.Color, much: f32) -> ui.Color { ui.Color.mix_srgb(ground, c, much) }

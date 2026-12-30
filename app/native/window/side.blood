@@ -32,7 +32,7 @@ fn reasons(mut v: ui.View<Msg>, m: mix.Mark, open: bool, w: f32) -> Vec<str> {
 }
 
 /// With one answer there is a button for it, and else there are words to choose.
-fn has_choices(d: Desk, m: mix.Mark) -> bool { m.offers.len() > 1 || mix.pictured(d.editor, m) }
+fn has_choices(d: Desk, m: mix.Mark) -> bool { m.offers.len() > 1 || mix.with_yours(d.editor, m) }
 
 fn tall(d: Desk, mut v: ui.View<Msg>, m: mix.Mark, open: bool, w: f32) -> f32 {
     if !open { return SHUT }

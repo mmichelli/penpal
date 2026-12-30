@@ -13,6 +13,7 @@
   --spelling: light-dark(#A8201A, #F2705C);
   --grammar: light-dark(#BC7C00, #F0CB6A);
   --marks: light-dark(#1F5FAC, #8CB9F2);
+  --doubt: var(--soft);
   --sure: var(--spelling);
   --ask: light-dark(#6B3FA0, #CBABF7);
   accent-color: var(--ask);
@@ -44,6 +45,8 @@ body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.45 
 ::highlight(spelling) { text-decoration: underline wavy 1.25px var(--spelling); }
 ::highlight(grammar) { text-decoration: underline wavy 1.25px var(--grammar); }
 ::highlight(marks) { text-decoration: underline wavy 1.25px var(--marks); }
+/* It can be right: the writer is asked. */
+::highlight(doubt) { text-decoration: underline dashed 2px var(--doubt); }
 /* Not a mistake: it could say who did it. */
 ::highlight(passive) { text-decoration: underline dotted 2px var(--ask); }
 /* The word that the help is about. */
@@ -286,7 +289,7 @@ td { padding: 6px 0; }
   .focus #sheet::before, .focus #sheet::after { display: none; }
   #sheet { max-width: none; background: none; }
   #under { color: #000; padding: 0; min-height: 0; font-size: 12pt; line-height: 1.6; text-decoration: none; }
-  ::highlight(spelling), ::highlight(grammar), ::highlight(marks), ::highlight(passive), ::highlight(open) { text-decoration: none; }
+  ::highlight(spelling), ::highlight(grammar), ::highlight(marks), ::highlight(doubt), ::highlight(passive), ::highlight(open) { text-decoration: none; }
   ::highlight(hit), ::highlight(now), ::highlight(open) { background: none; }
   .line { break-inside: avoid-page; orphans: 3; widows: 3; }
   #desk:has(#paper) #sheet { display: none; }
