@@ -656,7 +656,7 @@ fn help_box(mut v: web.View<EditorMsg>, s: Editor, line: Line, m: Mark) {
             v.class("top")
             v.h2 { v =>
                 v.id("why")
-                v.text(if cards { "Which one?" } else { reason(m) })
+                v.text(heading_for(s, m))
                 // Whoever listens does not see which word is lit.
                 v.span { v =>
                     v.class("off")
@@ -736,6 +736,12 @@ fn put_lit(mut v: web.View<EditorMsg>, part: str, lit: bool) {
     if part.is_empty() { return }
     let shown = part.replace("'", "’")
     if lit { v.el("i", { v => v.text(shown) }) } else { v.text(shown) }
+}
+
+/// What a card is called: a question, when it could be more than one word.
+fn heading_for(s: Editor, m: Mark) -> str {
+    let which = m.kind == "spelling" && !m.sure && m.offers.len() > 1
+    if which || pictured(s, m) { "Which one?" } else { reason(m) }
 }
 
 /// The reason in a word or two. Some of them are whole sentences of grammar.

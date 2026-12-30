@@ -126,7 +126,7 @@ fn help(d: Desk, mut v: ui.View<Msg>, p: Paint, m: mix.Mark, cards: Vec<Card>) {
     let w = HELP - PAD * 2.0
     v.col("help", ui.Box { style: look, w: .Fixed(HELP), h: .Fixed(help_high(d, m, cards)), pad: ui.Insets.all(PAD) }) { mut v =>
         v.row("top", ui.Box { w: .Fixed(w + 6.0), h: .Fixed(40.0), align: .Center }) { mut v =>
-            v.text_box("why", if mix.pictured(d.editor, m) { "Which one?" } else { mix.reason(m) }, .Fill, .Hug, title)
+            v.text_box("why", mix.heading_for(d.editor, m), .Fill, .Hug, title)
             if mix.last_fix(d.editor) != mix.NONE { icon_button(d, mut v, p, "unfix", "Undo the last fix", mix.UNDO, .Soft, 22.0, 36.0, false, .Unfix(mix.last_fix(d.editor))) }
             if d.editor.left > 1 || d.editor.some {
                 icon_button(d, mut v, p, "before", "The one before", mix.BACK, .Soft, 22.0, 36.0, false, .Before)

@@ -219,15 +219,16 @@ fn whole(text: &str, bare: &[apostrophe::Bare]) -> String {
 /// What the model said, as text for the other worker: a line for each thing to put right.
 fn packed(fixes: &[Fix]) -> String {
     let slip = |fix: &Fix| SLIPS.iter().position(|s| *s == fix.slip).unwrap_or_default();
-    fixes.iter().map(|f| format!("{}{PART}{}{PART}{}{PART}{}{ONE}", f.start, f.end, slip(f), f.to)).collect()
+    fixes.iter().map(|f| format!("{}{PART}{}{PART}{}{PART}{}{PART}{}{ONE}", f.start, f.end, slip(f), f.to, f.or.join(&OFFER.to_string()))).collect()
 }
 
 fn unpacked(said: &str) -> Vec<Fix> {
     let one = |line: &str| {
-        let mut part = line.splitn(4, PART);
+        let mut part = line.splitn(5, PART);
         let mut number = || part.next()?.parse::<usize>().ok();
         let (start, end, slip) = (number()?, number()?, *SLIPS.get(number()?)?);
-        Some(Fix { start, end, slip, to: part.next()?.to_string() })
+        let to = part.next()?.to_string();
+        Some(Fix { start, end, slip, to, or: part.next()?.split(OFFER).filter(|or| !or.is_empty()).map(str::to_string).collect() })
     };
     said.split(ONE).filter_map(one).collect()
 }
@@ -272,7 +273,8 @@ fn as_found(fix: Fix) -> Found {
         Slip::Extra => (Kind::Grammar, "A word too many"),
         Slip::Agree => (Kind::Grammar, MATCH),
     };
-    Found { start: fix.start, end: fix.end, kind, why: why.into(), offers: vec![fix.to], sure: fix.slip.sure() }
+    let sure = fix.sure();
+    Found { start: fix.start, end: fix.end, kind, why: why.into(), offers: std::iter::once(fix.to).chain(fix.or).collect(), sure }
 }
 
 thread_local! {
@@ -432,7 +434,7 @@ mod tests {
 
     #[test]
     fn what_the_model_says_survives_the_way_between_two_workers() {
-        let fixes: Vec<Fix> = SLIPS.iter().enumerate().map(|(n, slip)| Fix { start: n, end: n + 2, to: format!("a {n}, b"), slip: *slip }).collect();
+        let fixes: Vec<Fix> = SLIPS.iter().enumerate().map(|(n, slip)| Fix { start: n, end: n + 2, to: format!("a {n}, b"), slip: *slip, or: vec!["c".into(); n % 3] }).collect();
         assert_eq!(unpacked(&packed(&fixes)), fixes);
         assert!(unpacked("").is_empty());
         let e = Engine::default();
@@ -464,7 +466,7 @@ mod tests {
     fn a_verb_is_shown_with_who_does_it() {
         let shown = |text: &str, was: &str, to: &str| {
             let start = text.find(was).map(|at| text[..at].chars().count()).unwrap();
-            together(text, &as_found(Fix { start, end: start + was.len(), to: to.into(), slip: Slip::Agree }))
+            together(text, &as_found(Fix { start, end: start + was.len(), to: to.into(), slip: Slip::Agree, or: Vec::new() }))
         };
         assert_eq!(shown("🫐 They was late.", "was", "were").as_deref(), Some("They were"));
         assert_eq!(shown("Does they know?", "Does", "Do").as_deref(), Some("Do they"));
