@@ -8,8 +8,9 @@ for (const [name, wide, high, phone, dark] of [['phone', 412, 860, true, true], 
   await b.run(`at("text").focus(); document.execCommand("insertText", false, ${JSON.stringify(`My freind went too the shop. That;s where he was.\n${plain.repeat(14)}\nHe has a verry nice cake.\n${plain.repeat(14)}\nWe ate it in the class room. She dose not know.`)}); at("text").setSelectionRange(0, 0)`);
   await sleep(800);
   await b.run('scrollTo(0, 0)');
-  for (let i = 0; i < 100 && await b.run(`CSS.highlights.get('spelling').size + CSS.highlights.get('grammar').size`) < 5; i++) await sleep(100);
-  await sleep(1500);
+  // Until the model has read the last line too: before that, two rules mark "dose", and then there are seven.
+  const marks = () => b.run(`['spelling', 'grammar', 'marks'].reduce((all, name) => all + CSS.highlights.get(name).size, 0)`);
+  for (let i = 0, still = 0; i < 200 && still < 10; i++) { still = await marks() === 6 ? still + 1 : 0; await sleep(100); }
   const count = () => b.run(`document.querySelectorAll('#review li').length`);
   const now = () => b.run(`document.querySelector('.now .words s')?.textContent ?? ''`);
   const seen = () => b.run(`(() => { const word = [...CSS.highlights.get('open')][0]; if (!word) return false;

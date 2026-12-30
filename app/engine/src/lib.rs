@@ -103,8 +103,20 @@ impl Engine {
         checker.forget();
         if let Some(fixes) = fixes {
             let fixes = fixes.into_iter().filter(|f| !matches!(f.slip, Slip::Ask) || asks(text, f.start));
-            let (doubts, typed): (Vec<Found>, Vec<Found>) = fixes.map(as_found).partition(|f| f.why == DOUBT);
+            let (names, fixes): (Vec<Fix>, Vec<Fix>) = fixes.partition(|f| f.slip == Slip::Name);
+            // The dictionary does not know everybody.
+            found.retain(|f| f.kind != Kind::Spelling || names.iter().all(|n| n.end <= f.start || n.start >= f.end));
+            let (mut doubts, typed): (Vec<Found>, Vec<Found>) = fixes.into_iter().map(as_found).partition(|f| f.why == DOUBT);
             found = checker.with_typing(text, found, typed, &self.names);
+            // A rule that asks about the same word has one more answer to the same question.
+            for doubt in &mut doubts {
+                let same = |f: &Found| (f.start, f.end) == (doubt.start, doubt.end) && f.kind == Kind::Grammar && !f.sure;
+                if let Some(rule) = found.iter().position(same) {
+                    let more = found.remove(rule).offers.into_iter().filter(|o| !doubt.offers.contains(o)).collect::<Vec<_>>();
+                    doubt.offers.extend(more);
+                    doubt.offers.truncate(3);
+                }
+            }
             // Whatever else was found there is surer.
             let doubts = checker.with_typing(text, Vec::new(), doubts, &self.names);
             let alone = |d: &Found| found.iter().all(|f| f.end <= d.start || f.start >= d.end);
@@ -241,9 +253,9 @@ fn unpacked(said: &str) -> Vec<Fix> {
     said.split(ONE).filter_map(one).collect()
 }
 
-const SLIPS: [Slip; 14] = [
+const SLIPS: [Slip; 16] = [
     Slip::Spelling, Slip::Alike, Slip::Other, Slip::Space, Slip::Mark, Slip::Comma, Slip::NoComma, Slip::Ask, Slip::Stop, Slip::One,
-    Slip::Missing, Slip::Extra, Slip::Agree, Slip::Doubt,
+    Slip::Missing, Slip::Extra, Slip::Agree, Slip::Doubt, Slip::Guess, Slip::Name,
 ];
 
 /// The word can be right.
@@ -270,7 +282,7 @@ fn together(text: &str, found: &Found) -> Option<String> {
 
 fn as_found(fix: Fix) -> Found {
     let (kind, why) = match fix.slip {
-        Slip::Spelling => (Kind::Spelling, "Spelling"),
+        Slip::Spelling | Slip::Guess => (Kind::Spelling, "Spelling"),
         Slip::Alike => (Kind::Grammar, "Sounds alike"),
         Slip::Other => (Kind::Grammar, "Another word"),
         Slip::Space => (Kind::Marks, "Two words"),
@@ -284,6 +296,7 @@ fn as_found(fix: Fix) -> Found {
         Slip::Extra => (Kind::Grammar, "A word too many"),
         Slip::Agree => (Kind::Grammar, MATCH),
         Slip::Doubt => (Kind::Grammar, DOUBT),
+        Slip::Name => (Kind::Spelling, "A name"),
     };
     let sure = fix.sure();
     Found { start: fix.start, end: fix.end, kind, why: why.into(), offers: std::iter::once(fix.to).chain(fix.or).collect(), sure }

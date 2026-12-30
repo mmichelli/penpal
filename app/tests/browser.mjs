@@ -4,6 +4,9 @@ export const sleep=ms=>new Promise(r=>setTimeout(r,ms))
 export async function browser(port){
   const dir=mkdtempSync(join(tmpdir(),'mix-'))
   const p=spawn('nice',[process.env.CHROME||'google-chrome-stable','--headless=new','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-first-run',`--user-data-dir=${dir}`,`--remote-debugging-port=${port}`,'about:blank'],{stdio:'ignore'})
+  // A test that breaks off takes its Chrome and what that kept with it: a full disk makes other tests fail.
+  const tidy=()=>{p.kill('SIGKILL');rmSync(dir,{recursive:true,force:true,maxRetries:5,retryDelay:100})}
+  process.on('exit',tidy);for(const end of['SIGTERM','SIGINT'])process.once(end,()=>process.exit(1))
   let ws; for(let i=0;i<60;i++){await sleep(150);try{const l=await(await fetch(`http://127.0.0.1:${port}/json`)).json();ws=l.find(t=>t.type=='page').webSocketDebuggerUrl;break}catch{}}
   const s=new WebSocket(ws);await new Promise(r=>s.onopen=r);let n=0;const w=new Map,ev=[];
   s.onmessage=m=>{const d=JSON.parse(m.data);if(d.id){w.get(d.id)(d);w.delete(d.id)}else ev.push(d)}
@@ -13,7 +16,7 @@ export async function browser(port){
   const size=(w,h,mobile=false,dark=false,scale=1)=>Promise.all([send('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:scale,mobile}),send('Emulation.setTouchEmulationEnabled',{enabled:mobile}),send('Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value:dark?'dark':'light'}]})])
   const shot=async f=>writeFileSync(f,Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'))
   const go=async u=>{await send('Page.navigate',{url:u});for(let i=0;i<100;i++){await sleep(100);if(await run('document.readyState=="complete"&&(!document.querySelector("[data-bw-island]")||document.querySelector("main").hasAttribute("data-bw-hydrated"))').catch(()=>0))return}console.log('not hydrated:',u)}
-  const close=async()=>{await send('Browser.close').catch(()=>{});await sleep(500);rmSync(dir,{recursive:true,force:true})}
+  const close=async()=>{await send('Browser.close').catch(()=>{});await sleep(500);rmSync(dir,{recursive:true,force:true,maxRetries:5,retryDelay:100})}
   return{send,run,size,shot,go,ev,close}
 }
 export function serve(port,dirs){const s=http.createServer((q,r)=>{q.url=q.url.split('?')[0];for(const[k,d]of Object.entries(dirs))if(q.url.startsWith(k))try{const f=(q.url.slice(k.length)+(q.url.endsWith('/')?'index.html':''));const b=readFileSync(d+'/'+f);r.setHeader('content-type',f.endsWith('html')?'text/html':f.endsWith('js')?'text/javascript':'application/octet-stream');return r.end(b)}catch{}r.statusCode=404;r.end()});return new Promise(k=>s.listen(port,'127.0.0.1',()=>k(s)))}
