@@ -58,7 +58,8 @@ fn doer_parts(s: mix.Editor) -> Vec<Part> {
         out.push(.Asks(one.asks.clone()))
         out.push(.Name)
         let chips = Vec.new<Chip>()
-        for n in 0..mix.DOERS.len() { chips.push(Chip { name: mix.DOERS[n].clone(), msg: .ByOne(n) }) }
+        let all = mix.doers(s)
+        for n in 0..all.len() { chips.push(Chip { name: all[n].clone(), msg: .ByOne(n) }) }
         out.push(.Chips(move chips))
         if one.new.is_empty() { out.push(.Says("Nobody knows? Then click Ignore.")) }
     }

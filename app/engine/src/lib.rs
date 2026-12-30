@@ -110,13 +110,14 @@ impl Engine {
         let whole: Vec<(usize, usize)> = found.iter().filter(|f| beside_it(text, f)).map(|f| (f.start, f.end)).collect();
         found.retain(|f| whole.iter().all(|&(start, end)| (f.start, f.end) == (start, end) || f.end <= start || f.start >= end));
         found.iter_mut().filter(|f| f.kind == Kind::Spelling).for_each(|f| f.why = "Spelling".into());
+        found.iter_mut().filter(|f| f.why == MATCH).for_each(|f| f.why = together(text, f).unwrap_or_else(|| f.why.clone()));
         short::put_right(text, &mut found, |word| self.names.spells(word));
         brands::put_right(text, &mut found, |word| self.names.spells(word));
         found
     }
 
     /// The sentence that holds this place, turned round so that it says who did it: where it is, who it says did it, and
-    /// the new one, what to ask, and the words that are passive. The new one is empty while nobody has said who. Nothing at all comes for a sentence that can't be turned round.
+    /// the new one, what to ask, the words that are passive, and who is named before it. The new one is empty while nobody has said who. Nothing at all comes for a sentence that can't be turned round.
     pub fn turned(&self, text: &str, place: usize, who: &str) -> String {
         let letters = |units: usize| text.chars().scan(0, |at, c| { *at += c.len_utf16(); Some(*at) }).take_while(|at| *at <= units).count();
         let units = |letters: usize| text.chars().take(letters).map(char::len_utf16).sum::<usize>().to_string();
@@ -125,7 +126,12 @@ impl Engine {
         let who = if own.is_empty() { who.trim() } else { &own };
         let new = if who.is_empty() { String::new() } else { passive.by(who) };
         let said = text.chars().skip(passive.said.0).take(passive.said.1 - passive.said.0).collect();
-        [units(passive.start), units(passive.end), own, new, passive.asks(), said].join(&PART.to_string())
+        // "John fell. John was pushed.": it was somebody else.
+        let to: String = text.chars().take(passive.said.0).skip(passive.start).collect::<String>().to_lowercase();
+        let mut near = voice::named_before(text, passive.start);
+        near.retain(|one| !to.contains(&one.to_lowercase()));
+        let near = near.join(&ONE.to_string());
+        [units(passive.start), units(passive.end), own, new, passive.asks(), said, near].join(&PART.to_string())
     }
 
     /// Every "was broken" whose sentence could say who did it: where that stands, and the sentence. One a line.
@@ -233,6 +239,25 @@ const SLIPS: [Slip; 13] = [
     Slip::Missing, Slip::Extra, Slip::Agree,
 ];
 
+/// The verb does not go with who does it.
+const MATCH: &str = "Must match";
+
+/// "They were": the two words that go together, shown where they stand beside each other. In "the boy with the shoes are"
+/// it is not the word beside it, so only the small words that say who are shown.
+fn together(text: &str, found: &Found) -> Option<String> {
+    const WHO: [&str; 12] = ["i", "you", "he", "she", "it", "we", "they", "this", "that", "these", "those", "there"];
+    let letters: Vec<char> = text.chars().collect();
+    let who = |word: &str| WHO.contains(&&word.to_lowercase()[..]).then(|| word.to_string());
+    let before: String = letters[..found.start].iter().collect();
+    let after: String = letters[found.end..].iter().collect();
+    let to = found.offers.first()?;
+    if let Some(who) = before.strip_suffix(' ').and_then(|b| b.rsplit(|c: char| c.is_whitespace()).next()).and_then(who) {
+        return Some(format!("{who} {to}"));
+    }
+    let next = after.strip_prefix(' ')?.split(|c: char| !c.is_alphanumeric()).next().and_then(who)?;
+    Some(format!("{to} {next}"))
+}
+
 fn as_found(fix: Fix) -> Found {
     let (kind, why) = match fix.slip {
         Slip::Spelling => (Kind::Spelling, "Spelling"),
@@ -247,7 +272,7 @@ fn as_found(fix: Fix) -> Found {
         Slip::One => (Kind::Marks, "One word"),
         Slip::Missing => (Kind::Grammar, "A word is missing"),
         Slip::Extra => (Kind::Grammar, "A word too many"),
-        Slip::Agree => (Kind::Grammar, "Must match"),
+        Slip::Agree => (Kind::Grammar, MATCH),
     };
     Found { start: fix.start, end: fix.end, kind, why: why.into(), offers: vec![fix.to], sure: fix.slip.sure() }
 }
@@ -418,6 +443,33 @@ mod tests {
     }
 
     #[test]
+    fn who_is_named_before_is_offered() {
+        let near = |text: &str| voice::named_before(text, text.chars().count());
+        assert_eq!(near("John kicked the ball. "), ["John"]);
+        assert_eq!(near("A dog ran in. We saw Anna in London on Monday. "), ["Anna", "the dog"]);
+        assert_eq!(near("John came. My sister laughed. John left. "), ["John", "my sister"]);
+        assert!(near("It was late. We went home. ").is_empty());
+        let engine = Engine::default();
+        let offered = |text: &str| engine.turned(text, text.encode_utf16().count(), "").rsplit(PART).next().map(str::to_string);
+        let by = |who: &str| engine.turned("The room is cleaned every day.", 5, who).split(PART).nth(3).map(str::to_string);
+        assert_eq!(by("He").as_deref(), Some("He cleans the room every day."));
+        assert_eq!(by("They").as_deref(), Some("They clean the room every day."));
+        assert_eq!(offered("Anna ran. John fell. John was pushed.").as_deref(), Some("Anna"));
+    }
+
+    #[test]
+    fn a_verb_is_shown_with_who_does_it() {
+        let shown = |text: &str, was: &str, to: &str| {
+            let start = text.find(was).map(|at| text[..at].chars().count()).unwrap();
+            together(text, &as_found(Fix { start, end: start + was.len(), to: to.into(), slip: Slip::Agree }))
+        };
+        assert_eq!(shown("🫐 They was late.", "was", "were").as_deref(), Some("They were"));
+        assert_eq!(shown("Does they know?", "Does", "Do").as_deref(), Some("Do they"));
+        assert_eq!(shown("The boy with the shoes are here.", "are", "is"), None);
+        assert_eq!(shown("I saw them. They, was", "was", "were"), None);
+    }
+
+    #[test]
     fn to_and_too_are_told_apart_in_writing() {
         assert_eq!(told("He goes too the restroom."), [("too".to_string(), "to".to_string())]);
     }
@@ -446,8 +498,8 @@ mod tests {
     #[test]
     fn a_sentence_is_turned_round_where_it_stands() {
         let told = |place, who| Engine::default().turned("🫐 It fell. The cup was broken.", place, who).replace(PART, "|");
-        assert_eq!(told(20, "Tom"), "12|31||Tom broke the cup.|Who broke the cup?|was broken");
-        assert_eq!(told(20, ""), "12|31|||Who broke the cup?|was broken");
+        assert_eq!(told(20, "Tom"), "12|31||Tom broke the cup.|Who broke the cup?|was broken|");
+        assert_eq!(told(20, ""), "12|31|||Who broke the cup?|was broken|");
         assert_eq!(told(4, "Tom"), "");
     }
 

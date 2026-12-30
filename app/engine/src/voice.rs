@@ -155,6 +155,54 @@ pub fn passives(text: &str) -> Vec<Passive> {
     sentences(&all).into_iter().filter_map(|part| turn(text, part)).collect()
 }
 
+/// Who the text names before this place, the nearest first: "John", "the dog". They may have done it, and only the writer knows.
+pub fn named_before(text: &str, place: usize) -> Vec<String> {
+    const MOST: usize = 3;
+    // "In London", "on Monday": where and when, and not who.
+    let whereabouts = ["in", "at", "from", "to", "near", "on", "of", "since", "until", "for"];
+    let own = ["the", "a", "an", "my", "our", "his", "her", "their", "your"];
+    let all = words(text);
+    let before = &all[..all.iter().take_while(|w| w.end <= place).count()];
+    let name = |w: &Word| w.word && w.text.starts_with(char::is_uppercase) && w.tag == Some(UPOS::PROPN) && !WHEN.contains(&w.small.as_str());
+    let first = |at: usize| at == 0 || !before[at - 1].word && before[at - 1].text != "," && before[at - 1].text != "-";
+    let mut found: Vec<(usize, String)> = Vec::new();
+    let mut at = 0;
+    while at < before.len() {
+        let mut end = at;
+        if name(&before[at]) {
+            while end < before.len() && name(&before[end]) {
+                end += 1;
+            }
+            if at == 0 || !whereabouts.contains(&before[at - 1].small.as_str()) {
+                found.push((at, before[at..end].iter().map(|w| w.text.as_str()).collect::<Vec<_>>().join(" ")));
+            }
+        } else if first(at) && own.contains(&before[at].small.as_str()) {
+            // "The big dog barked": what a sentence begins with, up to its verb.
+            end += 1;
+            while end < before.len() && end < at + 4 && matches!(before[end].tag, Some(UPOS::ADJ | UPOS::NOUN)) {
+                end += 1;
+            }
+            let does = before.get(end).is_some_and(|w| matches!(w.tag, Some(UPOS::VERB | UPOS::AUX)));
+            if does && before[end - 1].tag == Some(UPOS::NOUN) {
+                let which = match before[at].small.as_str() {
+                    "a" | "an" => "the",
+                    same => same,
+                };
+                let rest = before[at + 1..end].iter().map(|w| w.text.as_str()).collect::<Vec<_>>().join(" ");
+                found.push((at, format!("{which} {rest}")));
+            }
+        }
+        at = end.max(at + 1);
+    }
+    let mut out: Vec<String> = Vec::new();
+    for (_, who) in found.into_iter().rev() {
+        if out.len() < MOST && !out.iter().any(|one| one.eq_ignore_ascii_case(&who)) {
+            out.push(who);
+        }
+    }
+    out
+}
+
 fn sentences(all: &[Word]) -> Vec<&[Word]> {
     let ends = |w: &Word| w.text.contains('\n') || matches!(w.text.as_str(), "." | "!" | "?" | "…" | "...");
     // "Mr. Smith": what stands there is more than these rules can read.

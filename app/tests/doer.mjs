@@ -61,4 +61,14 @@ check('a sentence that says who is not asked about', !(await b.run('!!document.q
 await b.key('Escape');
 await sleep(200);
 check('Esc closes it', !(await card()));
+// Whoever is named just before can be tapped, and is not put in without that.
+await ask('John kicked the ball. The window was broken.');
+await until('.doer .offers button');
+const offered = () => b.run(`[...document.querySelectorAll('.doer .offers button')].map(x => x.innerText).join('|')`);
+check('who is named before it comes first', (await offered()) === 'John|I|We|He|She|They', await offered());
+check('nobody is chosen by itself', !(await b.run('!!document.querySelector("#turn")')));
+if (pictures) await b.shot(`${pictures}/doer-named.png`);
+await b.run('document.querySelector(".doer .offers button").click()');
+await until('#turn');
+check('a tap on the name puts it in the new sentence', (await card()).includes('John broke the window.'), await card());
 await done(b);

@@ -928,13 +928,14 @@ fn doer_box(mut v: web.View<EditorMsg>, s: Editor) {
                     v.on_keydown(.DidKey)
                 }
             }
+            let all = doers(s)
             v.div { v =>
                 v.class("offers")
-                for n in 0..DOERS.len() {
+                for n in 0..all.len() {
                     v.button { v =>
                         v.type_attr("button")
                         v.on_click(.ByOne(n))
-                        v.text(DOERS[n])
+                        v.text(all[n])
                     }
                 }
             }

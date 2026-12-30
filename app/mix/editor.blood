@@ -75,6 +75,8 @@ pub struct Doer {
     /// "Who broke the window?", and "was broken".
     asks: str = "Who did it?"
     said: str = ""
+    /// Who is named before it in the text, the nearest first.
+    near: Vec<str> = []
     came: bool = false
 }
 
@@ -1243,7 +1245,8 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
         .Away => close(mut s, mut cmds)
         .Swap(sense, pick) => return swap(mut s, sense, pick, mut cmds)
         .ByOne(n) => {
-            s.doer.who = DOERS[n % DOERS.len()].clone()
+            let all = doers(s)
+            s.doer.who = all[n % all.len()].clone()
             ask_doer(s, mut cmds)
             cmds.port("text", "field\n#doer\n${s.doer.who}")
             return true
@@ -1871,7 +1874,15 @@ fn instead(mut s: Editor, id: u64, begins: u64, ends: u64, was: str, new: str, m
 
 // Who did it
 
-pub const DOERS: Vec<str> = ["I", "We", "They"]
+const DOERS: Vec<str> = ["I", "We", "He", "She", "They"]
+
+/// Who can be tapped: first whoever is named before it in the text. Nothing is chosen by itself, for only whoever writes knows.
+pub fn doers(s: Editor) -> Vec<str> {
+    let all = s.doer.near.clone()
+    for one in DOERS { all.push(one.clone()) }
+    move all
+}
+
 const BEING: Vec<str> = ["is", "are", "am", "was", "were", "be", "been", "being", "isn't", "aren't", "wasn't", "weren't"]
 
 /// The line of the caret, and where that begins, when it may hold a sentence that does not say who did it. The checker knows.
@@ -2000,6 +2011,7 @@ fn hear_doer(mut s: Editor, data: str) -> bool {
         s.doer.asks = part[4].clone()
         s.doer.said = part[5].clone()
     }
+    if part.len() > 6 && !part[6].is_empty() { s.doer.near = part[6].clone().split("\u{1e}") }
     let was = ""
     for line in s.lines { if line.id == s.doer.line { was = cut(line.text, s.doer.start, s.doer.end) } }
     s.doer.was = move was
