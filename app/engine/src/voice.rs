@@ -155,8 +155,34 @@ pub fn passives(text: &str) -> Vec<Passive> {
     sentences(&all).into_iter().filter_map(|part| turn(text, part)).collect()
 }
 
-/// Who the text names before this place, the nearest first: "John", "the dog". They may have done it, and only the writer knows.
-pub fn named_before(text: &str, place: usize) -> Vec<String> {
+/// Who may have done it, the likeliest first, and never nobody: a name before it, then "we" or "she" before it, then "They".
+pub fn likely(text: &str, passive: &Passive) -> Vec<String> {
+    let all = words(text);
+    let to: Vec<&str> = all.iter().filter(|w| w.start >= passive.start && w.end <= passive.said.0).map(|w| w.small.as_str()).collect();
+    let mut who = named_before(text, passive.start);
+    // "John fell. He was pushed.": that is most likely John.
+    if to.iter().any(|w| matches!(*w, "he" | "she")) && !who.is_empty() {
+        who.remove(0);
+    }
+    // "John fell. John was pushed.": it was somebody else.
+    who.retain(|one| !one.split(' ').all(|part| to.contains(&part.to_lowercase().as_str())));
+    let said = all.iter().rev().filter(|w| w.end <= passive.start).find_map(|w| match w.small.as_str() {
+        "i" => Some("I"),
+        "we" => Some("We"),
+        "he" => Some("He"),
+        "she" => Some("She"),
+        "they" => Some("They"),
+        _ => None,
+    });
+    who.extend(said.filter(|one| !to.contains(&one.to_lowercase().as_str())).map(str::to_string));
+    if who.is_empty() {
+        who.push(if to.contains(&"they") { "We" } else { "They" }.to_string());
+    }
+    who
+}
+
+/// Who the text names before this place, the nearest first: "John", "the dog".
+fn named_before(text: &str, place: usize) -> Vec<String> {
     const MOST: usize = 3;
     // "In London", "on Monday": where and when, and not who.
     let whereabouts = ["in", "at", "from", "to", "near", "on", "of", "since", "until", "for"];
@@ -670,6 +696,15 @@ mod tests {
     fn turned(text: &str, who: &str) -> String {
         let p = passive(text, 0).unwrap_or_else(|| panic!("not seen: {text}"));
         p.by(p.who.as_deref().unwrap_or(who))
+    }
+
+    #[test]
+    fn names_are_found_before_a_place() {
+        let near = |text: &str| super::named_before(text, text.chars().count());
+        assert_eq!(near("John kicked the ball. "), ["John"]);
+        assert_eq!(near("A dog ran in. We saw Anna in London on Monday. "), ["Anna", "the dog"]);
+        assert_eq!(near("John came. My sister laughed. John left. "), ["John", "my sister"]);
+        assert!(near("It was late. We went home. ").is_empty());
     }
 
     #[test]

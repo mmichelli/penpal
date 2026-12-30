@@ -923,7 +923,7 @@ fn doer_box(mut v: web.View<EditorMsg>, s: Editor) {
                     v.attr("placeholder", "Type a name, like John")
                     v.attr("autocomplete", "off")
                     v.attr("autocapitalize", "off")
-                    v.attr("value", s.doer.who)
+                    v.attr("value", s.doer.typed)
                     v.on_input(.Did)
                     v.on_keydown(.DidKey)
                 }
@@ -934,13 +934,13 @@ fn doer_box(mut v: web.View<EditorMsg>, s: Editor) {
                 for n in 0..all.len() {
                     v.button { v =>
                         v.type_attr("button")
+                        v.aria("pressed", if s.doer.typed.is_empty() && all[n] == s.doer.who { "true" } else { "false" })
                         v.on_click(.ByOne(n))
                         v.text(all[n])
                     }
                 }
             }
         }
-        if found && s.doer.own.is_empty() && s.doer.new.is_empty() { v.p { v => v.text("Nobody knows? Then tap Ignore.") } }
         if !s.doer.new.is_empty() {
             v.div { v =>
                 v.class("sense")
@@ -956,6 +956,7 @@ fn doer_box(mut v: web.View<EditorMsg>, s: Editor) {
                 }
             }
         }
+        if found && s.doer.own.is_empty() { v.p { v => v.text("Nobody knows? Then tap Ignore.") } }
         if found {
             v.div { v =>
                 v.class("row")

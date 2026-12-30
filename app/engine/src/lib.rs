@@ -117,19 +117,17 @@ impl Engine {
     }
 
     /// The sentence that holds this place, turned round so that it says who did it: where it is, who it says did it, and
-    /// the new one, what to ask, the words that are passive, and who is named before it. The new one is empty while nobody has said who. Nothing at all comes for a sentence that can't be turned round.
+    /// the new one, what to ask, the words that are passive, and who may have done it, the likeliest first. The new one is empty while nobody has said who. Nothing at all comes for a sentence that can't be turned round.
     pub fn turned(&self, text: &str, place: usize, who: &str) -> String {
         let letters = |units: usize| text.chars().scan(0, |at, c| { *at += c.len_utf16(); Some(*at) }).take_while(|at| *at <= units).count();
         let units = |letters: usize| text.chars().take(letters).map(char::len_utf16).sum::<usize>().to_string();
         let Some(passive) = voice::passive(text, letters(place)) else { return String::new() };
         let own = passive.who.clone().unwrap_or_default();
-        let who = if own.is_empty() { who.trim() } else { &own };
+        let near = voice::likely(text, &passive);
+        // Nobody was written: the likeliest is shown.
+        let who = if !own.is_empty() { &own } else if who.trim().is_empty() { &near[0] } else { who.trim() };
         let new = if who.is_empty() { String::new() } else { passive.by(who) };
         let said = text.chars().skip(passive.said.0).take(passive.said.1 - passive.said.0).collect();
-        // "John fell. John was pushed.": it was somebody else.
-        let to: String = text.chars().take(passive.said.0).skip(passive.start).collect::<String>().to_lowercase();
-        let mut near = voice::named_before(text, passive.start);
-        near.retain(|one| !to.contains(&one.to_lowercase()));
         let near = near.join(&ONE.to_string());
         [units(passive.start), units(passive.end), own, new, passive.asks(), said, near].join(&PART.to_string())
     }
@@ -444,17 +442,22 @@ mod tests {
 
     #[test]
     fn who_is_named_before_is_offered() {
-        let near = |text: &str| voice::named_before(text, text.chars().count());
-        assert_eq!(near("John kicked the ball. "), ["John"]);
-        assert_eq!(near("A dog ran in. We saw Anna in London on Monday. "), ["Anna", "the dog"]);
-        assert_eq!(near("John came. My sister laughed. John left. "), ["John", "my sister"]);
-        assert!(near("It was late. We went home. ").is_empty());
         let engine = Engine::default();
         let offered = |text: &str| engine.turned(text, text.encode_utf16().count(), "").rsplit(PART).next().map(str::to_string);
         let by = |who: &str| engine.turned("The room is cleaned every day.", 5, who).split(PART).nth(3).map(str::to_string);
         assert_eq!(by("He").as_deref(), Some("He cleans the room every day."));
         assert_eq!(by("They").as_deref(), Some("They clean the room every day."));
-        assert_eq!(offered("Anna ran. John fell. John was pushed.").as_deref(), Some("Anna"));
+        for (text, who) in [
+            ("Anna ran. John fell. John was pushed.", "Anna"),
+            ("We came home. The window was broken.", "We"),
+            ("We saw John. The window was broken.", "John\u{1e}We"),
+            // Most likely John is he.
+            ("John fell. He was pushed.", "They"),
+            ("They were robbed.", "We"),
+            ("The window was broken.", "They"),
+        ] {
+            assert_eq!(offered(text).as_deref(), Some(who), "{text}");
+        }
     }
 
     #[test]
@@ -498,8 +501,8 @@ mod tests {
     #[test]
     fn a_sentence_is_turned_round_where_it_stands() {
         let told = |place, who| Engine::default().turned("🫐 It fell. The cup was broken.", place, who).replace(PART, "|");
-        assert_eq!(told(20, "Tom"), "12|31||Tom broke the cup.|Who broke the cup?|was broken|");
-        assert_eq!(told(20, ""), "12|31|||Who broke the cup?|was broken|");
+        assert_eq!(told(20, "Tom"), "12|31||Tom broke the cup.|Who broke the cup?|was broken|They");
+        assert_eq!(told(20, ""), "12|31||They broke the cup.|Who broke the cup?|was broken|They");
         assert_eq!(told(4, "Tom"), "");
     }
 

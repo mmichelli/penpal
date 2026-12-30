@@ -372,19 +372,24 @@ test "who did it: asked, shown while it is written, and put in with one tap" {
     assert w.box == "It fell.\nThe cup was broken."
 }
 
-test "whoever is named before a passive can be tapped, and is never chosen without a tap" {
+test "the likeliest is picked at once, another can be tapped or written, and the text waits for a tap" {
     let w = with_checker()
     write(mut w, "Anna ran. The cup was broken.", 29)
     rest(mut w)
     hear(mut w, "passives", "${w.page.lines[0].id} ${w.page.lines[0].wrote}\n18 28 10 29")
     hear(mut w, "tap", "20 20 0 text")
-    hear(mut w, "turned", "\n10\u{1f}29\u{1f}\u{1f}\u{1f}Who broke the cup?\u{1f}was broken\u{1f}Anna\u{1e}the dog")
+    let asks = "Who broke the cup?\u{1f}was broken\u{1f}Anna\u{1e}We"
+    hear(mut w, "turned", "\n10\u{1f}29\u{1f}\u{1f}Anna broke the cup.\u{1f}$asks")
     let all = doers(w.page)
-    assert all.len() == 7
-    assert all[0] == "Anna" && all[1] == "the dog" && all[2] == "I"
-    assert w.page.doer.who == "" && w.page.doer.new == ""
-    does(mut w, .ByOne(0))
-    assert w.page.doer.who == "Anna"
+    assert all.len() == 6
+    assert all[0] == "Anna" && all[1] == "We" && all[2] == "I" && all[3] == "He"
+    assert w.page.doer.who == "Anna" && w.page.doer.typed == "" && w.page.doer.new == "Anna broke the cup."
+    assert w.box == "Anna ran. The cup was broken."
+    does(mut w, .ByOne(3))
+    assert w.page.doer.who == "He" && w.page.doer.typed == ""
+    hear(mut w, "turned", "He\n10\u{1f}29\u{1f}\u{1f}He broke the cup.\u{1f}$asks")
+    does(mut w, .Turn)
+    assert w.box == "Anna ran. He broke the cup."
 }
 
 test "a passive is marked, a tap on it asks who did it, and it can be left as it is" {

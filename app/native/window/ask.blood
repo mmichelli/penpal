@@ -16,7 +16,7 @@ enum Part {
     Leave
 }
 
-struct Chip { name: str, msg: mix.EditorMsg }
+struct Chip { name: str, msg: mix.EditorMsg, on: bool = false }
 
 const SAYS_HIGH: f32 = 24.0
 const CHIP: f32 = 40.0
@@ -59,14 +59,14 @@ fn doer_parts(s: mix.Editor) -> Vec<Part> {
         out.push(.Name)
         let chips = Vec.new<Chip>()
         let all = mix.doers(s)
-        for n in 0..all.len() { chips.push(Chip { name: all[n].clone(), msg: .ByOne(n) }) }
+        for n in 0..all.len() { chips.push(Chip { name: all[n].clone(), msg: .ByOne(n), on: one.typed.is_empty() && all[n] == one.who }) }
         out.push(.Chips(move chips))
-        if one.new.is_empty() { out.push(.Says("Nobody knows? Then click Ignore.")) }
     }
     if !one.new.is_empty() {
         out.push(.Says(if named { "Click to change it to:" } else { "Click to put it first:" }))
         out.push(.Whole { text: one.new.clone(), msg: .Turn })
     }
+    if named { out.push(.Says("Nobody knows? Then click Ignore.")) }
     out.push(.Leave)
     move out
 }
@@ -123,6 +123,7 @@ fn asks_card(d: Desk, mut v: ui.View<Msg>, p: Paint, parts: Vec<Part>, most: f32
 
 fn draw_part(d: Desk, mut v: ui.View<Msg>, p: Paint, part: Part, i: u64, w: f32) {
     let edge = v.style(ui.Style { radius: ROUND, border_w: 1.0, border: .Some(p.line), bg: .Some(clear()), hover_bg: .Some(p.hover) })
+    let picked = v.style(ui.Style { radius: ROUND, border_w: 1.0, border: .Some(p.line), bg: .Some(p.wash), hover_bg: .Some(p.wash) })
     let high = part_high(mut v, part, w)
     match part {
         .Title(text) => {
@@ -146,7 +147,7 @@ fn draw_part(d: Desk, mut v: ui.View<Msg>, p: Paint, part: Part, i: u64, w: f32)
                     let (first, end) = row
                     v.row("row-$first", ui.Box { w: .Fixed(w), h: .Fixed(CHIP), gap: APART }) { mut v =>
                         for k in first..end {
-                            v.row("chip-$k", ui.Box { style: edge, w: .Fixed(std.num.min<f32>(w, chip_wide(mut v, chips[k].name))), h: .Fixed(CHIP), align: .Center, justify: .Center }) { mut v => v.text("name", chips[k].name, ink) }
+                            v.row("chip-$k", ui.Box { style: if chips[k].on { picked } else { edge }, w: .Fixed(std.num.min<f32>(w, chip_wide(mut v, chips[k].name))), h: .Fixed(CHIP), align: .Center, justify: .Center }) { mut v => v.text("name", chips[k].name, ink) }
                             v.on_click(.Tell(chips[k].msg))
                         }
                     }

@@ -96,7 +96,7 @@ pub fn Desk.port(mut d: Desk, event: str, data: str) {
 }
 
 /// Another card, or none: what was written on the last one is gone.
-fn Desk.new_card(mut d: Desk) { if d.editor.doer.who.is_empty() && !d.who.value.is_empty() { d.who.set("") } }
+fn Desk.new_card(mut d: Desk) { if d.editor.doer.typed.is_empty() && !d.who.value.is_empty() { d.who.set("") } }
 
 /// Tells the brain, and says whether it took care of it.
 pub fn Desk.tell(mut d: Desk, msg: mix.EditorMsg, ev: web.Event) -> bool {

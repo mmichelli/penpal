@@ -201,7 +201,7 @@ td { padding: 6px 0; }
 #doer { border-bottom: 2px solid var(--soft); }
 #doer:focus { border-color: var(--ask); }
 .doer label { display: block; margin: 14px 2px 0; font-weight: 600; }
-.doer .offers + .sense, .doer .offers + p { margin-top: 10px; }
+.doer .offers + .sense, .doer .sense + p { margin-top: 10px; }
 #turn { text-align: left; }
 .offers button:focus-visible { outline: 2px solid var(--ask); outline-offset: -2px; }
 .cards .choice { grid-template: auto auto 1fr / 76px 1fr; column-gap: 12px; }

@@ -75,7 +75,9 @@ pub struct Doer {
     /// "Who broke the window?", and "was broken".
     asks: str = "Who did it?"
     said: str = ""
-    /// Who is named before it in the text, the nearest first.
+    /// What stands in the field: nothing, when `who` was picked and not written.
+    typed: str = ""
+    /// Who may have done it, the likeliest first.
     near: Vec<str> = []
     came: bool = false
 }
@@ -1248,7 +1250,10 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
             let all = doers(s)
             s.doer.who = all[n % all.len()].clone()
             ask_doer(s, mut cmds)
-            cmds.port("text", "field\n#doer\n${s.doer.who}")
+            if !s.doer.typed.is_empty() {
+                s.doer.typed = ""
+                cmds.port("text", "field\n#doer\n")
+            }
             return true
         }
         .Turn => return turn_round(mut s, mut cmds)
@@ -1471,6 +1476,7 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
         }
         .Search => s.search = ev.value.clone()
         .Did => {
+            s.doer.typed = ev.value.clone()
             s.doer.who = ev.value.clone()
             ask_doer(s, mut cmds)
         }
@@ -1876,10 +1882,14 @@ fn instead(mut s: Editor, id: u64, begins: u64, ends: u64, was: str, new: str, m
 
 const DOERS: Vec<str> = ["I", "We", "He", "She", "They"]
 
-/// Who can be tapped: first whoever is named before it in the text. Nothing is chosen by itself, for only whoever writes knows.
+/// Who can be tapped, the likeliest first. That one is picked already, but the text changes only with a tap on the new sentence.
 pub fn doers(s: Editor) -> Vec<str> {
     let all = s.doer.near.clone()
-    for one in DOERS { all.push(one.clone()) }
+    for one in DOERS {
+        let there = false
+        for two in s.doer.near { if two == one { there = true } }
+        if !there { all.push(one.clone()) }
+    }
     move all
 }
 
@@ -2011,7 +2021,11 @@ fn hear_doer(mut s: Editor, data: str) -> bool {
         s.doer.asks = part[4].clone()
         s.doer.said = part[5].clone()
     }
-    if part.len() > 6 && !part[6].is_empty() { s.doer.near = part[6].clone().split("\u{1e}") }
+    if part.len() > 6 && !part[6].is_empty() {
+        s.doer.near = part[6].clone().split("\u{1e}")
+        // Asked with nobody, it answers with the likeliest.
+        if s.doer.who.trim().is_empty() && s.doer.own.is_empty() { s.doer.who = s.doer.near[0].clone() }
+    }
     let was = ""
     for line in s.lines { if line.id == s.doer.line { was = cut(line.text, s.doer.start, s.doer.end) } }
     s.doer.was = move was
