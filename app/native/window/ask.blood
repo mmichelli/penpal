@@ -53,20 +53,18 @@ fn doer_parts(s: mix.Editor) -> Vec<Part> {
         return [.Title("Passive"), .Says(if one.came { "This sentence is fine as it is. This is for one like “The window was broken”." } else { "Looking…" })]
     }
     let named = one.own.is_empty()
-    let out: Vec<Part> = [.Title("Passive"), .Says(if named { "“${one.said}” does not say who did it." } else { "“${one.said}” puts who did it last: ${one.own}." })]
+    let out: Vec<Part> = [.Title("Passive")]
     if named {
         out.push(.Asks(one.asks.clone()))
-        out.push(.Name)
         let chips = Vec.new<Chip>()
         let all = mix.doers(s)
         for n in 0..all.len() { chips.push(Chip { name: all[n].clone(), msg: .ByOne(n), on: one.typed.is_empty() && all[n] == one.who }) }
         out.push(.Chips(move chips))
-    }
+        out.push(.Name)
+    } else { out.push(.Asks("Put ${one.own} first?")) }
     if !one.new.is_empty() {
-        out.push(.Says(if named { "Click to change it to:" } else { "Click to put it first:" }))
         out.push(.Whole { text: one.new.clone(), msg: .Turn })
     }
-    if named { out.push(.Says("Nobody knows? Then click Ignore.")) }
     out.push(.Leave)
     move out
 }
@@ -137,7 +135,7 @@ fn draw_part(d: Desk, mut v: ui.View<Msg>, p: Paint, part: Part, i: u64, w: f32)
         .Says(text) => says(mut v, "says-$i", text, normal(BODY), p.soft, w, high)
         .Asks(text) => says(mut v, "asks-$i", text, strong(BODY), p.ink, w, high)
         .Name => {
-            field(d, mut v, p, "doer", "Type a name, like John", d.who, .Doer, w, LEFT)
+            field(d, mut v, p, "doer", "Someone else", d.who, .Doer, w, LEFT)
             v.spacer("under-name", .Fixed(1.0), .Fixed(10.0))
         }
         .Chips(chips) => {
@@ -156,8 +154,9 @@ fn draw_part(d: Desk, mut v: ui.View<Msg>, p: Paint, part: Part, i: u64, w: f32)
         }
         .Whole { text, msg } => {
             let lines = lines_of(mut v, text, strong(BODY), w - LEFT * 2.0)
-            v.stack("whole", ui.Box { style: edge, w: .Fixed(w), h: .Fixed(high - APART) }) { mut v =>
-                for n in 0..lines.len() { let _ = say(mut v, lines[n], LEFT, 10.0 + n.to_f32() * SAYS_HIGH, SAYS_HIGH, strong(BODY), p.ink) }
+            let full = v.style(ui.Style { radius: ROUND, bg: .Some(p.ask) })
+            v.stack("whole", ui.Box { style: full, w: .Fixed(w), h: .Fixed(high - APART) }) { mut v =>
+                for n in 0..lines.len() { let _ = say(mut v, lines[n], LEFT, 10.0 + n.to_f32() * SAYS_HIGH, SAYS_HIGH, strong(BODY), p.paper) }
             }
             v.on_click(.Tell(msg))
             v.spacer("under-whole", .Fixed(1.0), .Fixed(APART))

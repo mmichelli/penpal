@@ -905,29 +905,12 @@ fn doer_box(mut v: web.View<EditorMsg>, s: Editor) {
         if !found {
             v.p { v => v.text(if s.doer.came { "This sentence is fine as it is. This is for one like “The window was broken”." } else { "Looking…" }) }
         }
-        if found {
-            v.p { v =>
-                v.el("q", { v => v.text(s.doer.said) })
-                v.text(if s.doer.own.is_empty() { " does not say who did it." } else { " puts who did it last: ${s.doer.own}." })
-            }
-        }
+        if found && !s.doer.own.is_empty() { v.p { v => v.text("Put ${s.doer.own} first?") } }
         if found && s.doer.own.is_empty() {
             v.el("label", { v =>
                 v.attr("for", "doer")
                 v.text(s.doer.asks)
             })
-            v.div { v =>
-                v.class("row")
-                v.input { v =>
-                    v.id("doer")
-                    v.attr("placeholder", "Type a name, like John")
-                    v.attr("autocomplete", "off")
-                    v.attr("autocapitalize", "off")
-                    v.attr("value", s.doer.typed)
-                    v.on_input(.Did)
-                    v.on_keydown(.DidKey)
-                }
-            }
             let all = doers(s)
             v.div { v =>
                 v.class("offers")
@@ -940,23 +923,28 @@ fn doer_box(mut v: web.View<EditorMsg>, s: Editor) {
                     }
                 }
             }
-        }
-        if !s.doer.new.is_empty() {
             v.div { v =>
-                v.class("sense")
-                v.p { v => v.text(if s.doer.own.is_empty() { "Tap to change it to:" } else { "Tap to put it first:" }) }
-                v.div { v =>
-                    v.class("offers")
-                    v.button { v =>
-                        v.id("turn")
-                        v.type_attr("button")
-                        v.on_click(.Turn)
-                        v.text(s.doer.new)
-                    }
+                v.class("row")
+                v.input { v =>
+                    v.id("doer")
+                    v.attr("placeholder", "Someone else")
+                    v.attr("autocomplete", "off")
+                    v.attr("autocapitalize", "off")
+                    v.attr("value", s.doer.typed)
+                    v.on_input(.Did)
+                    v.on_keydown(.DidKey)
                 }
             }
         }
-        if found && s.doer.own.is_empty() { v.p { v => v.text("Nobody knows? Then tap Ignore.") } }
+        if !s.doer.new.is_empty() {
+            v.button { v =>
+                v.id("turn")
+                v.class("do")
+                v.type_attr("button")
+                v.on_click(.Turn)
+                v.text(s.doer.new)
+            }
+        }
         if found {
             v.div { v =>
                 v.class("row")

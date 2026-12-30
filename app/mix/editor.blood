@@ -72,9 +72,8 @@ pub struct Doer {
     who: str = ""
     own: str = ""
     new: str = ""
-    /// "Who broke the window?", and "was broken".
+    /// "Who broke the window?"
     asks: str = "Who did it?"
-    said: str = ""
     /// What stands in the field: nothing, when `who` was picked and not written.
     typed: str = ""
     /// Who may have done it, the likeliest first.
@@ -2019,7 +2018,6 @@ fn hear_doer(mut s: Editor, data: str) -> bool {
     s.doer.new = part[3].clone()
     if part.len() > 5 {
         s.doer.asks = part[4].clone()
-        s.doer.said = part[5].clone()
     }
     if part.len() > 6 && !part[6].is_empty() {
         s.doer.near = part[6].clone().split("\u{1e}")

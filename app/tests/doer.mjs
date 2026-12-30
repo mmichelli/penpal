@@ -16,7 +16,7 @@ for (const [wide, high, phone, dark] of [[1200, 760, false, false], [412, 860, t
   await b.fresh(wide, high, phone, dark, 2);
   await ask('We came home. The window was broken when we came.', phone);
   await until('#doer');
-  check(`${name}: it asks who did it`, /^Passive was broken does not say who did it\. Who broke the window( when we came)?\?/.test(await card()), await card());
+  check(`${name}: it asks who did it`, /^Passive Who broke the window( when we came)?\?/.test(await card()), await card());
   if (pictures) await b.shot(`${pictures}/doer-ask-${name}.png`);
   await b.run('document.querySelector("#doer").focus()');
   await b.type('the boys');
@@ -42,7 +42,7 @@ check('it is marked by itself, and is not a mistake', (await marked()) === 'was 
 if (pictures) await b.shot(`${pictures}/doer-marked.png`);
 await b.click(...await b.mark(0, 'passive'));
 await until('#doer');
-check('a tap on it asks who did it', /^Passive was broken does not say who did it\. Who broke the window( when we came)?\?/.test(await card()), await card());
+check('a tap on it asks who did it', /^Passive Who broke the window( when we came)?\?/.test(await card()), await card());
 if (pictures) await b.shot(`${pictures}/doer-tapped.png`);
 const box = await b.run(`(() => { const r = document.querySelector('#doer').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
 await b.click(...box);
@@ -64,7 +64,7 @@ check('Esc closes it', !(await card()));
 // Whoever is named just before can be tapped, and is not put in without that.
 await ask('John kicked the ball. The window was broken.');
 await until('.doer .offers button');
-const offered = () => b.run(`[...document.querySelectorAll('.doer .offers button:not(#turn)')].map(x => x.innerText).join('|')`);
+const offered = () => b.run(`[...document.querySelectorAll('.doer .offers button')].map(x => x.innerText).join('|')`);
 check('who is named before it comes first', (await offered()) === 'John|I|We|He|She|They', await offered());
 check('the likeliest is picked at once', (await b.run('document.querySelector(".doer [aria-pressed=true]")?.innerText')) === 'John' && (await card()).includes('John broke the window.'), await card());
 check('the text waits for a tap', (await b.text()) === 'John kicked the ball. The window was broken.' && (await b.run('document.querySelector("#doer").value')) === '');
