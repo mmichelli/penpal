@@ -228,9 +228,9 @@ fn unpacked(said: &str) -> Vec<Fix> {
     said.split(ONE).filter_map(one).collect()
 }
 
-const SLIPS: [Slip; 12] = [
+const SLIPS: [Slip; 13] = [
     Slip::Spelling, Slip::Alike, Slip::Other, Slip::Space, Slip::Mark, Slip::Comma, Slip::NoComma, Slip::Ask, Slip::Stop, Slip::One,
-    Slip::Missing, Slip::Extra,
+    Slip::Missing, Slip::Extra, Slip::Agree,
 ];
 
 fn as_found(fix: Fix) -> Found {
@@ -247,6 +247,7 @@ fn as_found(fix: Fix) -> Found {
         Slip::One => (Kind::Marks, "One word"),
         Slip::Missing => (Kind::Grammar, "A word is missing"),
         Slip::Extra => (Kind::Grammar, "A word too many"),
+        Slip::Agree => (Kind::Grammar, "Must match"),
     };
     Found { start: fix.start, end: fix.end, kind, why: why.into(), offers: vec![fix.to], sure: fix.slip.sure() }
 }
