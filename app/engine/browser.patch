@@ -97,10 +97,10 @@ index fe460c7..6a39f0b 100644
  use std::path::Path;
 diff --git i/crates/tidy/src/mending.rs w/crates/tidy/src/mending.rs
 new file mode 100644
-index 0000000..3e2de57
+index 0000000..3699147
 --- /dev/null
 +++ w/crates/tidy/src/mending.rs
-@@ -0,0 +1,896 @@
+@@ -0,0 +1,923 @@
 +//! The second model for typing, which says more than which word was meant.
 +//!
 +//! Of every word it says whether it stands, is one too many, is one word with the next, was meant
@@ -154,12 +154,14 @@ index 0000000..3e2de57
 +const ONE_WORD: f32 = 0.3;
 +/// A word too many: when it is the one before it again, and when not.
 +const TWICE: f32 = 0.6;
-+const EXTRA: f32 = 0.9;
++const EXTRA: f32 = 0.7;
 +/// What is missing after a word, or is a comma too many, or a comma where a sentence ends.
 +const COMMA: f32 = 0.8;
 +const STOP: f32 = 0.9;
 +const ASK: f32 = 0.7;
 +const ADD: f32 = 0.85;
++/// A small word that may be missing is asked about.
++const ASK_ADD: f32 = 0.7;
 +const NO_COMMA: f32 = 0.97;
 +const SPLICE: f32 = 0.7;
 +
@@ -498,6 +500,8 @@ index 0000000..3e2de57
 +                if ends {
 +                    capitals.push(i + 1);
 +                }
++            } else if out[i].word == now[i].word && out[i].doubt.is_empty() {
++                out[i].doubt.extend(self.may_lack(&now[i].word, say, next));
 +            }
 +        }
 +        for i in capitals {
@@ -622,6 +626,14 @@ index 0000000..3e2de57
 +            NOT_A_COMMA => short.filter(|_| p > NO_COMMA).map(|w| (w.to_string(), false)),
 +            _ => (p > ADD && (next.is_some() || AT_THE_END.contains(&sign))).then(|| (format!("{word} {}", if sign == "i" { "I".into() } else { cased(sign, "a") }), false)),
 +        }
++    }
++
++    /// The word with a small one after it that may be missing.
++    fn may_lack(&self, word: &str, say: &Says, next: Option<&str>) -> Option<String> {
++        let (p, small) = self.most(&say.sign);
++        let bare = Core::of(word).filter(|w| w.tail.is_empty())?.bare;
++        let there = next.is_some_and(|w| w.starts_with(char::is_alphabetic) && w.to_lowercase() != small) || next.is_none() && AT_THE_END.contains(&small);
++        (p > ASK_ADD && self.is_small(small) && there).then(|| format!("{bare} {}", if small == "i" { "I".into() } else { cased(small, "a") }))
 +    }
 +
 +    /// The small word that is missing before the first.
@@ -966,6 +978,21 @@ index 0000000..3e2de57
 +        assert!(!asked(0.4)[0].sure());
 +        assert_eq!(asked(0.8), []);
 +        assert_eq!(asked(0.05)[0].slip, Slip::Other);
++    }
++
++    #[test]
++    fn a_small_word_that_may_be_missing_is_asked_about() {
++        let rules = rules();
++        let asked = |p: f32| {
++            let mut say = says(0, 7, &[], &[]);
++            (say.sign[0], say.sign[7]) = (1.0 - p, p);
++            let line = written("went home", 0);
++            let now: Vec<Now> = line.iter().enumerate().map(|(n, w)| Now { word: w.word.into(), or: Vec::new(), guess: false, name: false, doubt: Vec::new(), from: n, to: n + 1 }).collect();
++            rules.told(&line, &rules.judge(&now, &[says(0, 0, &[], &[]), say, says(0, 0, &[], &[])], true, None))
++        };
++        assert_eq!(asked(0.6), []);
++        assert_eq!(asked(0.8), [Fix { start: 0, end: 4, to: "went to".into(), slip: Slip::Doubt, or: Vec::new() }]);
++        assert_eq!(asked(0.9)[0].slip, Slip::Missing);
 +    }
 +
 +    #[test]
