@@ -10,6 +10,7 @@ use std::cell::RefCell;
 
 mod apostrophe;
 mod brands;
+mod forms;
 mod short;
 pub mod voice;
 
@@ -130,6 +131,7 @@ impl Engine {
         found.retain(|f| whole.iter().all(|&(start, end)| (f.start, f.end) == (start, end) || f.end <= start || f.start >= end));
         found.iter_mut().filter(|f| f.kind == Kind::Spelling).for_each(|f| f.why = "Spelling".into());
         found.iter_mut().filter(|f| f.why == MATCH).for_each(|f| f.why = together(text, f).unwrap_or_else(|| f.why.clone()));
+        found.iter_mut().for_each(|f| teach(text, f));
         short::put_right(text, &mut found, |word| self.names.spells(word));
         brands::put_right(text, &mut found, |word| self.names.spells(word));
         found
@@ -278,6 +280,18 @@ fn together(text: &str, found: &Found) -> Option<String> {
     }
     let next = after.strip_prefix(' ')?.split(|c: char| !c.is_alphanumeric()).next().and_then(who)?;
     Some(format!("{to} {next}"))
+}
+
+/// The model says that it is another word. If it is another form of the same one, the card can say why.
+fn teach(text: &str, found: &mut Found) {
+    if !["Another word", "Sounds alike", MATCH].contains(&&found.why[..]) {
+        return;
+    }
+    let before: String = text.chars().take(found.start).collect();
+    let was: String = text.chars().skip(found.start).take(found.end - found.start).collect();
+    if let Some(why) = found.offers.first().and_then(|to| forms::reason(&before, &was, to)) {
+        found.why = why;
+    }
 }
 
 fn as_found(fix: Fix) -> Found {

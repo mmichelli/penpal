@@ -133,6 +133,23 @@ fn sounds_alike(a: str, b: str) -> bool {
     true
 }
 
+/// What happens to a word where an ending is put on: running, making, happiness.
+fn ending(old: str, new: str) -> Option<Cause> {
+    for end in ["ing", "ed", "er", "est", "able", "ous", "y", "ness", "ful", "ly", "es", "less"] {
+        if !old.ends_with(end) || !new.ends_with(end) || old.len() < end.len() + 2 || new.len() < end.len() + 2 { continue }
+        let wrong = old[0..old.len() - end.len()].clone()
+        let stem = new[0..new.len() - end.len()].clone()
+        let at = stem.len() - 1
+        let last = cut(stem, at, at + 1)
+        let open = vowel(end.byte(0).to_u32())
+        let sounded = vowel(stem.byte(at).to_u32())
+        if open && end != "es" && !sounded && wrong == "${stem}e" { return .Some(Cause { why: "Drop the e before -$end", lit: [] }) }
+        if last == "i" && wrong == "${stem[0..at]}y" { return .Some(Cause { why: "y becomes i before -$end", lit: [at] }) }
+        if open && !sounded && wrong.ends_with(last) && stem == "$wrong$last" { return .Some(Cause { why: "Double the $last before -$end", lit: [at - 1, at] }) }
+    }
+    Option.None
+}
+
 pub fn cause(was: str, right: str) -> Option<Cause> {
     let a = letters(was)
     let b = letters(right)
@@ -162,6 +179,13 @@ pub fn cause(was: str, right: str) -> Option<Cause> {
     if new.replace("'", "") == old.replace("'", "") { return .Some(Cause { why: "Apostrophe", lit: added(a, b) }) }
     for c in b { if c > 127 { return Option.None } }
     for c in a { if c > 127 { return Option.None } }
+    match ending(old, new) {
+        .Some(c) => return .Some(c)
+        .None => {}
+    }
+    if new.contains("ph") && new.replace("ph", "f") == old {
+        return .Some(Cause { why: "The f sound is written ph", lit: added(a, b) })
+    }
     // Only these letters are different: from p on, up to q from the end.
     let p: u64 = 0
     while p < a.len() && p < b.len() && a[p] == b[p] { p += 1 }

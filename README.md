@@ -14,7 +14,7 @@ Drawings, short meanings and example sentences for 453 English words that look o
 
 ## Use it
 
-- **Write with it:** [the editor](https://penpal.michelli.no/write/) marks words that may be wrong or mixed up, and shows the drawings to choose from. See [below](#the-editor).
+- **Write with it:** [the editor](https://penpal.michelli.no/write/) marks words that may be wrong or mixed up, shows the drawings to choose from, and says why in a few words: *Double the n before -ing*. See [below](#the-editor).
 - **On Windows:** [the editor as a program](https://penpal.michelli.no/windows.html), which works without internet.
 - **On Android:** [the editor as an app](https://penpal.michelli.no/android.html), which has no access to the internet.
 - **On Linux:** [the editor as a program](https://penpal.michelli.no/linux.html), which works without internet.
