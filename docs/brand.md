@@ -215,6 +215,7 @@ There is no counting of visitors, so we ask. Every month: do five known users st
 - **One thing open at a time.** One panel, one question, one main button.
 - **A picture before a paragraph.** Draw it if it can be drawn.
 - **Never by colour alone.** Each wave also has a word that says what it is.
+- **A wave is a mistake. Grey dashes are a question.** “Are you sure?” stands under a word that can be right. It shows what was written among the answers, and “Fix” never touches it.
 
 ### Colour
 
