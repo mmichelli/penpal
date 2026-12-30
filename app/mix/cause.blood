@@ -216,3 +216,40 @@ pub fn cause(was: str, right: str) -> Option<Cause> {
     // Much is different: then the letters say nothing.
     .Some(Cause { why: "Spelling", lit: if lit.len() * 3 <= b.len() { lit } else { [] } })
 }
+
+/// What several words can have in common, and is worth remembering: "Double the letter". Nothing for a slip of the hand.
+fn lesson(why: str) -> str {
+    if why.starts_with("Double the ") { return "Double the letter" }
+    if why.starts_with("Double ") { return "Two of the same" }
+    if why.starts_with("Drop the e") { return "Drop the e" }
+    if why.starts_with("y becomes i") { return "y becomes i" }
+    if why.starts_with("Silent ") { return "Silent letters" }
+    if why.ends_with(" is written ph") { return "The f sound is written ph" }
+    ""
+}
+
+/// One word that was put right, with the letters it is about.
+struct Learnt { name: str, word: str, lit: Vec<u64> }
+
+/// The words that were put right and follow a pattern that another one follows too, each word once.
+fn learnt(s: Editor) -> Vec<Learnt> {
+    let page = paper(s.text)
+    let all = Vec.new<Learnt>()
+    for one in s.fixes {
+        if one.was.is_empty() || !worth_showing(mut page, one) { continue }
+        let word = small(now_at(mut page, one).trim())
+        let .Some(c) = cause(one.was.trim(), word) else { continue }
+        let name = lesson(c.why)
+        if name.is_empty() { continue }
+        let known = false
+        for old in all { if old.word == word { known = true } }
+        if !known { all.push(Learnt { name, word, lit: c.lit.clone() }) }
+    }
+    let out = Vec.new<Learnt>()
+    for one in all {
+        let many: u64 = 0
+        for other in all { if other.name == one.name { many += 1 } }
+        if many > 1 { out.push(one.clone()) }
+    }
+    out
+}

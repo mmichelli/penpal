@@ -598,3 +598,14 @@ test "any letter can be kept in the list" {
         assert !packed(text).contains("\n") && !packed(text).contains("\t")
     }
 }
+
+test "words that follow the same pattern are shown together, and one by itself is not" {
+    let w = with_checker()
+    write_all(mut w, "I was running and stopped. My knife is here.")
+    w.page.fixes = [Fix { start: 6, long: 7, was: "runing" }, Fix { start: 18, long: 7, was: "stoped" }, Fix { start: 30, long: 5, was: "nife" }]
+    let all = learnt(w.page)
+    assert all.len() == 2
+    assert all[0].name == "Double the letter"
+    assert all[0].word == "running"
+    assert all[1].word == "stopped"
+}

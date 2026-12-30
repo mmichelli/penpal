@@ -404,6 +404,24 @@ fn shortly(text: str) -> str {
 }
 
 /// What was changed in this text and its older versions, or one of them as it was.
+/// The same pattern in several words is one thing to remember, and not several mistakes.
+fn worth_remembering(mut v: web.View<EditorMsg>, all: Vec<Learnt>) {
+    if all.is_empty() { return }
+    heading(mut v, "Worth remembering", "")
+    v.el("dl", { v =>
+        v.id("learnt")
+        let done = Vec.new<str>()
+        for one in all {
+            if done.contains(one.name) { continue }
+            done.push(one.name.clone())
+            v.el("dt", { v => v.text(one.name) })
+            for other in all {
+                if other.name == one.name { v.el("dd", { v => lit_parts(mut v, other.word, other.lit.clone()) }) }
+            }
+        }
+    })
+}
+
 fn past_panel(mut v: web.View<EditorMsg>, s: Editor) {
     if s.past_at < s.past.len() {
         let one = s.past[s.past_at]
@@ -429,6 +447,7 @@ fn past_panel(mut v: web.View<EditorMsg>, s: Editor) {
         return
     }
     item(mut v, BACK, "Menu", .Open(.More))
+    worth_remembering(mut v, learnt(s))
     let many: u64 = 0
     let page = paper(s.text)
     for one in s.fixes { if worth_showing(mut page, one) { many += 1 } }
