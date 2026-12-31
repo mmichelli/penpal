@@ -118,7 +118,7 @@ svg { display: block; }
 .item, .texts .open { display: grid; grid-template-columns: 20px 1fr; column-gap: 12px; align-items: center; width: 100%; text-align: left; }
 .item svg, .open svg, .field svg { width: 20px; height: 20px; fill: none; stroke: var(--soft); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .strong.item svg { stroke: currentColor; }
-.field { display: flex; align-items: center; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+.field { display: flex; align-items: center; border-bottom: 1px solid var(--edge); margin-bottom: 6px; }
 .field:focus-within { border-color: var(--ask); }
 .field svg { flex: none; margin-left: 14px; }
 .field input { border: 0; padding-left: 12px; }
@@ -128,7 +128,7 @@ svg { display: block; }
 a.item { grid-template-columns: 20px 1fr auto; text-decoration: none; color: inherit; }
 a.item::after { content: "→"; color: var(--soft); }
 .own { display: flex; flex-wrap: wrap; }
-input { height: 44px; padding: 0 14px; flex: 1; min-width: 96px; width: 96px; background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+input { height: 44px; padding: 0 14px; flex: 1; min-width: 96px; width: 96px; background: none; border: 0; border-bottom: 1px solid var(--edge); border-radius: 0; }
 input::placeholder { color: var(--soft); opacity: 1; }
 input:focus-visible:not(#text) { outline: 0; border-bottom-color: var(--ask); box-shadow: 0 1px 0 var(--ask); }
 .field input:focus-visible:not(#text) { box-shadow: none; }
@@ -243,6 +243,7 @@ td { padding: 6px 0; }
 .words s { color: var(--soft); }
 /* The letters that the reason is about. */
 .words i, .choice i, #learnt i { font-style: normal; color: var(--ask); text-decoration: underline 2px; text-underline-offset: 4px; }
+.words mark i { color: inherit; text-decoration-color: var(--ask); }
 .words mark { color: inherit; font-weight: 600; background: color-mix(in srgb, var(--ask) 22%, transparent); border-radius: 4px; padding: 1px 4px; }
 #review .choices { margin-top: 10px; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
 #review .choices.cards { grid-template-columns: 1fr; }
@@ -319,4 +320,9 @@ td { padding: 6px 0; }
   #paper a { color: inherit; }
   #paper .strong { font-weight: 700; color: inherit; }
   #paper .em { font-style: italic; }
+}
+/* A device with colours of its own: what is suggested and what is chosen are shown in its own colour for that. */
+@media (forced-colors: active) {
+  mark, [aria-pressed=true] { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; }
+  #review small::before, .way .dot { forced-color-adjust: none; }
 }

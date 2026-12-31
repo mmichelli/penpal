@@ -203,6 +203,8 @@ fn look_panel(mut v: web.View<EditorMsg>, s: Editor) {
     choices_of(mut v, "Colours", ["Auto", "Light", "Dark"], s.look.light, { n => EditorMsg.Light(n) })
     v.div { v =>
         v.class("row")
+        v.role("group")
+        v.aria_label("Focus")
         v.span { v => v.text("Focus") }
         switch(mut v, "Only this paragraph", s.look.focus == 1, .Focus)
     }
@@ -1117,6 +1119,14 @@ pub fn editor_draw(s: Editor, mut v: web.View<EditorMsg>) {
                 v.div { v =>
                     v.id("panel")
                     v.class(if s.panel == .Texts { "panel left" } else { "panel" })
+                    v.role("region")
+                    v.aria_label(match s.panel {
+                        .Texts => "Your texts"
+                        .Look => "How it looks"
+                        .Keys => "Keys"
+                        .Past => "Change history"
+                        _ => "Menu"
+                    })
                     match s.panel {
                         .Texts => texts_panel(mut v, s)
                         .Look => look_panel(mut v, s)
@@ -1218,7 +1228,7 @@ pub fn editor_draw(s: Editor, mut v: web.View<EditorMsg>) {
                 v.id("state")
                 v.key("state")
                 v.class(if s.no_room { "loud" } else { "" })
-                v.role(if s.no_room { "alert" } else { "note" })
+                v.role(if s.no_room { "alert" } else { "status" })
                 v.span { v => v.text(words) }
                 if s.no_room {
                     button(mut v, "Copy", .Copy)
