@@ -8,6 +8,7 @@ use erle_core::names::Table;
 use erle_tidy::typing::{Fix, Slip, Typing};
 use std::cell::RefCell;
 
+mod american;
 mod apostrophe;
 mod brands;
 mod forms;
@@ -140,6 +141,7 @@ impl Engine {
         brands::keep_the_side(text, &mut found);
         brands::be_kind(text, &mut found);
         brands::ask_which(text, &mut found);
+        american::leave(text, &mut found);
         found
     }
 
@@ -550,6 +552,16 @@ mod tests {
             assert_eq!(found.iter().map(|f| (&f.offers[0][..], f.sure)).collect::<Vec<_>>(), [(to, true)], "{text}");
         }
         assert!(Engine::default().check("He came; we left.", None).is_empty());
+    }
+
+    #[test]
+    fn american_spelling_is_nobodys_mistake() {
+        let marked = |text: &str| Engine::default().check(text, None).into_iter().map(|f| f.offers[0].clone()).collect::<Vec<_>>();
+        for text in ["My favorite color is gray.", "He traveled to the harbor.", "Mom is at the theater.", "The Color of the sweater."] {
+            assert!(marked(text).is_empty(), "{text} {:?}", marked(text));
+        }
+        assert_eq!(marked("My favourite color is blue."), ["colour"]);
+        assert_eq!(marked("My favorite colr is blue.").len(), 1);
     }
 
     #[test]
