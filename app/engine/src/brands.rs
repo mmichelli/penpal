@@ -145,6 +145,44 @@ pub fn offer_listed(text: &str, found: &mut [Found]) {
     }
 }
 
+/// Two words where the wrong one does harm: "propane" and "propanol".
+fn mixed() -> &'static Vec<(&'static str, &'static str)> {
+    static MIXED: OnceLock<Vec<(&str, &str)>> = OnceLock::new();
+    MIXED.get_or_init(|| include_str!("mixed.txt").lines().filter(|line| !line.starts_with('#')).filter_map(|line| line.split_once('/')).collect())
+}
+
+/// A slip that is as near to the one as to the other is a question, with both of them to choose from.
+pub fn ask_which(text: &str, found: &mut [Found]) {
+    let letters: Vec<char> = text.chars().collect();
+    for f in found.iter_mut().filter(|f| f.kind == Kind::Spelling) {
+        let Some(first) = f.offers.first().map(|offer| offer.to_lowercase()) else { continue };
+        let was: Vec<char> = letters[f.start..f.end].iter().flat_map(|c| c.to_lowercase()).collect();
+        let far = changes(&was, &first);
+        let others = mixed().iter().filter_map(|(a, b)| if *a == first { Some(*b) } else if *b == first { Some(*a) } else { None });
+        let Some(other) = others.filter(|other| changes(&was, other) <= far).min_by_key(|other| changes(&was, other)) else { continue };
+        let other = if letters[f.start].is_uppercase() { capital(other) } else { other.to_string() };
+        f.sure = false;
+        f.offers.retain(|offer| *offer != other);
+        f.offers.insert(1, other);
+        f.offers.truncate(3);
+    }
+}
+
+/// How many letters have to be put in, taken out or changed.
+fn changes(a: &[char], b: &str) -> usize {
+    let mut row: Vec<usize> = (0..=a.len()).collect();
+    for (j, y) in b.chars().enumerate() {
+        let mut before = row[0];
+        row[0] = j + 1;
+        for (i, x) in a.iter().enumerate() {
+            let here = (before + usize::from(*x != y)).min(row[i] + 1).min(row[i + 1] + 1);
+            before = row[i + 1];
+            row[i + 1] = here;
+        }
+    }
+    row[a.len()]
+}
+
 /// What follows "hypo" and "hyper" in words that mean the opposite of each other.
 const OPPOSITES: [&str; 6] = ["tens", "glyc", "therm", "thyr", "vol", "vent"];
 
@@ -272,8 +310,34 @@ mod tests {
     }
 
     #[test]
+    fn what_is_dangerous_to_mix_up_is_asked_about() {
+        let asked = |was: &str, offers: &[&str]| {
+            let offers = offers.iter().map(|o| o.to_string()).collect();
+            let mut found = vec![Found { start: 0, end: was.len(), kind: Kind::Spelling, why: String::new(), offers, sure: true }];
+            ask_which(was, &mut found);
+            (found[0].sure, found.remove(0).offers)
+        };
+        assert_eq!(asked("propan", &["propane"]), (true, vec!["propane".to_string()]));
+        assert_eq!(asked("propanel", &["propane"]), (false, vec!["propane".to_string(), "propanol".to_string()]));
+        assert_eq!(asked("becuase", &["because"]), (true, vec!["because".to_string()]));
+        assert_eq!(told("The heart was in asystole. She has dysphasia, and he takes lorazepam."), []);
+        assert_eq!(told("The scaffolder and the banksman moved the plasterboards."), []);
+    }
+
+    #[test]
     fn a_title_is_no_shop() {
         assert_eq!(told("Dear Ms. Ryan, we met at M&S."), []);
+    }
+
+    #[test]
+    fn every_word_is_left_alone() {
+        // Alone on its line, and many lines at once: one at a time takes a minute.
+        let words: Vec<&str> = names().values().filter(|name| name.also).map(|name| name.written).collect();
+        for some in words.chunks(100) {
+            let text: String = some.iter().map(|word| format!("I read about {word} there.\n\n")).collect();
+            let marked: Vec<String> = told(&text).into_iter().map(|(was, _)| was).filter(|was| some.iter().any(|word| word.contains(was.as_str()))).collect();
+            assert_eq!(marked, Vec::<String>::new());
+        }
     }
 
     #[test]

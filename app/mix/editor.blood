@@ -1052,6 +1052,8 @@ fn key(mut s: Editor, ev: web.Event, mut cmds: web.Cmds<EditorMsg>) -> bool {
     let open = s.open_line != NONE
     if k.key == "F8" || (ctrl && !shift && k.key == "." && !open) {
         cmds.prevent_default()
+        // Where the caret stands in a sentence that does not say who did it, that is what is opened.
+        if k.key == "." && s.in_text && s.doer.line == NONE && on_passive(s) && open_doer(mut s, mut cmds) { return true }
         let place = if open { open_place(s) + (if shift { 0 } else { 1 }) } else if s.next != NONE { s.next } else { s.caret }
         settle(mut s)
         return go(mut s, place, shift && k.key == "F8", mut cmds)
@@ -1979,13 +1981,16 @@ fn went_to(mut s: Editor, data: str, tap: bool, mut cmds: web.Cmds<EditorMsg>) -
 fn went(mut s: Editor, data: str, tap: bool, mut cmds: web.Cmds<EditorMsg>) -> bool {
     let changed = moved(mut s, data, tap, mut cmds)
     if !tap || s.open_line != NONE || s.until > s.caret { return changed }
+    if on_passive(s) { open_doer(mut s, mut cmds) || changed } else { changed }
+}
+
+fn on_passive(s: Editor) -> bool {
     let start: u64 = 0
-    let on = false
     for line in s.lines {
-        for one in line.passives { if s.caret >= start + one.start && s.caret <= start + one.end { on = true } }
+        for one in line.passives { if s.caret >= start + one.start && s.caret <= start + one.end { return true } }
         start += line.long + 1
     }
-    if on { open_doer(mut s, mut cmds) || changed } else { changed }
+    false
 }
 
 /// The sentence is fine as it is, and is not marked again.

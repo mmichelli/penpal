@@ -249,6 +249,30 @@ function choose(box, start, end) {
 // The page as a program of its own: what the browser gave us to ask with. On an iPhone people do it themselves.
 let install = null;
 const canInstall = () => tell('install', install ? 'ask' : navigator.standalone === false ? 'apple' : '');
+// Who writes with the keys alone always has something in hand: what is opened from a button gets the keys, and when the thing
+// that had them goes away, the next one like it or the text does.
+let keyed = false, listed = false;
+const first = part => part?.querySelector('.doer .offers button') ?? part?.querySelector('input, button:not([disabled]), a[href]');
+function keepKeys() {
+  addEventListener('keydown', event => { if (!['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) keyed = true; }, true);
+  addEventListener('pointerdown', () => { keyed = false; }, true);
+  addEventListener('focusin', event => { listed = !!event.target.closest('#review'); });
+  let had = null;
+  new MutationObserver(() => {
+    const open = document.querySelector('#panel, #review, .doer'), now = document.activeElement, came = open && open !== had;
+    had = open;
+    if (!keyed) return;
+    if (came && !open.contains(now) && (now !== at('text') || open.matches('.doer'))) first(open)?.focus();
+    else if (now === document.body) handOn();
+  }).observe(at('desk'), { childList: true, subtree: true });
+}
+// From one in the list to the next, and from anything else back to the text.
+function handOn() {
+  const next = first(document.querySelector('#review .now')) ?? first(document.querySelector('#review, #panel, .doer'));
+  if (next) next.focus({ preventScroll: true });
+  else if (!touch.matches) at('text').focus({ preventScroll: true });
+}
+
 addEventListener('beforeinstallprompt', event => { event.preventDefault(); install = event; canInstall(); });
 addEventListener('appinstalled', () => { install = null; canInstall(); });
 if (location.protocol !== 'file:') navigator.serviceWorker?.register('offline.js').catch(() => {});
@@ -265,7 +289,7 @@ const app = window.penpal;
 const orders = {
   // Changes a part of the text as if it was typed, so the browser's own undo still works.
   put(box, [start, end, moves, ...rest]) {
-    const text = rest.join('\n'), caret = box.selectionStart, had = document.activeElement;
+    const text = rest.join('\n'), caret = box.selectionStart, had = document.activeElement, inList = keyed && listed;
     putting = true;
     choose(box, +start, +end);
     if ((text || start !== end) && !document.execCommand(text ? 'insertText' : 'delete', false, text)) box.setRangeText(text);
@@ -273,6 +297,7 @@ const orders = {
     box.setSelectionRange(place, place);
     putting = false;
     if (had?.closest?.('.find')) had.focus();
+    else if (inList) handOn();
     else if (had !== box && touch.matches) box.blur();
     tellText(box);
   },
@@ -298,7 +323,10 @@ const orders = {
   rest(box) { if (touch.matches) box.blur(); },
   // The text has the keys again. On a phone that would bring the keyboard back, so there it waits for a tap.
   back(box) { if (!touch.matches) orders.focus(box); },
-  focus(box) { lightOnly('now'); box.focus({ preventScroll: true }); },
+  focus(box) {
+    lightOnly('now');
+    if (keyed && listed && at('review')) handOn(); else box.focus({ preventScroll: true });
+  },
   choose(box, [where]) {
     const [start, end] = where.split(' ').map(Number);
     lightOnly('now');
@@ -512,7 +540,12 @@ window.__bw_hooks = {
       });
       // While the text rests nothing has the keys, and Esc still closes what is open.
       document.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && document.activeElement === document.body) tell('escape', '');
+        if (document.activeElement !== document.body) return;
+        if (event.key === 'Escape') tell('escape', '');
+        if (event.key !== 'F8' && !(event.key === '.' && (event.ctrlKey || event.metaKey))) return;
+        event.preventDefault();
+        box.focus({ preventScroll: true });
+        box.dispatchEvent(new KeyboardEvent('keydown', event));
       });
       // A button does not take the caret out of the text, nor the keyboard off a phone.
       document.addEventListener('mousedown', event => {
@@ -531,6 +564,7 @@ window.__bw_hooks = {
       if (app?.lent()) tell('lent', app.lent());
       // A text that there is no room for is only here.
       window.addEventListener('beforeunload', event => { if (at('state')?.classList.contains('loud')) event.preventDefault(); });
+      keepKeys();
       const notes = (localStorage.getItem('write.notes') ?? '').split('\n').filter(Boolean).map(line => parseInt(line, 10));
       if (notes.length) past.tidy(notes);
     },
