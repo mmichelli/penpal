@@ -1,4 +1,4 @@
-# Names that Harper's dictionary lacks or gets wrong, one on each line as it is written.
+# Names, and words of the trades, that Harper's dictionary lacks or gets wrong, one on each line as it is written.
 # "vipps" and "coca cola" are then put right too, and nothing is said of the name itself.
 # With ? before it, it is a word or another name as well: it is left alone, but small letters are not changed.
 # Shops, brands and things
@@ -550,6 +550,97 @@ GCSE
 ?Ermal
 ?Besnik
 ?Kateryna
+# Words of the trades, taught at vocational schools
+?balayage
+?updo
+?updos
+?floristry
+?stoma
+?stomas
+?oximeter
+?oximeters
+?overlocker
+?overlockers
+?selvedge
+?wireframe
+?wireframes
+?smolt
+?smolts
+?gillnet
+?gillnets
+?mise en
+?bain-marie
+?sous vide
+?deboning
+?mandoline
+?ganache
+?choux
+?upselling
+?planogram
+?planograms
+?tig welder
+?tig welding
+?calliper
+?callipers
+?micrometer
+?micrometers
+?soffit
+?soffits
+?purlin
+?purlins
+?plumb bob
+?rawlplug
+?rawlplugs
+?switchgear
+?busbar
+?busbars
+?downlight
+?downlights
+?photodiode
+?photodiodes
+?ombre
+?lowlights
+?ranunculus
+?cannula
+?cannulas
+?nebuliser
+?nebulisers
+?gastrostomy
+EpiPen
+?appliqué
+?leatherwork
+?risograph
+?strimmer
+?strimmers
+?brushcutter
+?brushcutters
+?fishmeal
+?windthrow
+?mirepoix
+?brunoise
+?chiffonade
+?deglaze
+?deglazed
+?deglazing
+?beurre blanc
+?béchamel
+?crème
+?brûlée
+?sommelier
+?sommeliers
+?maître
+?charcuterie
+?gravlax
+?chargeback
+?chargebacks
+?hi-vis
+?palletise
+?palletised
+?deburring
+?MIG welding
+?torx
+?allen key
+?allen keys
 # From Wikidata, read through (see ../names)
 BuzzFeed
 ?DeepL

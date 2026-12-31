@@ -69,7 +69,7 @@ pub fn put_right(text: &str, found: &mut Vec<Found>, yours: impl Fn(&str) -> boo
         });
         let on = |f: &Found, end: usize| f.start < end && f.end > start;
         match name {
-            Some((name, end, said, many)) if said == name.written => {
+            Some((name, end, said, many)) if said == name.written || (name.also && said == capital(name.written)) => {
                 found.retain(|f| !on(f, end) || adds_a_sign(&letters, f));
                 n += many;
             }
@@ -120,6 +120,12 @@ fn one_letter_away(a: &str, b: &str) -> bool {
     let after = a.iter().rev().zip(b.iter().rev()).take_while(|(x, y)| x == y).count();
     let (a, b) = (&a[..a.len() - after], &b[..b.len() - after]);
     (a.len() <= 1 && b.len() <= 1) || (a.len() == 2 && b.len() == 2 && a[0] == b[1] && a[1] == b[0])
+}
+
+/// "Ganache": as it is written where a sentence begins.
+fn capital(word: &str) -> String {
+    let mut letters = word.chars();
+    letters.next().map(|first| first.to_uppercase().chain(letters).collect()).unwrap_or_default()
 }
 
 /// Something is missing after the name, and the name itself stays.
@@ -179,6 +185,13 @@ mod tests {
         assert_eq!(offered("Manpreet is here", 8, &["Manure's", "Manatee"]), ["Manatee"]);
         assert_eq!(offered("Nazzi Germany", 5, &["Nazi"]), ["Nazi"]);
         assert_eq!(offered("manyac", 6, &["maniac"]), ["maniac"]);
+    }
+
+    #[test]
+    fn words_of_the_trades_are_words() {
+        assert_eq!(told("Ganache and choux. We used a tig welder, and the TIG welder broke."), []);
+        assert_eq!(told("The bain-marie is hot. Mise en place first."), []);
+        assert_eq!(told("IPhone is nice."), [("IPhone".into(), "iPhone".into())]);
     }
 
     #[test]
