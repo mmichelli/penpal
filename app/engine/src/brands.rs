@@ -90,6 +90,38 @@ pub fn put_right(text: &str, found: &mut Vec<Found>, yours: impl Fn(&str) -> boo
     found.sort_by_key(|f| f.start);
 }
 
+/// Nobody should be offered one of these in place of their own name.
+const HURTS: [&str; 32] = [
+    "anal", "anus", "arse", "ass", "bastard", "bitch", "cretin", "cripple", "devil", "dung", "fag", "hitler", "hoax", "idiot", "maniac", "manure",
+    "monkey", "moron", "nazi", "nazis", "pig", "racial", "racist", "rape", "rapist", "retard", "satan", "slave", "slut", "terrorist", "vermin", "whore",
+];
+
+/// "Ngozi" is not offered "Nazi". What is one letter away may still be what was meant: "Nazzi Germany".
+pub fn be_kind(text: &str, found: &mut Vec<Found>) {
+    let letters: Vec<char> = text.chars().collect();
+    found.retain_mut(|f| {
+        if f.kind != Kind::Spelling || !letters[f.start].is_uppercase() {
+            return true;
+        }
+        let was: String = letters[f.start..f.end].iter().collect::<String>().to_lowercase();
+        f.offers.retain(|offer| {
+            let offer = offer.to_lowercase().replace('’', "'");
+            !HURTS.contains(&offer.strip_suffix("'s").unwrap_or(&offer)) || one_letter_away(&was, &offer)
+        });
+        !f.offers.is_empty()
+    });
+}
+
+/// One letter more, less or other, or two that have changed places.
+fn one_letter_away(a: &str, b: &str) -> bool {
+    let (a, b): (Vec<char>, Vec<char>) = (a.chars().collect(), b.chars().collect());
+    let same = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
+    let (a, b) = (&a[same..], &b[same..]);
+    let after = a.iter().rev().zip(b.iter().rev()).take_while(|(x, y)| x == y).count();
+    let (a, b) = (&a[..a.len() - after], &b[..b.len() - after]);
+    (a.len() <= 1 && b.len() <= 1) || (a.len() == 2 && b.len() == 2 && a[0] == b[1] && a[1] == b[0])
+}
+
 /// Something is missing after the name, and the name itself stays.
 fn adds_a_sign(letters: &[char], found: &Found) -> bool {
     let was: String = letters[found.start..found.end].iter().collect();
@@ -98,6 +130,7 @@ fn adds_a_sign(letters: &[char], found: &Found) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
     use crate::Engine;
 
     fn told(text: &str) -> Vec<(String, String)> {
@@ -132,6 +165,20 @@ mod tests {
         ] {
             assert_eq!(told(text), [(was.to_string(), to.to_string())], "{text}");
         }
+    }
+
+    #[test]
+    fn nobody_is_offered_an_insult_for_their_name() {
+        let offered = |text: &str, end: usize, offers: &[&str]| {
+            let offers = offers.iter().map(|o| o.to_string()).collect();
+            let mut found = vec![Found { start: 0, end, kind: Kind::Spelling, why: String::new(), offers, sure: false }];
+            be_kind(text, &mut found);
+            found.into_iter().flat_map(|f| f.offers).collect::<Vec<_>>()
+        };
+        assert_eq!(offered("Ngozi is here", 5, &["Naomi", "Nazi"]), ["Naomi"]);
+        assert_eq!(offered("Manpreet is here", 8, &["Manure's", "Manatee"]), ["Manatee"]);
+        assert_eq!(offered("Nazzi Germany", 5, &["Nazi"]), ["Nazi"]);
+        assert_eq!(offered("manyac", 6, &["maniac"]), ["maniac"]);
     }
 
     #[test]
