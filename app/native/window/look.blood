@@ -321,7 +321,7 @@ const CHECKS_TOP: f32 = 68.0
 fn checks(d: Desk, mut v: ui.View<Msg>, p: Paint) {
     let look = v.style(ui.Style { bg: .Some(p.card), radius: ROUND_CARD, border_w: 1.0, border: .Some(p.line) })
     v.row("checks", ui.Box { style: look, w: .Hug, h: .Fixed(CHECKS), align: .Center, pad: ui.Insets.all(4.0) }) { mut v =>
-        button(mut v, p, "count", mix.left_words(d.editor), .Plain, 36.0, .Review)
+        button(mut v, p, "count", left_now(d.editor), .Plain, 36.0, .Review)
         if d.editor.sure > 0 {
             let fix = v.style(ui.Style { radius: ROUND, bg: .Some(tint(p.card, p.ask, 0.14)), hover_bg: .Some(tint(p.card, p.ask, 0.22)) })
             let ink = v.style(ui.Style { color: .Some(p.ask), font: strong(BODY) })

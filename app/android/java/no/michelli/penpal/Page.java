@@ -20,10 +20,13 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.UUID;
 import org.json.JSONObject;
 
 /**
@@ -36,7 +39,9 @@ public class Page extends Activity {
 
     private WebView page;
     private ValueCallback<Uri[]> opened;
-    private String saving = "";
+    /** Which text from another app this is. What is kept is only this one's while the number that is kept is the same. */
+    private String turn;
+    private boolean fresh;
 
     /** No such address exists or can exist. What the page keeps is kept for this name: a text from another app gets one of its own, so that it never ends up among somebody's texts. */
     String host() { return "penpal.invalid"; }
@@ -48,6 +53,11 @@ public class Page extends Activity {
 
     @Override protected void onCreate(Bundle before) {
         super.onCreate(before);
+        if (before == null) saving().delete();
+        // Android may close the app while another one is in front. A text from another app then goes on as it was written.
+        turn = before == null ? null : before.getString("turn");
+        fresh = turn == null || !turn.equals(getPreferences(MODE_PRIVATE).getString("turn", ""));
+        if (fresh) turn = UUID.randomUUID().toString();
         page = new WebView(this);
         page.setBackgroundColor(getColor(R.color.paper));
         page.getSettings().setJavaScriptEnabled(true);
@@ -73,9 +83,20 @@ public class Page extends Activity {
             return WindowInsets.CONSUMED;
         });
         setContentView(room);
-        if (text() != null) WebStorage.getInstance().deleteOrigin("https://" + host());
+        if (text() != null && fresh) {
+            WebStorage.getInstance().deleteOrigin("https://" + host());
+            getPreferences(MODE_PRIVATE).edit().putString("turn", turn).commit();
+        }
         page.loadUrl("https://" + host() + "/");
     }
+
+    @Override protected void onSaveInstanceState(Bundle now) {
+        super.onSaveInstanceState(now);
+        now.putString("turn", turn);
+    }
+
+    /** The text that waits for its place. In a file, for Android may close the app while the place is chosen. */
+    private File saving() { return new File(getCacheDir(), "saving-" + host()); }
 
     @Override protected void onDestroy() {
         page.destroy();
@@ -93,13 +114,17 @@ public class Page extends Activity {
             opened = null;
         }
         if (what == SAVE && file != null) {
-            try (OutputStream out = getContentResolver().openOutputStream(file, "wt")) {
-                out.write(saving.getBytes(StandardCharsets.UTF_8));
-            } catch (IOException | RuntimeException failed) {
-                android.widget.Toast.makeText(this, "The file could not be saved", android.widget.Toast.LENGTH_LONG).show();
-            }
+            try {
+                // Read first: a file that is there is not emptied for a text we don't have.
+                byte[] text = Files.readAllBytes(saving().toPath());
+                try (OutputStream out = getContentResolver().openOutputStream(file, "wt")) { out.write(text); }
+            } catch (IOException | RuntimeException failed) { notSaved(); }
         }
-        if (what == SAVE) saving = "";
+        if (what == SAVE) saving().delete();
+    }
+
+    private void notSaved() {
+        android.widget.Toast.makeText(this, "The file could not be saved", android.widget.Toast.LENGTH_LONG).show();
     }
 
     /** What the page can ask of the app. */
@@ -108,7 +133,10 @@ public class Page extends Activity {
         @JavascriptInterface public void give(String text) { runOnUiThread(() -> Page.this.give(text)); }
         @JavascriptInterface public void save(String name, String text) {
             runOnUiThread(() -> {
-                saving = text;
+                try { Files.write(saving().toPath(), text.getBytes(StandardCharsets.UTF_8)); } catch (IOException full) {
+                    notSaved();
+                    return;
+                }
                 startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                     .setType("text/plain").putExtra(Intent.EXTRA_TITLE, name), SAVE);
             });
@@ -127,7 +155,7 @@ public class Page extends Activity {
             try {
                 if (!host().equals(where.getHost()) || name.contains("/")) throw new IOException(name);
                 InputStream file = getAssets().open("write/" + name);
-                if (name.equals("index.html") && text() != null) file = begun(file);
+                if (name.equals("index.html") && text() != null && fresh) file = begun(file);
                 if (name.equals("worker.js")) file = new java.io.SequenceInputStream(getAssets().open("worker.js"), file);
                 return new WebResourceResponse(kind(name), name.endsWith(".gz") ? null : "utf-8", file);
             } catch (IOException none) {

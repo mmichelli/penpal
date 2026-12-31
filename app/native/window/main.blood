@@ -44,6 +44,20 @@ pub fn message(got: [u8]) -> Option<(str, u64)> {
     .Some((std.text.from_utf8_lossy(got[i + 1..i + 1 + long]), i + 1 + long))
 }
 
+/// Something else than a message has come: what follows can't be understood either.
+pub fn is_broken(got: [u8]) -> bool {
+    for b in got {
+        if b == 10 { return false }
+        if b < 48 || b > 57 { return true }
+    }
+    false
+}
+
+/// How often a checker that is gone is started again. A text that stops it every time must not do so for ever.
+const TRIES: u64 = 3
+/// Longer than this without a word, while it was asked something, and the checker hangs. A very long line on an old computer takes minutes.
+const HANGS: u64 = 5 * 60 * 1000 * MS
+
 /// What the checker has said since last time. Nothing is waited for. Without an answer it is gone.
 fn Ear.listen(mut e: Ear) -> Option<Vec<str>> {
     loop {
@@ -62,6 +76,7 @@ fn Ear.listen(mut e: Ear) -> Option<Vec<str>> {
         rest.push_bytes(e.got.view_of()[at..e.got.len()])
         e.got = move rest
     }
+    if is_broken(e.got.view_of()) { return .None }
     .Some(move out)
 }
 
@@ -164,6 +179,8 @@ fn show(at: Places, lent: Option<Marked>, file: str) -> Option<str> needs { std.
     // Questions about words that are right. Each gets one answer.
     let owed: u64 = 0
     let ready = false
+    // How often it was started again, and when it last said something or had nothing to say.
+    let (again, heard) = (0u64, 0u64)
     let (timer, due) = (0u32, 0u64)
     let given: Option<str> = .None
     let r = ui.app.Runner.open<ui.app.Main, Msg>()
@@ -207,6 +224,7 @@ fn show(at: Places, lent: Option<Marked>, file: str) -> Option<str> needs { std.
         }
         // What the checker says can open a field too.
         let (panel, field) = (d.editor.panel, field_now(d))
+        if !listens || heard == 0 { heard = r.now_ns() }
         if listens {
             let said = match move ear {
                 .Some(e) => {
@@ -218,6 +236,13 @@ fn show(at: Places, lent: Option<Marked>, file: str) -> Option<str> needs { std.
                     ear = .None
                     Option<Vec<str>>.None
                 }
+            }
+            let gone = match said {
+                .Some(all) => {
+                    if !all.is_empty() { heard = r.now_ns() }
+                    r.now_ns() - heard > HANGS
+                }
+                .None => true
             }
             match said {
                 .Some(all) => for one in all {
@@ -231,12 +256,18 @@ fn show(at: Places, lent: Option<Marked>, file: str) -> Option<str> needs { std.
                     d.port(what, text)
                     changed = true
                 }
-                .None => {
-                    stop(move ear)
-                    ear = .None
-                    d.port("help", "failed")
-                    changed = true
-                }
+                .None => {}
+            }
+            if gone {
+                stop(move ear)
+                again += 1
+                ear = if again <= TRIES { start_checker(at) } else { Option<Ear>.None }
+                owed = 0
+                ready = false
+                waits = true
+                heard = r.now_ns()
+                d.port("help", if ear is .None { "failed" } else { "coming" })
+                changed = true
             }
         }
         while !d.todo.is_empty() {
@@ -340,6 +371,11 @@ test "messages come in parts, and only whole ones count" {
     assert text == "help\nrules" && long == 13
     assert message(got.view_of()[13..got.len()]) is .None
     assert message(std.bytes.of_str("1").view_of()) is .None
+}
+
+test "what is no message is known at once" {
+    assert is_broken(std.bytes.of_str("panic\n").view_of()) && is_broken(std.bytes.of_str("12x").view_of())
+    assert !is_broken(std.bytes.of_str("12\nhelp").view_of()) && !is_broken(std.bytes.of_str("12").view_of()) && !is_broken(std.bytes.of_str("").view_of())
 }
 
 test "only plain names become files" {

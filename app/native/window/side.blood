@@ -81,7 +81,7 @@ fn side(d: Desk, mut v: ui.View<Msg>, p: Paint, w: f32, h: f32) {
         v.col("in", ui.Box { w: .Fixed(w - 1.0), h: .Fill }) { mut v =>
             // As high as the bar, so that both are one line.
             v.row("top", ui.Box { w: .Fill, h: .Fixed(BAR), align: .Center, pad: ui.Insets { left: SIDE_PAD, top: 0.0, right: 8.0, bottom: 0.0 } }) { mut v =>
-                v.text_box("title", if found.is_empty() { "Nothing to look at" } else { mix.left_words(s) }, .Fill, .Hug, title)
+                v.text_box("title", left_now(s), .Fill, .Hug, title)
                 if mix.last_fix(s) != mix.NONE { icon_button(d, mut v, p, "unfix", "Undo the last fix", mix.UNDO, .Soft, 22.0, ROW, false, .Unfix(mix.last_fix(s))) }
                 if s.sure > 1 { button(mut v, p, "fix", mix.fix_words(s), .Purple, 40.0, .FixAll) }
                 sidebar_button(d, mut v, p)
@@ -101,6 +101,12 @@ fn side(d: Desk, mut v: ui.View<Msg>, p: Paint, w: f32, h: f32) {
             _ => .Pass
         }
     }
+}
+
+/// "Nothing to look at" is only true when everything has been read.
+fn left_now(s: mix.Editor) -> str {
+    if s.text.trim().is_empty() { return "Nothing to look at" }
+    if s.left == 0 && s.waits { "Reading…" } else { mix.left_words(s) }
 }
 
 fn one(d: Desk, mut v: ui.View<Msg>, p: Paint, f: Found, w: f32) {

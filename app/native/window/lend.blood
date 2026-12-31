@@ -153,13 +153,11 @@ pub fn put(marked: Marked, text: str) -> bool needs { std.sys.Process, std.sys.C
     set_clip(given)
     // The window is gone: then the text stays on the clipboard, and lands in no other window.
     if !come_to(marked.window) { return false }
-    if marked.whole {
-        // It may be another field by now, or have other words in it. Then the text stays on the clipboard too.
-        let same = copied_whole() == marked.text
-        set_clip(given)
-        if !same { return false }
-        press("CTRL", "A")
-    }
+    // It may be another field by now, have other words in it, or nothing marked any more. Then the text stays on the clipboard too.
+    let now = if marked.whole { copied_whole() } else { copied("CTRL") }
+    set_clip(given)
+    if now != marked.text { return false }
+    if marked.whole { press("CTRL", "A") }
     press("CTRL", "V")
     wait(500)
     set_clip(marked.had)
