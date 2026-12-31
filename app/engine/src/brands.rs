@@ -112,6 +112,54 @@ pub fn be_kind(text: &str, found: &mut Vec<Found>) {
     });
 }
 
+/// The shortest word that a listed one is offered for: shorter ones are too like each other.
+const LONG_ENOUGH: usize = 6;
+
+/// "prednisolon" is offered "prednisolone", and not only another medicine that the dictionary happens to know.
+pub fn offer_listed(text: &str, found: &mut [Found]) {
+    let letters: Vec<char> = text.chars().collect();
+    for f in found.iter_mut().filter(|f| f.kind == Kind::Spelling && !f.sure && f.end - f.start >= LONG_ENOUGH) {
+        let was: String = letters[f.start..f.end].iter().collect();
+        let low = was.to_lowercase();
+        let Some(near) = names().values().map(|name| name.written).filter(|name| one_letter_away(&low, &name.to_lowercase())).min() else { continue };
+        let near = if letters[f.start].is_uppercase() { capital(near) } else { near.to_string() };
+        // What the dictionary says is as near stays first.
+        let place = f.offers.iter().take_while(|offer| one_letter_away(&low, &offer.to_lowercase())).count();
+        f.offers.retain(|offer| *offer != near);
+        f.offers.insert(place.min(f.offers.len()), near);
+        f.offers.truncate(3);
+    }
+}
+
+/// What follows "hypo" and "hyper" in words that mean the opposite of each other.
+const OPPOSITES: [&str; 6] = ["tens", "glyc", "therm", "thyr", "vol", "vent"];
+
+/// Low blood pressure is never made into high: "hypotenson" is "hypotension", whatever is nearer in the dictionary.
+pub fn keep_the_side(text: &str, found: &mut Vec<Found>) {
+    let letters: Vec<char> = text.chars().collect();
+    found.retain_mut(|f| {
+        let was: String = letters[f.start..f.end].iter().collect::<String>().to_lowercase();
+        let (from, to) = match () {
+            _ if was.starts_with("hypo") => ("yper", "ypo"),
+            _ if was.starts_with("hyper") => ("ypo", "yper"),
+            _ => return true,
+        };
+        let mut offers: Vec<String> = Vec::new();
+        for offer in f.offers.drain(..) {
+            let other = offer.get(1..).and_then(|rest| rest.strip_prefix(from)).filter(|rest| OPPOSITES.iter().any(|o| rest.starts_with(o)));
+            let kept = other.map(|rest| format!("{}{to}{rest}", &offer[..1]));
+            f.sure &= kept.is_none();
+            let offer = kept.unwrap_or(offer);
+            if !offers.contains(&offer) && offer.to_lowercase() != was {
+                offers.push(offer);
+            }
+        }
+        f.offers = offers;
+        // "hypoventilation" was only thought to be the other one.
+        !f.offers.is_empty()
+    });
+}
+
 /// One letter more, less or other, or two that have changed places.
 fn one_letter_away(a: &str, b: &str) -> bool {
     let (a, b): (Vec<char>, Vec<char>) = (a.chars().collect(), b.chars().collect());
@@ -192,6 +240,25 @@ mod tests {
         assert_eq!(told("Ganache and choux. We used a tig welder, and the TIG welder broke."), []);
         assert_eq!(told("The bain-marie is hot. Mise en place first."), []);
         assert_eq!(told("IPhone is nice."), [("IPhone".into(), "iPhone".into())]);
+    }
+
+    #[test]
+    fn low_is_never_made_high() {
+        let offered = |text: &str| told(text).into_iter().map(|(_, to)| to).collect::<Vec<_>>();
+        assert_eq!(offered("She has hypotension and hypoglycaemia, or hypoventilation."), Vec::<String>::new());
+        assert_eq!(offered("She has hypotenson today."), ["hypotension"]);
+        assert_eq!(offered("Hypotenson is bad."), ["Hypotension"]);
+        assert_eq!(offered("He has hypertenson today."), ["hypertension"]);
+    }
+
+    #[test]
+    fn the_medicine_that_was_meant_is_offered() {
+        assert_eq!(told("He takes prednisolon now."), [("prednisolon".into(), "prednisolone".into())]);
+    }
+
+    #[test]
+    fn a_title_is_no_shop() {
+        assert_eq!(told("Dear Ms. Ryan, we met at M&S."), []);
     }
 
     #[test]

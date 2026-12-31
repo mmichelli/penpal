@@ -1,6 +1,6 @@
 #!/bin/sh
 # Gets the library that the checker needs changed, at the version it uses, and changes it (harper.patch): it kept its
-# dictionary twice, and 64 MB more after the first word that is like no other. It also
+# dictionary twice, and 64 MB more after the first word that is like no other, and printed in the middle of our answers. It also
 # carried a book of synonyms that no rule of ours asks, and a neural net that finds phrases, where its own small finder gives
 # the same answers: half of what had to be fetched.
 set -e

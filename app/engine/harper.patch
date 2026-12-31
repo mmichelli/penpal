@@ -141,3 +141,13 @@ diff --color -ruN a/src/spell/fst_dictionary.rs b/src/spell/fst_dictionary.rs
          !self.is_whitespace()
              && !self.is_numeric()
              && !self.is_emoji()
+--- a/src/linting/looking_forward_to.rs	2026-12-31 12:16:11.303275116 +0100
++++ b/src/linting/looking_forward_to.rs	2026-12-31 12:16:11.304014807 +0100
+@@ -68,7 +68,6 @@
+                 format!("{verb}ing")
+             };
+ 
+-        println!("gerund_form: -{gerund_form}- -- verb: -{verb}-");
+         Some(Lint {
+             span,
+             lint_kind: LintKind::WordChoice,

@@ -134,6 +134,8 @@ impl Engine {
         found.iter_mut().for_each(|f| teach(text, f));
         short::put_right(text, &mut found, |word| self.names.spells(word));
         brands::put_right(text, &mut found, |word| self.names.spells(word));
+        brands::offer_listed(text, &mut found);
+        brands::keep_the_side(text, &mut found);
         brands::be_kind(text, &mut found);
         found
     }
