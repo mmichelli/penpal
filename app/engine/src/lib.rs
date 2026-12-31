@@ -54,6 +54,7 @@ impl Engine {
         its_before_a_number(text, &mut found);
         let bare = apostrophe::missing(text, &self.names);
         if bare.is_empty() {
+            apostrophe::keep_the_not(text, &mut found);
             found.sort_by_key(|f| f.start);
             return found;
         }
@@ -81,6 +82,7 @@ impl Engine {
                 found.push(Found { start, end, kind: Kind::Marks, why: "Apostrophe".into(), offers: vec![to], sure: false });
             }
         }
+        apostrophe::keep_the_not(text, &mut found);
         found.sort_by_key(|f| f.start);
         found
     }
@@ -455,6 +457,25 @@ mod tests {
     fn a_missing_apostrophe_is_offered_first() {
         assert_eq!(told("OK, hows it going with you?"), [("hows".into(), "how's".into())]);
         assert_eq!(told("🫐 Wheres teh dog?"), [("Wheres", "Where's"), ("teh", "the")].map(|(a, b)| (a.into(), b.into())));
+    }
+
+    #[test]
+    fn not_is_never_lost() {
+        let offered = |text: &str, was: &str, offers: &[&str]| {
+            let start = text.find(was).unwrap();
+            let offers = offers.iter().map(|o| o.to_string()).collect();
+            let mut found = vec![Found { start, end: start + was.len(), kind: Kind::Spelling, why: String::new(), offers, sure: true }];
+            apostrophe::keep_the_not(text, &mut found);
+            found.remove(0).offers
+        };
+        for was in ["mustnt", "musnt", "mussnt", "musent", "mustent", "musint", "mus'nt"] {
+            assert_eq!(offered(&format!("You {was} take these."), was, &["must"])[0], "mustn't", "{was}");
+        }
+        assert_eq!(offered("You neednt come.", "neednt", &["need to"])[0], "needn't");
+        assert_eq!(offered("I ca nt come.", "ca nt", &["can"])[0], "can't");
+        assert_eq!(offered("Mustnt grumble.", "Mustnt", &["Must"])[0], "Mustn't");
+        assert_eq!(offered("I want it.", "want", &["was"]), ["was"]);
+        assert_eq!(offered("The parent came.", "parent", &["are"]), ["are"]);
     }
 
     #[test]

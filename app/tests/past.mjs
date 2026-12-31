@@ -1,4 +1,5 @@
 // Older versions: made while writing, read, brought back, and gone with their text.
+import { readFileSync } from 'node:fs';
 import { begin, sleep, check, done, U } from './browser.mjs';
 const pictures = process.argv[2];
 const b = await begin();
@@ -44,6 +45,17 @@ await b.name('Delete Oh no'); await sleep(400);
 check('with the text its versions are gone', (await kept()).length === 0);
 await b.name('Undo'); await sleep(500);
 check('and back with it', (await kept()).length >= 2 && await b.text() === 'Oh no');
+await b.name('Your texts'); await sleep(300);
+await b.name('Delete Oh no'); await sleep(400);
+await b.name('More'); await sleep(300);
+await shut(); await sleep(500);
+const inside = () => b.run(`new Promise(yes => { const ask = indexedDB.open('write', 1); ask.onsuccess = () => { const all = ask.result.transaction('now').objectStore('now').getAll(); all.onsuccess = () => { ask.result.close(); yes(all.result.map(one => one.text)); }; }; })`);
+check('a deleted text stays deleted when a menu is closed', (await kept()).length === 0 && !(await inside()).includes('Oh no'), JSON.stringify([await kept(), await inside()]));
+await b.run(`past.saved(77, 'Left behind.', true)`); await sleep(300);
+await b.go(U); await sleep(600);
+check('what has no text any more is cleared away', !(await inside()).includes('Left behind.') && (await b.run(`past.list(77, '')`)).length === 0, JSON.stringify(await inside()));
+const twice = readFileSync(new URL('../site/write.js', import.meta.url), 'utf8').split('const orders = {')[1].split('\n};')[0].match(/^  (?:async )?\w+(?=\()/gm).map(name => name.trim().replace('async ', ''));
+check('no order has the name of another', twice.length > 20 && new Set(twice).size === twice.length, twice.filter((name, i) => twice.indexOf(name) !== i).join());
 await b.run(`past.wipe()`);
 check('deleting everything deletes these', (await kept()).length === 0);
 

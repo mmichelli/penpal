@@ -147,6 +147,11 @@ const past = (() => {
       for (const version of dropped?.old || []) old.put(version);
       dropped = null;
     }),
+    // What belongs to none of the texts there are: once, a text that was deleted could come back in here.
+    tidy: notes => then(async (now, old) => {
+      const strays = [...await answered(now.getAllKeys()), ...(await answered(old.getAllKeys())).map(([note]) => note)].filter(note => !notes.includes(note));
+      for (const note of new Set(strays)) { now.delete(note); old.delete(all(note)); }
+    }),
     wipe: () => { dropped = null; return then((now, old) => { now.clear(); old.clear(); }); },
   };
 })();

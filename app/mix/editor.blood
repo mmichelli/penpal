@@ -115,6 +115,8 @@ pub struct Editor {
     left: u64 = 0
     /// There are marks already, and more of the text is still to be read: then no number is shown.
     some: bool = false
+    /// Part of the text has not been read yet, so there may be more.
+    waits: bool = true
     sure: u64 = 0
     kept: Vec<str> = []
     own: Vec<str> = []
@@ -135,6 +137,8 @@ pub struct Editor {
     /// The keys go to the text, and not to a field of ours.
     in_text: bool = true
     no_room: bool = false
+    /// The text as it was when it was copied or saved as a file, while there was no room for it here.
+    carried: str = ""
     find: Finding = Finding {}
     voice: bool = false
     /// The text belongs to another app and goes back there: what the button for that says. Empty on a page of its own.
@@ -328,6 +332,7 @@ pub fn show(mut s: Editor) {
     // Nothing counts up while a long text is read.
     if !waits || left < s.left { s.left = left }
     s.some = left > s.left
+    s.waits = waits || s.help == .Coming
     s.sure = sure
     if !here { s.open_line = NONE }
 }
@@ -633,6 +638,14 @@ fn turn_to(mut s: Editor, id: u64, mut cmds: web.Cmds<EditorMsg>) {
     cmds.storage_get(KEPT_FIXES, "write.fixes.$id")
 }
 
+/// This text is nowhere but on the page, so the page does not leave it.
+fn stays(mut s: Editor) -> bool {
+    if !s.no_room || s.text.trim().is_empty() || s.text == s.carried { return false }
+    shut(mut s)
+    s.says = "Copy this text or save it as a file first"
+    true
+}
+
 /// One more text, and it is the one on the page.
 fn new_text(mut s: Editor, name: str, text: str, mut cmds: web.Cmds<EditorMsg>) {
     save(mut s, mut cmds)
@@ -882,7 +895,8 @@ fn undo(mut s: Editor, mut cmds: web.Cmds<EditorMsg>) -> bool {
             if n <= at { s.notes.push(note.clone()) }
             cmds.storage_set("write.text.$id", body)
             cmds.storage_set("write.fixes.$id", fixes)
-            cmds.port("text", "back")
+            cmds.port("text", "undrop")
+            s.says = "The text is back"
             save_notes(s, mut cmds)
             turn_to(mut s, id, mut cmds)
         }
@@ -1345,6 +1359,7 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
         }
         .Copy => {
             cmds.clipboard_write(s.text)
+            if s.no_room { s.carried = s.text.clone() }
             s.back = Back.None
             s.says = "Copied"
             shut(mut s)
@@ -1353,6 +1368,7 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
             // The name of the file is the first line, as it is now.
             save(mut s, mut cmds)
             cmds.port("text", "file\n${file_name(s)}\n${s.text}")
+            if s.no_room { s.carried = s.text.clone() }
             shut(mut s)
         }
         .Load => cmds.port("text", "pick")
@@ -1394,8 +1410,9 @@ pub fn editor_on(mut s: Editor, move msg: EditorMsg, ev: web.Event, mut cmds: we
                 speak_on(mut s, mut cmds)
             }
         }
-        .NewText => new_text(mut s, "", "", mut cmds)
+        .NewText => if !stays(mut s) { new_text(mut s, "", "", mut cmds) }
         .GoTo(id) => {
+            if stays(mut s) { return true }
             save(mut s, mut cmds)
             save_place(s, mut cmds)
             shut(mut s)
@@ -1553,6 +1570,7 @@ pub fn editor_hear(mut s: Editor, move event: web.HostEvent, mut cmds: web.Cmds<
                     for n in s.notes { if n.id != s.note || !n.name.is_empty() { left.push(n.clone()) } }
                     s.notes = move left
                 }
+                if stays(mut s) { return true }
                 new_text(mut s, p.data[0..at].clone(), p.data[at + 1..p.data.len()].clone(), mut cmds)
                 true
             }

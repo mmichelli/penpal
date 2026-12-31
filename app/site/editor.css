@@ -45,6 +45,8 @@ body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.45 
 ::highlight(spelling) { text-decoration: underline wavy 1.25px var(--spelling); }
 ::highlight(grammar) { text-decoration: underline wavy 1.25px var(--grammar); }
 ::highlight(marks) { text-decoration: underline wavy 1.25px var(--marks); }
+/* A device with colours of its own takes the waves away: they are how a mistake is seen, so here our colours stay. */
+@media (forced-colors: active) { #under, #text, #sheet { forced-color-adjust: none; } #text { color: var(--ink); } }
 /* It can be right: the writer is asked. */
 ::highlight(doubt) { text-decoration: underline dashed 2px var(--doubt); }
 /* Not a mistake: it could say who did it. */

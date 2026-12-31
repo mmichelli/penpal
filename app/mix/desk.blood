@@ -1232,7 +1232,9 @@ pub fn editor_draw(s: Editor, mut v: web.View<EditorMsg>) {
             v.key("count")
             v.class("off")
             v.role("status")
-            v.text(if s.busy { "" } else { "${s.says}${if s.says.is_empty() { "" } else { ". " }}${left_words(s)}" })
+            // "Nothing to look at" is only true when everything has been read.
+            let left = if s.waits { "" } else { left_words(s) }
+            v.text(if s.busy { "" } else { "${s.says}${if s.says.is_empty() || left.is_empty() { "" } else { ". " }}$left" })
         }
         v.div { v =>
             v.id("engine")

@@ -592,6 +592,20 @@ test "the list never takes the room of the texts" {
     assert !w.page.no_room && look(w, "write.text.1") == "Now it is not full."
 }
 
+test "a text there is no room for is not left until it has been copied" {
+    let w = with_checker()
+    write_all(mut w, "The one that fits.")
+    pause(mut w)
+    w.room = false
+    write_all(mut w, "The one there is no room for.")
+    pause(mut w)
+    does(mut w, .NewText)
+    assert w.page.text == "The one there is no room for." && w.page.notes.len() == 1
+    does(mut w, .Copy)
+    does(mut w, .NewText)
+    assert w.page.notes.len() == 2
+}
+
 test "any letter can be kept in the list" {
     for text in ["a\nb\tc", "\\n", "\\\n", "\\\\t\\", "x\u{1e}y\u{1f}z", ""] {
         assert unpacked(packed(text)) == text

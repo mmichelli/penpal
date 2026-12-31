@@ -367,7 +367,7 @@ const orders = {
     past.saved(+note, text, sure === 'sure');
   },
   drop(box, [note]) { past.drop(+note); },
-  back() { past.back(); },
+  undrop() { past.back(); },
   async versions(box, [note]) {
     const versions = await past.list(+note, box.value) || [];
     tell('versions', versions.map(({ at, text, side = '' }) => `${at}\t${dayAndTime(at)}\t${text.split(/\s+/).filter(Boolean).length}\t${side}`).join('\n'));
@@ -529,6 +529,10 @@ window.__bw_hooks = {
       tellVoice();
       canInstall();
       if (app?.lent()) tell('lent', app.lent());
+      // A text that there is no room for is only here.
+      window.addEventListener('beforeunload', event => { if (at('state')?.classList.contains('loud')) event.preventDefault(); });
+      const notes = (localStorage.getItem('write.notes') ?? '').split('\n').filter(Boolean).map(line => parseInt(line, 10));
+      if (notes.length) past.tidy(notes);
     },
     onPort(box, data) {
       const [order, ...rest] = data.split('\n');

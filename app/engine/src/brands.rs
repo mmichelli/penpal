@@ -96,10 +96,24 @@ const HURTS: [&str; 32] = [
     "monkey", "moron", "nazi", "nazis", "pig", "racial", "racist", "rape", "rapist", "retard", "satan", "slave", "slut", "terrorist", "vermin", "whore",
 ];
 
+/// Names for people that nobody is offered, whatever they wrote: "neuro" was offered the first of these.
+const SLURS: [&str; 20] = [
+    "negro", "negroes", "negroid", "nigger", "nigga", "niggaz", "faggot", "kike", "spic", "wetback", "coolie", "chink", "gook", "coon", "wog",
+    "squaw", "poof", "poofter", "mongoloid", "spastic",
+];
+
 /// "Ngozi" is not offered "Nazi". What is one letter away may still be what was meant: "Nazzi Germany".
 pub fn be_kind(text: &str, found: &mut Vec<Found>) {
     let letters: Vec<char> = text.chars().collect();
     found.retain_mut(|f| {
+        let many = f.offers.len();
+        f.offers.retain(|offer| {
+            let offer = offer.to_lowercase();
+            !SLURS.contains(&offer.as_str()) && !SLURS.contains(&offer.trim_end_matches('s').trim_end_matches(['\'', '’']))
+        });
+        if f.offers.is_empty() && many > 0 {
+            return false;
+        }
         if f.kind != Kind::Spelling || !letters[f.start].is_uppercase() {
             return true;
         }
@@ -161,7 +175,7 @@ pub fn keep_the_side(text: &str, found: &mut Vec<Found>) {
 }
 
 /// One letter more, less or other, or two that have changed places.
-fn one_letter_away(a: &str, b: &str) -> bool {
+pub fn one_letter_away(a: &str, b: &str) -> bool {
     let (a, b): (Vec<char>, Vec<char>) = (a.chars().collect(), b.chars().collect());
     let same = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
     let (a, b) = (&a[same..], &b[same..]);
@@ -233,6 +247,7 @@ mod tests {
         assert_eq!(offered("Manpreet is here", 8, &["Manure's", "Manatee"]), ["Manatee"]);
         assert_eq!(offered("Nazzi Germany", 5, &["Nazi"]), ["Nazi"]);
         assert_eq!(offered("manyac", 6, &["maniac"]), ["maniac"]);
+        assert_eq!(offered("neuro", 5, &["negro", "neuron", "Negros", "euro"]), ["neuron", "euro"]);
     }
 
     #[test]

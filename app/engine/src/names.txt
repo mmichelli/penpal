@@ -91,6 +91,7 @@ UiB
 ?Tine
 ?Gilde
 ?Stabburet
+?daren't
 # Short names
 UK
 USA
