@@ -142,6 +142,12 @@ impl Engine {
         brands::be_kind(text, &mut found);
         brands::ask_which(text, &mut found);
         american::leave(text, &mut found);
+        // A cheque from the bank is one, whatever the model makes of it.
+        found.retain(|f| !a_cheque(text, f));
+        // Who works "lates" has written what they meant.
+        found.iter_mut().filter(|f| written(text, f).eq_ignore_ascii_case("lates")).for_each(|f| f.sure = false);
+        // Harper: "This word's canonical spelling is all-caps."
+        found.iter_mut().filter(|f| f.why.contains("canonical spelling")).for_each(|f| f.why = "Capital letters".into());
         found
     }
 
@@ -245,6 +251,18 @@ fn unasked(text: &str, mut fix: Fix) -> Fix {
         word.truncate(word.trim_end_matches('?').len());
     }
     fix
+}
+
+fn written(text: &str, found: &Found) -> String {
+    text.chars().skip(found.start).take(found.end - found.start).collect()
+}
+
+/// "The cheque", "my cheque": a thing, and not what is done to homework.
+fn a_cheque(text: &str, found: &Found) -> bool {
+    const WHOSE: &[&str] = &["the", "a", "this", "that", "my", "your", "his", "her", "our", "their", "no", "every", "another"];
+    let before: String = text.chars().take(found.start).collect();
+    let before = before.split_whitespace().next_back().unwrap_or_default().to_lowercase();
+    ["cheque", "cheques"].contains(&&written(text, found).to_lowercase()[..]) && WHOSE.contains(&&before[..])
 }
 
 /// Whether the line that holds this place is a few words with no stop: a title or a note, which needs no "it's" to be right.
@@ -502,6 +520,24 @@ mod tests {
         assert_eq!(offered("Mustnt grumble.", "Mustnt", &["Must"])[0], "Mustn't");
         assert_eq!(offered("I want it.", "want", &["was"]), ["was"]);
         assert_eq!(offered("The parent came.", "parent", &["are"]), ["are"]);
+    }
+
+    #[test]
+    fn a_cheque_from_the_bank_stays_one() {
+        let model = |text: &str, was: &str, to: &str, slip: Slip| {
+            let start = text.rfind(was).unwrap();
+            let says = vec![Fix { start, end: start + was.len(), to: to.into(), slip, or: Vec::new() }];
+            Engine::default().check(text, Some(vec![says])).into_iter().filter(|f| f.start == start).map(|f| f.sure).collect::<Vec<_>>()
+        };
+        assert!(model("Could you check that the cheque has cleared?", "cheque", "check", Slip::Alike).is_empty());
+        assert_eq!(model("Can you cheque my homework?", "cheque", "check", Slip::Alike), [true]);
+        assert_eq!(model("They are on lates this week.", "lates", "late", Slip::Spelling), [false]);
+    }
+
+    #[test]
+    fn a_reason_is_short() {
+        let found = Engine::default().check("The tv is on.", None);
+        assert!(found.iter().any(|f| f.offers == ["TV"] && f.why == "Capital letters"), "{found:?}");
     }
 
     #[test]
