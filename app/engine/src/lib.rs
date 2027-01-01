@@ -106,11 +106,11 @@ impl Engine {
         // The page remembers what it was told, so nothing of the text is kept here.
         checker.forget();
         if let Some(fixes) = fixes {
-            let fixes = fixes.into_iter().filter(|f| !matches!(f.slip, Slip::Ask) || asks(text, f.start));
+            let fixes = fixes.into_iter().filter(|f| !matches!(f.slip, Slip::Ask) || asks(text, f.start)).map(|f| unasked(text, f));
             let (names, fixes): (Vec<Fix>, Vec<Fix>) = fixes.partition(|f| f.slip == Slip::Name);
             // The dictionary does not know everybody.
             found.retain(|f| f.kind != Kind::Spelling || names.iter().all(|n| n.end <= f.start || n.start >= f.end));
-            let (mut doubts, typed): (Vec<Found>, Vec<Found>) = fixes.into_iter().map(as_found).partition(|f| f.why == DOUBT);
+            let (mut doubts, typed): (Vec<Found>, Vec<Found>) = fixes.into_iter().map(as_found).map(|f| Found { sure: f.sure && !(f.why == MISSING && a_scrap(text, f.start)), ..f }).partition(|f| f.why == DOUBT);
             found = checker.with_typing(text, found, typed, &self.names);
             // A rule that asks about the same word has one more answer to the same question.
             for doubt in &mut doubts {
@@ -233,6 +233,28 @@ fn asks(text: &str, place: usize) -> bool {
     ASKING.contains(&first.as_str())
 }
 
+/// A last word that is spelt wrong can come back with a question mark too. Where nothing is asked, only the word is put
+/// right, and the stop that was written stays.
+fn unasked(text: &str, mut fix: Fix) -> Fix {
+    let was: String = text.chars().skip(fix.start).take(fix.end - fix.start).collect();
+    if !fix.to.ends_with('?') || was.ends_with('?') || asks(text, fix.start) {
+        return fix;
+    }
+    fix.end -= usize::from(was.ends_with('.'));
+    for word in std::iter::once(&mut fix.to).chain(&mut fix.or) {
+        word.truncate(word.trim_end_matches('?').len());
+    }
+    fix
+}
+
+/// Whether the line that holds this place is a few words with no stop: a title or a note, which needs no "it's" to be right.
+fn a_scrap(text: &str, place: usize) -> bool {
+    let before: String = text.chars().take(place).collect();
+    let after: String = text.chars().skip(place).collect();
+    let line = [before.rsplit('\n').next().unwrap_or_default(), after.split('\n').next().unwrap_or_default()].concat();
+    line.split_whitespace().count() < 4 && !line.trim_end().ends_with(['.', '!', '?'])
+}
+
 /// The text with the apostrophes that it lacks.
 fn whole(text: &str, bare: &[apostrophe::Bare]) -> String {
     let mut whole = String::with_capacity(text.len() + bare.len());
@@ -270,6 +292,7 @@ const SLIPS: [Slip; 16] = [
 
 /// The word can be right.
 const DOUBT: &str = "Are you sure?";
+const MISSING: &str = "A word is missing";
 
 /// The verb does not go with who does it.
 const MATCH: &str = "Must match";
@@ -314,7 +337,7 @@ fn as_found(fix: Fix) -> Found {
         Slip::Ask => (Kind::Marks, "Question mark"),
         Slip::Stop => (Kind::Marks, "The sentence ends"),
         Slip::One => (Kind::Marks, "One word"),
-        Slip::Missing => (Kind::Grammar, "A word is missing"),
+        Slip::Missing => (Kind::Grammar, MISSING),
         Slip::Extra => (Kind::Grammar, "A word too many"),
         Slip::Agree => (Kind::Grammar, MATCH),
         Slip::Doubt => (Kind::Grammar, DOUBT),
@@ -599,5 +622,24 @@ mod tests {
         assert_eq!(engine.passives("🫐 We came. The window was broken. I was tired. The cake was eaten by the dog."), "23 33 12 34\n57 66 48 78");
         assert_eq!(engine.passives("The window was broken."), "11 21 0 22");
         assert_eq!(engine.passives("The boys broke it."), "");
+    }
+
+    #[test]
+    fn a_few_words_with_no_stop_need_no_more() {
+        assert!(a_scrap("We ran.\nbad wether\nWe ran home now.", 8));
+        assert!(!a_scrap("It bad.", 3));
+        assert!(!a_scrap("We went to shop", 11));
+    }
+
+    /// The model saw a question in "low blood presure", and Fix all would have put the mark there.
+    #[test]
+    fn a_word_that_is_put_right_gets_no_question_mark() {
+        let told = |text: &str, start: usize, end: usize| {
+            let fix = unasked(text, Fix { start, end, to: "pressure?".into(), slip: Slip::Spelling, or: Vec::new() });
+            (fix.end, fix.to)
+        };
+        assert_eq!(told("low blood presure", 10, 17), (17, "pressure".into()));
+        assert_eq!(told("It is low blood presure.", 16, 24), (23, "pressure".into()));
+        assert_eq!(told("Is it low blood presure", 16, 23), (23, "pressure?".into()));
     }
 }

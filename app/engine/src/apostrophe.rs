@@ -84,7 +84,7 @@ pub fn keep_the_not(text: &str, found: &mut [Found]) {
         }
         let near = |whole: &str| {
             let bare = whole.replace('\'', "");
-            was == bare || (was.len() > 4 && was[..1] == bare[..1] && one_letter_away(&was, &bare))
+            was == bare || (was.len() > 4 && was.chars().next() == bare.chars().next() && one_letter_away(&was, &bare))
         };
         let Some((_, whole)) = NOT.iter().find(|(stem, whole)| *stem == lost && near(whole)) else { continue };
         let whole = if letters[f.start].is_uppercase() { whole[..1].to_uppercase() + &whole[1..] } else { whole.to_string() };

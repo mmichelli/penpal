@@ -5,8 +5,10 @@ async function fixed(wrote, slips, meant) {
   await b.fresh(412, 860, true, true, 2);
   await b.run(`at("text").focus(); document.execCommand("insertText", false, ${JSON.stringify(wrote)})`);
   for (let i = 0; i < 300 && (await b.run(`CSS.highlights.get('spelling')?.size || 0`)) < slips; i++) await sleep(100);
+  const all = `[...document.querySelectorAll('button')].find(x => /^Fix (all|\\d)/.test(x.innerText))`;
+  for (let i = 0; i < 300 && !(await b.run(`!!${all}`)); i++) await sleep(100);
   await sleep(800);
-  await b.run(`[...document.querySelectorAll('button')].find(x => /^Fix (all|\\d)/.test(x.innerText)).click()`);
+  await b.run(`${all}.click()`);
   await sleep(700);
   check(meant, (await b.text()) === meant, await b.text());
 }
