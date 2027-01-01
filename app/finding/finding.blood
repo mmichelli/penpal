@@ -1,5 +1,5 @@
 /// The word finder: type a word, and only its groups stay.
-namespace mix
+namespace finding
 
 pub struct Group {
     names: Vec<str>

@@ -3,43 +3,43 @@ namespace finder
 
 @export("bw_open")
 pub fn bw_open(start: [u8]) -> u64 {
-    std.hot.box_new(web.IslandHost.new<mix.Finder, mix.FinderMsg>(mix.Finder.open(std.text.from_utf8_lossy(start))))
+    std.hot.box_new(web.IslandHost.new<finding.Finder, finding.FinderMsg>(finding.Finder.open(std.text.from_utf8_lossy(start))))
 }
 
 @export("bw_close")
 pub fn bw_close(handle: u64) -> u32 {
-    if std.hot.try_box_drop<web.IslandHost<mix.Finder, mix.FinderMsg>>(handle) { 1u32 } else { 0u32 }
+    if std.hot.try_box_drop<web.IslandHost<finding.Finder, finding.FinderMsg>>(handle) { 1u32 } else { 0u32 }
 }
 
 @export("bw_mount")
 pub fn bw_mount(handle: u64, mut out: [u8]) -> u32 {
-    let .Some(h) = std.hot.try_box_take<web.IslandHost<mix.Finder, mix.FinderMsg>>(handle) else { return 0u32 }
-    defer { std.hot.box_put<web.IslandHost<mix.Finder, mix.FinderMsg>>(handle, move h) }
-    let v = web.View.new<mix.FinderMsg>()
-    mix.finder_draw(h.state, mut v)
+    let .Some(h) = std.hot.try_box_take<web.IslandHost<finding.Finder, finding.FinderMsg>>(handle) else { return 0u32 }
+    defer { std.hot.box_put<web.IslandHost<finding.Finder, finding.FinderMsg>>(handle, move h) }
+    let v = web.View.new<finding.FinderMsg>()
+    finding.finder_draw(h.state, mut v)
     h.mount(move v, mut out)
 }
 
 @export("bw_resume")
 pub fn bw_resume(handle: u64, mut out: [u8]) -> u32 {
-    let .Some(h) = std.hot.try_box_take<web.IslandHost<mix.Finder, mix.FinderMsg>>(handle) else { return 0u32 }
-    defer { std.hot.box_put<web.IslandHost<mix.Finder, mix.FinderMsg>>(handle, move h) }
-    let v = web.View.new<mix.FinderMsg>()
-    mix.finder_draw(h.state, mut v)
+    let .Some(h) = std.hot.try_box_take<web.IslandHost<finding.Finder, finding.FinderMsg>>(handle) else { return 0u32 }
+    defer { std.hot.box_put<web.IslandHost<finding.Finder, finding.FinderMsg>>(handle, move h) }
+    let v = web.View.new<finding.FinderMsg>()
+    finding.finder_draw(h.state, mut v)
     h.resume(move v, mut out)
 }
 
 @export("bw_event")
 pub fn bw_event(handle: u64, slot: u32, payload: [u8], mut out: [u8]) -> u32 {
-    let .Some(h) = std.hot.try_box_take<web.IslandHost<mix.Finder, mix.FinderMsg>>(handle) else { return 0u32 }
-    defer { std.hot.box_put<web.IslandHost<mix.Finder, mix.FinderMsg>>(handle, move h) }
-    h.dispatch(slot, std.text.from_utf8_lossy(payload), mix.finder_on, mix.finder_draw, mut out)
+    let .Some(h) = std.hot.try_box_take<web.IslandHost<finding.Finder, finding.FinderMsg>>(handle) else { return 0u32 }
+    defer { std.hot.box_put<web.IslandHost<finding.Finder, finding.FinderMsg>>(handle, move h) }
+    h.dispatch(slot, std.text.from_utf8_lossy(payload), finding.finder_on, finding.finder_draw, mut out)
 }
 
 @export("bw_flush")
 pub fn bw_flush(handle: u64, mut out: [u8]) -> u32 {
-    let .Some(h) = std.hot.try_box_take<web.IslandHost<mix.Finder, mix.FinderMsg>>(handle) else { return 0u32 }
-    defer { std.hot.box_put<web.IslandHost<mix.Finder, mix.FinderMsg>>(handle, move h) }
+    let .Some(h) = std.hot.try_box_take<web.IslandHost<finding.Finder, finding.FinderMsg>>(handle) else { return 0u32 }
+    defer { std.hot.box_put<web.IslandHost<finding.Finder, finding.FinderMsg>>(handle, move h) }
     h.flush(mut out)
 }
 

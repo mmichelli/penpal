@@ -5,14 +5,27 @@ Both are written in [Blood](https://github.com/anomalyco/blood). `./build.sh` ma
 
     ERLE=~/code/erle BLOOD=/path/to/blood ./build.sh
 
-- `mix/` is the app: what it knows, what happens, how it looks. `text.blood` is the text and the marks in it,
-  `editor.blood` what happens, `desk.blood` how it looks, `history.blood` what was changed and how it is taken back,
-  `cause.blood` why a word is spelt otherwise, `paper.blood` the text on paper, and `finder.blood` the word finder.
-- `checker/` is the short list of words that are easy to mix up. It works at once, and when nothing else can be had.
-- `engine/` is the full checker: Erle's own (dictionary, rules and the small model for typing) for a browser.
-  `get-erle.sh` takes Erle at one version, and `browser.patch` is the only change to it. `get-parts.sh` does the
-  same with Harper, and `harper.patch` leaves out what is not used here, so that there is half as much to fetch.
-- `site/` puts the pages together. `write.js` and `worker.js` are what Blood cannot reach by itself.
+- `finding/` is the word finder: what it knows, what happens, how it looks. `finder/` is the same as a small
+  program for the browser.
+- `site/` puts the pages together: the word finder, and the editor with Penpal's words, drawings, manifest and icons.
+- `penpal-editor/` is the editor. It is not kept here: see below.
+
+## Where the editor lives
+
+The editor has a repository of its own, [penpal-editor](https://github.com/mmichelli/penpal-editor), so that other
+apps can use it too. Penpal takes it at one fixed version: the line `rev=` in `get-editor.sh`. `./build.sh` fetches
+that version into `penpal-editor/`, which is kept out of Git. The brain (`mix/`), the short list (`checker/`), the full
+checker (`engine/`), other words (`others/`), the page (`page/`), the window (`window/`, `make/`) and the tests
+(`tests/`) are there, with a README that says what each is.
+
+A newer editor:
+
+1. Write its version in `get-editor.sh`: `rev=`.
+2. `./build.sh`, then `./same-as-live.sh`. It says which published files the new editor changes, by name. With the
+   same editor it says `byte for byte`. `./same-as-live.sh break` is its twin: a changed letter has to be noticed.
+3. `./test.sh`.
+
+A change to the editor itself is made in its own repository, with its tests, and comes here as a new version.
 
 What is in `out/write/` goes on a server; the site has it in `write/`. `LICENSES.txt` there says whose work is in the checker. The full checker is fetched once, from the
 same folder, and kept in the browser. Nothing else is fetched, and no text leaves the device. Opened as a file
@@ -20,25 +33,15 @@ same folder, and kept in the browser. Nothing else is fetched, and no text leave
 
 ## What the editor promises
 
-Tested on the real editor with Blood's `verify` (`blood test mix`, in `mix/promises_tests.blood`). Each has a
-second test that breaks something on purpose, and that must be noticed.
+They are the editor's promises, and are tested in the editor's repository, at the version Penpal takes:
+`penpal-editor/spec/promises.md` has each with its test, and a second test that breaks something on purpose and must
+be noticed. In short: nothing written is lost; nothing is changed unasked; a mark lies on its word, and an answer about
+an older text never marks the new one; one Undo is one step, and whatever was changed can be taken back; a letter never
+waits for the checker; no text leaves the device.
 
-| | Promise | Test | How |
-|---|---|---|---|
-| 1 | Nothing written is lost: after a pause, or when the page is closed, the device has what the page has. If there is no room it says so, and the text stays on the page. | `promise 1: …` | every state of a small model, and the editor follows it at each step |
-| 2 | Nothing is changed unasked. | `promise 2: …` | random writing |
-| 3 | An answer about an older text never marks the new one. | `promise 3: …` | every state, and the editor follows it |
-| 4 | A mark always lies on the word it was made for, also with emoji, æøå and new lines. | `promise 4: …` | random writing |
-| 5 | One Undo takes back one step. "Fix all" and "Replace all" are one step. | `promise 5: …` | random writing |
-| 6 | "Fix all" takes only what is sure. A word that was left, or is somebody's own, is not marked again. | `promise 6: …` | random writing, against the same done word by word |
-| 7 | A text that is left alone gets its marks, also when the full checker is gone. | `promise 7: …` | every state, for ever |
-| 8 | Whatever is changed can be taken back from the history. Take all of it back, and the text is what it was. | `promise: …` in `mix/history_tests.blood` | random writing and fixing |
-
-What belongs to the browser is tried in a real Chrome (`tests/`): its own undo and redo, a tab that closes in the middle
-of writing, two tabs at once, two fingers on the text, that no text leaves the device, and that a letter never waits
-for the checker.
-`tests/speed.mjs` measures the checker itself, and fails if it gets much slower. `./test.sh` runs everything, and
-`./test.sh quick` all but the engine's own tests.
+`./test.sh` runs the editor's tests from here: the brain (`blood test mix`), the word finder (`blood test finding`),
+the engine, a real Chrome on the page as it is published in `../write`, and speed last and alone. `./test.sh quick` is
+all but the engine's own tests.
 
 ## Whose work this is
 
@@ -60,33 +63,18 @@ Without `KEY` it is signed with a key for trying out. An app for others needs a 
 
 ## The app for Linux
 
-`native/` is Penpal in a window of its own. There is no web page and no browser in it: Blood draws every letter, with [the window kit](https://github.com/anomalyco/blood/tree/main/pkg/ui) of the language. What the editor knows and decides is the same `mix/` as on the web page.
+`penpal-editor/window/` is Penpal in a window of its own. There is no web page and no browser in it: Blood draws every letter, with [the window kit](https://github.com/anomalyco/blood/tree/main/pkg/ui) of the language. What the editor knows and decides is the same `mix/` as on the web page.
 
 - `penpal` opens the editor. Texts are kept in `~/.local/share/penpal`. There is one window: a second start brings it to the front.
 - `penpal letter.txt` opens a file, as Ctrl+O does. Ctrl+S writes it, and nothing else does: until then what is new is kept in Penpal. It is written into the same file, with its own line ends and rights. If another program changed it, Penpal asks first. Taking it off the list leaves the file where it is.
 - `penpal fix` puts right what is sure in the same place, without a window. A notice shows which words, with "Undo", and "Look" when there is more to look at. Undo changes back only that part: what was written after it stays.
 - `penpal lend` takes what is marked in another program, or all of the field where nothing is marked, and opens it. Ctrl+Enter puts it back where it came from, and Escape leaves it as it was. A whole text with bold, links or pictures is only copied, because we give back words alone. If the field has changed meanwhile, the text stays on the clipboard. What was on the clipboard comes back too. It needs Hyprland, `wl-copy` and `wl-paste`; elsewhere the text is left on the clipboard.
 
-| File | What it does |
-|---|---|
-| `window/box.blood` | the text, the caret and undo |
-| `window/rows.blood` | how the text falls into rows |
-| `window/grid.blood` | every colour, size, icon and button, as in `docs/brand.md`; nothing else has its own |
-| `window/look.blood` | the page: the words, the waves, the bar at the top |
-| `window/side.blood` | the list at the right, with all that was found |
-| `window/help.blood` | the help beside a word, and the cards with drawings and meanings |
-| `window/panels.blood` | your texts, find and replace, the menu, how it looks, and the keys |
-| `window/files.blood` | texts that are files: which, whether they are saved, and the panel with the folders |
-| `window/disk.blood` | reads folders and files, and writes them |
-| `window/desk.blood` | obeys the editor in `mix/` |
-| `window/main.blood` | the window, the files and the checker |
-| `window/lend.blood` | takes a text from another program and puts it back |
-| `window/fix.blood` | puts right what is sure without a window, and says so in a notice |
-| `make/make.blood` | builds it all, into `out/penpal`, and on Windows into `out/penpal-windows` |
+The editor's README and `spec/module.md` say what each file of the window does.
 
-**All of `native/` is Blood, and `blood test make` fails if anything else gets in.** Two things it uses are not: the checker, which is Rust as on the web page and runs as a program beside the window, and what is under the window kit, where Blood itself talks to Linux in C and to the graphics card through [wgpu-native](https://github.com/gfx-rs/wgpu-native).
+**All of the window is Blood, and the editor's `blood test make` fails if anything else gets in.** Two things it uses are not: the checker, which is Rust as on the web page and runs as a program beside the window, and what is under the window kit, where Blood itself talks to Linux in C and to the graphics card through [wgpu-native](https://github.com/gfx-rs/wgpu-native).
 
-`blood run make.main` builds it, with `KIT`, `WGPU` and `MODEL` set: see the top of `make/make.blood`. The tests of the window run in the workspace that this makes: `cd out/native; blood test window`.
+`./window.sh` builds it, with `KIT`, `WGPU` and `MODEL` set: see the top of `penpal-editor/make/make.blood`. It puts Penpal's words, drawings and icons in. The tests of the window run in the workspace that this makes: `cd penpal-editor/out/native; blood test window`.
 
 **Windows.** The same program is built, tested and tried on a Windows machine at GitHub (`.github/workflows/windows.yml`), each time something in it changes. `.github/windows/try.ps1` writes in it, takes what it suggests, opens a file and saves it, and takes pictures. What comes out is under the run, as `Penpal-for-Windows`: a folder with `Penpal.exe` in it, and nothing to install. Texts are kept in `%LOCALAPPDATA%\Penpal`. It is not signed, so Windows can warn the first time. `penpal lend` and `penpal fix`, for texts in other programs, are only on Linux.
 

@@ -1,12 +1,10 @@
-/// The editor as a small program for the browser. All the work is in mix.
+/// The word finder itself: what it knows, what happens, and how it looks. It can reach nothing.
 Package {
-    name: "editor"
+    name: "finding"
     src: "."
     caps: []
     test_caps: []
     deps: [
         Dep { name: "web", source: .Git { url: "https://github.com/anomalyco/blood-web", rev: "0cad9e775519704e4b986a0b8c9a15ffa6078bd4", path: "pkg/web" }, caps: [] }
-        Dep { name: "mix", caps: [] }
     ]
-    ffi: Ffi { symbols: ["bw_*"] }
 }

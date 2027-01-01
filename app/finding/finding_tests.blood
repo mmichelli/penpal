@@ -1,0 +1,9 @@
+namespace finding
+
+test "the finder looks past capitals and apostrophes" {
+    assert plain("They’re") == "theyre"
+    assert plain("BLÅBÆR Øl") == "blåbærøl"
+    let s = Finder.open("to\ttwo\ttoo\nthere\ttheir\tthey’re\n")
+    assert has(s.groups[1], "theyr")
+    assert !has(s.groups[0], "th")
+}

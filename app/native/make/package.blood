@@ -1,8 +1,0 @@
-/// Puts the program together, and sees to it that it stays in Blood.
-Package {
-    name: "make"
-    src: "."
-    entry: "make.main"
-    caps: [.Fs, .Env, .Process, .Stdio, .Clock]
-    test_caps: [.Fs]
-}

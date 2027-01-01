@@ -1,9 +1,0 @@
-/// The checker of the editor: text in, a list of marks out. It can reach nothing else.
-Package {
-    name: "checker"
-    src: "."
-    entry: "checker.root"
-    caps: []
-    test_caps: []
-    ffi: Ffi { symbols: ["check_*"] }
-}

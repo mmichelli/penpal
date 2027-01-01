@@ -1,4 +1,6 @@
-/// Makes the pages from words.json: `./out/build` in the app folder.
+/// Makes the pages in `out/`: `./out/build` in the app folder.
+/// The word finder (`index.html`) is Penpal's own, drawn on the editor's frame. The editor (`write/`) is made by the
+/// editor's own builder, from `penpal-editor/` (see get-editor.sh), with Penpal's words, manifest and icons.
 namespace site
 
 @derive(std.Json) pub struct Entry { word: str, meaning: str, example: str, drawing: Option<str>, tip: Option<str> }
@@ -103,31 +105,9 @@ fn drawing(e: Entry) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Ma
     }
 }
 
-fn base64(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError } {
-    let bytes = std.sys.Fs.read(path)?
-    std.enc.base64_str(bytes.view_of(), .Standard)
-}
-
-struct Page { file: str, name: str, title: str, about: str, style: str, hooks: Vec<str>, links: str, reach: str, state: str, html: str }
-
-fn write_page(p: Page) needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
-    let style = "${read("site/base.css")?}${read("site/${p.style}")?}"
-        .replace("{{inter}}", base64("../fonts/inter.woff2")?).replace("{{space-grotesk-700}}", base64("../fonts/space-grotesk-700.woff2")?)
-    let hooks = read("site/voice.js")?
-    for one in p.hooks { hooks.push(read("site/$one")?) }
-    let page = read("site/page.html")?
-        .replace("{{title}}", p.title).replace("{{folder}}", if p.file.starts_with("write/") { "write/" } else { "" }).replace("{{description}}", p.about).replace("{{style}}", style).replace("{{reach}}", p.reach).replace("{{links}}", p.links)
-        .replace("{{name}}", p.name).replace("{{state}}", web.SafeHtml.escaped(p.state).into_str())
-        .replace("{{hooks}}", hooks).replace("{{runtime}}", read("vendor/blood-web/blood-dom.min.js")?)
-        .replace("{{wasm}}", base64("out/${p.name}.wasm")?).replace("{{html}}", p.html)
-    std.sys.Fs.write_atomic("out/${p.file}", std.bytes.of_str(page).view_of())?
-    std.sys.Stdio.write_out("${p.file}: ${page.len()} bytes\n")?
-}
-
 fn build() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     let words: Vec<Vec<Entry>> = std.json.decode<Vec<Vec<Entry>>>(read("../words.json")?)?
     let names = ""
-    let pictures = ""
     let pages = Vec.new<str>()
     for group in words {
         let svgs = Vec.new<str>()
@@ -137,37 +117,26 @@ fn build() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malf
             names.push(curly(e.word))
             let svg = drawing(e)?
             if !svg.is_empty() { any = true }
-            pictures.push("${curly(e.word)}\t${curly(e.meaning)}\t$svg\t${curly(e.example)}\n")
             svgs.push(move svg)
         }
         names.push("\n")
-        pictures.push("\n")
         let html = ""
         for i in 0..group.len() { html.push(word(group[i], svgs[i], any)) }
         pages.push(move html)
     }
-    let finder = mix.Finder.open(names)
+    let finder = finding.Finder.open(names)
     for i in 0..finder.groups.len() { finder.groups[i].html = pages[i].clone() }
-    let v = web.View.new<mix.FinderMsg>()
-    mix.finder_draw(finder, mut v)
-    write_page(Page {
+    let v = web.View.new<finding.FinderMsg>()
+    finding.finder_draw(finder, mut v)
+    let at = page.Place { root: "penpal-editor", out: "out" }
+    page.write_page(at, page.Page {
         file: "index.html", name: "finder", title: "Words that are easy to mix up"
         about: "To, two or too? Drawings, short meanings and example sentences for words that look or sound alike."
-        style: "finder.css", hooks: ["finder.js"], links: "", reach: "connect-src data:; img-src data:", state: move names, html: v.render_html(.Resumable)
+        style: "site/finder.css", hooks: ["site/finder.js"], links: "", reach: "connect-src data:; img-src data:", state: move names, html: v.render_html(.Resumable)
     })?
-    let start = "${read("checker/rules.txt")?}\n---\n$pictures"
-    let w = web.View.new<mix.EditorMsg>()
-    mix.editor_draw(mix.Editor.open(start), mut w)
-    write_page(Page {
-        file: "write/index.html", name: "editor", title: "Penpal"
-        about: "A calm place to write, with help for the words. Your text stays on your device."
-        style: "editor.css", hooks: ["past.js", "write.js"]
-        links: "<link rel=\"manifest\" href=\"app.webmanifest\">\n<link rel=\"apple-touch-icon\" href=\"icon-apple.png\">\n"
-        reach: "connect-src 'self' data:; worker-src 'self'; manifest-src 'self'; img-src 'self' data:"
-        state: move start, html: w.render_html(.Resumable)
-    })?
-    std.sys.Fs.write_atomic("out/write/worker.js", std.bytes.of_str(read("site/worker.js")?.replace("{{files}}", read("out/files.json")?.trim())).view_of())?
-    for one in ["offline.js", "app.webmanifest"] { copy("site/$one", one)? }
+    // The editor's page, with the words and drawings of this site: they are in the folder above.
+    page.build_in(at, "..")?
+    copy("site/app.webmanifest", "app.webmanifest")?
     for one in ["icon-192.png", "icon-512.png", "icon-full.png", "icon-apple.png"] { copy("site/icons/$one", one)? }
 }
 

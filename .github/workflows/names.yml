@@ -1,5 +1,6 @@
 # Once a month: well-known names from Wikidata that Penpal still calls a mistake, as an issue for somebody to read.
-# Nothing is added by itself: who says yes puts the line into app/engine/src/names.txt.
+# Nothing is added by itself: who says yes puts the line into engine/src/names.txt of the editor (penpal-editor),
+# and then gives Penpal that version of it (app/get-editor.sh).
 name: New names
 on:
   workflow_dispatch:
@@ -18,17 +19,17 @@ jobs:
         with:
           path: |
             ~/.cargo/registry
-            app/engine/target
-          key: names-${{ hashFiles('app/engine/Cargo.lock', 'app/engine/*.patch', 'app/engine/get-*.sh', 'app/engine/src/**') }}
+            app/penpal-editor/engine/target
+          key: names-${{ hashFiles('app/get-editor.sh') }}
           restore-keys: names-
       - name: The checker, without the model
-        run: cd app/engine && ./get-erle.sh && ./get-parts.sh && cargo build --profile quick --bin penpal-checker
+        run: app/get-editor.sh && cd app/penpal-editor/engine && ./get-erle.sh && ./get-parts.sh && cargo build --profile quick --bin penpal-checker
       - name: Ask Wikidata
         # One list that does not come is not a reason to leave out the others.
-        run: python3 app/engine/names/fetch.py answers || echo "::warning::not every list came"
+        run: python3 app/penpal-editor/engine/names/fetch.py answers || echo "::warning::not every list came"
       - name: What Penpal does not know
         run: |
-          python3 app/engine/names/pick.py answers app/engine/target/quick/penpal-checker > new.txt
+          python3 app/penpal-editor/engine/names/pick.py answers app/penpal-editor/engine/target/quick/penpal-checker > new.txt
           cat new.txt
       - name: Say so
         env:
@@ -36,7 +37,7 @@ jobs:
         run: |
           [ -s new.txt ] || { echo "Nothing new."; exit; }
           {
-            echo "Penpal calls these names a mistake. Those that are wanted go into \`app/engine/src/names.txt\`, the others into \`app/engine/names/refused.txt\`, so that they are not suggested again."
+            echo "Penpal calls these names a mistake. Those that are wanted go into \`engine/src/names.txt\` of [penpal-editor](https://github.com/mmichelli/penpal-editor), the others into \`engine/names/refused.txt\` there, so that they are not suggested again."
             echo
             echo "With \`?\` before it, a name is a word as well, or close to one: it is left alone, but small letters are not changed."
             echo

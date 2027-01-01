@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, linux]
-    paths: [app/native/**, app/mix/**, app/checker/**, app/engine/**, app/linux/**, .github/workflows/linux.yml, .github/linux/**]
+    paths: [app/get-editor.sh, app/window.sh, app/site/icons/**, app/linux/**, .github/workflows/linux.yml, .github/linux/**]
 permissions:
   contents: read
 concurrency:
@@ -33,8 +33,8 @@ jobs:
         with:
           path: |
             ~/.cargo/registry
-            app/engine/target
-          key: checker-linux-${{ hashFiles('app/engine/Cargo.lock', 'app/engine/*.patch', 'app/engine/get-*.sh', 'app/engine/src/**') }}
+            app/penpal-editor/engine/target
+          key: checker-linux-${{ hashFiles('app/get-editor.sh') }}
           restore-keys: checker-linux-
       - name: What the window kit is built with
         run: |
@@ -50,8 +50,6 @@ jobs:
         run: |
           sh kit/tools/install/install.sh --version "$BLOOD_VERSION"
           echo ~/.blood/bin >> "$GITHUB_PATH"
-      - name: The checker's source
-        run: cd app/engine && ./get-erle.sh && ./get-parts.sh
       - name: The model, the same as on the web page
         run: |
           mkdir -p model
@@ -59,9 +57,10 @@ jobs:
           gunzip -c write/checker-table-*.gz > model/table.bin
           gunzip -c write/checker-words-*.gz > model/words.json
       - name: Build
-        run: cd app && blood pkg fetch && BLOOD_CC=clang KIT="$PWD/../kit/pkg" WGPU="$PWD/../wgpu" MODEL="$PWD/../model" blood run make.main
+        # The editor at the version in app/get-editor.sh, with its checker's source, and Penpal's words and icons.
+        run: cd app && BLOOD_CC=clang KIT="$PWD/../kit/pkg" WGPU="$PWD/../wgpu" MODEL="$PWD/../model" ./window.sh
       - name: Tests
-        run: cd app/out/native && BLOOD_CC=clang blood test window
+        run: cd app/penpal-editor/out/native && BLOOD_CC=clang blood test window
       - name: Pack
         run: |
           app/linux/pack.sh

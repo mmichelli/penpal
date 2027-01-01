@@ -1,1 +1,1 @@
-Workspace { members: ["checker", "mix", "finder", "editor", "site", "native/make"] }
+Workspace { members: ["penpal-editor/checker", "penpal-editor/mix", "penpal-editor/editor", "penpal-editor/page", "finding", "finder", "site"] }

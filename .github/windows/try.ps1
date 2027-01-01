@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 New-Item -ItemType Directory -Force pictures | Out-Null
-$program = Resolve-Path app/out/penpal-windows/Penpal.exe
+$program = Resolve-Path app/penpal-editor/out/penpal-windows/Penpal.exe
 $env:PENPAL_TEXTS = Join-Path $env:RUNNER_TEMP 'texts'
 
 function Shot($name) {

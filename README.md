@@ -52,7 +52,7 @@ A calm place to write, in the browser, on a phone or a computer. There is no acc
 
 It only marks and suggests. Nothing is changed until you ask for it.
 
-It is in `write/`, made from `app/`. [How it is made](app/README.md). It is going to be called Penpal: [the brand guide](docs/brand.md) says who it is for, how it sounds and how it looks.
+It is in `write/`, made from `app/`. [How it is made](app/README.md). The editor itself has a repository of its own, [penpal-editor](https://github.com/mmichelli/penpal-editor), so that other apps can use it: Penpal takes it at one fixed version, written in `app/get-editor.sh`. It is going to be called Penpal: [the brand guide](docs/brand.md) says who it is for, how it sounds and how it looks.
 
 ## Add a word
 

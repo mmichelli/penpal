@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Packs out/penpal for others: out/Penpal.deb, for Ubuntu, Debian and Mint, and out/Penpal-for-Linux.tar.gz for every other Linux.
+# Packs penpal-editor/out/penpal, as ../window.sh made it, for others: out/Penpal.deb, for Ubuntu, Debian and Mint, and out/Penpal-for-Linux.tar.gz for every other Linux.
 # To be built on the oldest Linux it is for (.github/workflows/linux.yml).   VERSION=0.4 linux/pack.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 folder=out/pack/Penpal deb=out/pack/deb
 rm -rf out/pack
 mkdir -p "$folder" "$deb/DEBIAN"
-cp -r out/penpal/bin out/penpal/share "$folder/"
+cp -r penpal-editor/out/penpal/bin penpal-editor/out/penpal/share "$folder/"
 strip "$folder"/bin/*
 # Everybody on the computer may read them.
 chmod -R u=rwX,go=rX "$folder"
