@@ -1,0 +1,2555 @@
+[
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "og",
+        "meaning": "binder sammen ord og setninger",
+        "en": "and",
+        "example": "Vi satt og pratet.",
+        "tip": "begge i fortid: satt *og* pratet",
+        "drawing": "drawings/and.svg"
+      },
+      {
+        "word": "å",
+        "meaning": "står foran et verb: å lese, å gå",
+        "en": "to (before a verb)",
+        "example": "Jeg liker å lese.",
+        "tip": "bare det første i fortid: likte *å* lese",
+        "drawing": "no/drawings/å.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "hver",
+        "meaning": "alle, én og én",
+        "en": "every, each",
+        "example": "Jeg løper hver morgen.",
+        "tip": "*hv*er, *hv*a",
+        "nn": "kvar",
+        "drawing": "no/drawings/hver.svg"
+      },
+      {
+        "word": "vær",
+        "meaning": "sol, regn, vind eller snø",
+        "en": "weather",
+        "example": "Det er fint vær i dag.",
+        "nn": "vêr",
+        "drawing": "drawings/weather.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "hvert",
+        "meaning": "alle, én og én (foran et hus, et år)",
+        "en": "every, each",
+        "example": "Hvert barn får en bok.",
+        "tip": "*hv*ert hus, *hv*er bil",
+        "nn": "kvart",
+        "drawing": "no/drawings/hvert.svg"
+      },
+      {
+        "word": "vert",
+        "meaning": "en som tar imot gjester",
+        "en": "host",
+        "example": "Han er en god vert.",
+        "drawing": "no/drawings/vert.svg"
+      },
+      {
+        "word": "vært",
+        "meaning": "form av «være» etter «har» eller «hadde»",
+        "en": "been",
+        "example": "Har du vært i Bergen?",
+        "nn": "vore",
+        "drawing": "no/drawings/vært.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "var",
+        "meaning": "fortid av «er»",
+        "en": "was",
+        "example": "Det var kaldt i går.",
+        "drawing": "drawings/was.svg"
+      },
+      {
+        "word": "vår",
+        "meaning": "tiden etter vinteren, eller noe vi eier",
+        "en": "spring, or our",
+        "example": "I vår skal vi male huset vårt.",
+        "drawing": "no/drawings/vår.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "vet",
+        "meaning": "kjenner til noe",
+        "en": "know (a fact)",
+        "example": "Jeg vet hvor du bor.",
+        "nn": "veit",
+        "drawing": "no/drawings/vet.svg"
+      },
+      {
+        "word": "ved",
+        "meaning": "like inntil, eller tre til å fyre med",
+        "en": "by, or firewood",
+        "example": "Stolen står ved vinduet.",
+        "drawing": "no/drawings/ved.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "hvis",
+        "meaning": "bare om noe skjer",
+        "en": "if",
+        "example": "Vi går inn hvis det regner.",
+        "tip": "*hv*is, *hv*a",
+        "nn": "viss",
+        "drawing": "no/drawings/hvis.svg"
+      },
+      {
+        "word": "vis",
+        "meaning": "måte, eller klok",
+        "en": "way, or wise",
+        "example": "Hun løste det på sitt eget vis.",
+        "drawing": "no/drawings/vis.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "godt",
+        "meaning": "bra, på en god måte",
+        "en": "good, well",
+        "example": "Suppen smaker godt.",
+        "tip": "*god* → god*t*",
+        "drawing": "no/drawings/godt.svg"
+      },
+      {
+        "word": "gått",
+        "meaning": "har dratt av sted, til fots eller med noe som kjører",
+        "en": "gone, walked",
+        "example": "Bussen har gått.",
+        "tip": "g*å* → g*å*tt",
+        "drawing": "no/drawings/gått.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "hjem",
+        "meaning": "til stedet der du bor",
+        "en": "home",
+        "example": "Nå går jeg hjem.",
+        "nn": "heim",
+        "drawing": "no/drawings/hjem.svg"
+      },
+      {
+        "word": "gjem",
+        "meaning": "legg det der ingen kan se det",
+        "en": "hide (it)",
+        "example": "Gjem gaven før hun kommer!",
+        "tip": "*gj*em, å *gj*emme",
+        "nn": "gøym",
+        "drawing": "no/drawings/gjem.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "for",
+        "meaning": "til noen, eller fordi",
+        "en": "for",
+        "example": "Denne gaven er for deg.",
+        "drawing": "drawings/for.svg"
+      },
+      {
+        "word": "får",
+        "meaning": "mottar, eller sau",
+        "en": "get, or sheep",
+        "example": "Du får en is av meg.",
+        "drawing": "no/drawings/får.svg"
+      },
+      {
+        "word": "fôr",
+        "meaning": "mat til husdyr, eller stoff inni en jakke",
+        "en": "animal feed, or lining",
+        "example": "Vi ga kyrne fôr.",
+        "tip": "f*ô*r har hatt",
+        "drawing": "no/drawings/fôr.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "love",
+        "meaning": "si at du helt sikkert skal gjøre noe",
+        "en": "to promise",
+        "example": "Jeg lover å ringe deg.",
+        "drawing": "no/drawings/love.svg"
+      },
+      {
+        "word": "låve",
+        "meaning": "bygning på en gård, til høy og korn",
+        "en": "barn",
+        "example": "Katten sover på låven.",
+        "drawing": "no/drawings/låve.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "måte",
+        "meaning": "slik noe blir gjort",
+        "en": "way",
+        "example": "Det er en god måte å lære på.",
+        "drawing": "no/drawings/måte.svg"
+      },
+      {
+        "word": "måtte",
+        "meaning": "var nødt til",
+        "en": "had to",
+        "example": "Jeg måtte løpe til bussen.",
+        "tip": "kort å: må*tt*e",
+        "drawing": "no/drawings/måtte.svg"
+      },
+      {
+        "word": "mote",
+        "meaning": "klær og stil som er populære nå",
+        "en": "fashion",
+        "example": "Den jakken er på mote.",
+        "drawing": "no/drawings/mote.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "her",
+        "meaning": "på dette stedet",
+        "en": "here",
+        "example": "Kom og sitt her.",
+        "drawing": "drawings/here.svg"
+      },
+      {
+        "word": "hær",
+        "meaning": "en stor gruppe soldater",
+        "en": "army",
+        "example": "Hæren øvde i fjellet.",
+        "drawing": "no/drawings/hær.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "bær",
+        "meaning": "små frukter, som blåbær",
+        "en": "berry",
+        "example": "Vi spiste bær til frokost.",
+        "tip": "b*æ*r: blåb*æ*r",
+        "drawing": "drawings/berry.svg"
+      },
+      {
+        "word": "ber",
+        "meaning": "spør pent om noe",
+        "en": "asks",
+        "example": "Han ber om hjelp.",
+        "drawing": "no/drawings/ber.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "verre",
+        "meaning": "mer dårlig",
+        "en": "worse",
+        "example": "Hosten ble verre i natt.",
+        "drawing": "no/drawings/verre.svg"
+      },
+      {
+        "word": "være",
+        "meaning": "grunnformen av «er»",
+        "en": "to be",
+        "example": "Jeg vil være hjemme i kveld.",
+        "nn": "vere",
+        "drawing": "no/drawings/være.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "rute",
+        "meaning": "vei en buss følger, firkant, eller glass i et vindu",
+        "en": "route, square, pane",
+        "example": "Bussen kjører samme rute hver dag.",
+        "drawing": "drawings/route.svg"
+      },
+      {
+        "word": "rote",
+        "meaning": "lage uorden",
+        "en": "to make a mess",
+        "example": "Du må ikke rote i skuffen min.",
+        "drawing": "no/drawings/rote.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "pute",
+        "meaning": "noe mykt å ha under hodet",
+        "en": "pillow",
+        "example": "Jeg har en myk pute.",
+        "drawing": "no/drawings/pute.svg"
+      },
+      {
+        "word": "pote",
+        "meaning": "foten til en hund eller katt",
+        "en": "paw",
+        "example": "Katten slikker poten sin.",
+        "drawing": "drawings/paw.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "lukke",
+        "meaning": "stenge",
+        "en": "to close",
+        "example": "Kan du lukke vinduet?",
+        "drawing": "drawings/close.svg"
+      },
+      {
+        "word": "lokke",
+        "meaning": "få noen til å komme",
+        "en": "to lure, coax",
+        "example": "Vi prøvde å lokke katten inn.",
+        "drawing": "no/drawings/lokke.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "by",
+        "meaning": "et stort sted med mange hus",
+        "en": "town, city",
+        "example": "Oslo er en stor by.",
+        "drawing": "no/drawings/by.svg"
+      },
+      {
+        "word": "bi",
+        "meaning": "et insekt som lager honning",
+        "en": "bee",
+        "example": "En bi satt på blomsten.",
+        "drawing": "drawings/bee.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "sy",
+        "meaning": "sette sammen tøy med nål og tråd",
+        "en": "to sew",
+        "example": "Kan du sy i en knapp?",
+        "drawing": "drawings/sew.svg"
+      },
+      {
+        "word": "si",
+        "meaning": "bruke ord, snakke",
+        "en": "to say",
+        "example": "Jeg vil si noe til deg.",
+        "nn": "seie",
+        "drawing": "drawings/said.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "bil",
+        "meaning": "kjøretøy med fire hjul",
+        "en": "car",
+        "example": "Vi kjører bil til hytta.",
+        "drawing": "no/drawings/bil.svg"
+      },
+      {
+        "word": "pil",
+        "meaning": "spiss pinne, eller tegn som viser vei",
+        "en": "arrow",
+        "example": "Følg pilen til utgangen.",
+        "drawing": "no/drawings/pil.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "hjul",
+        "meaning": "rund ting som ruller",
+        "en": "wheel",
+        "example": "Sykkelen har to hjul.",
+        "drawing": "no/drawings/hjul.svg"
+      },
+      {
+        "word": "jul",
+        "meaning": "høytiden i desember",
+        "en": "Christmas",
+        "example": "Vi baker kaker til jul.",
+        "drawing": "no/drawings/jul.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "gjerne",
+        "meaning": "med glede",
+        "en": "gladly",
+        "example": "Jeg vil gjerne ha kaffe.",
+        "drawing": "no/drawings/gjerne.svg"
+      },
+      {
+        "word": "hjerne",
+        "meaning": "det du tenker med, inne i hodet",
+        "en": "brain",
+        "example": "Hjernen trenger søvn.",
+        "drawing": "drawings/think.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "kjære",
+        "meaning": "ord til en du er glad i, ofte først i et brev",
+        "en": "dear",
+        "example": "Kjære mormor, takk for brevet.",
+        "drawing": "no/drawings/kjære.svg"
+      },
+      {
+        "word": "skjære",
+        "meaning": "dele med kniv, eller en svart og hvit fugl",
+        "en": "to cut, or magpie",
+        "example": "Kan du skjære brødet?",
+        "drawing": "no/drawings/skjære.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "kjenne",
+        "meaning": "merke, eller vite hvem noen er",
+        "en": "to feel, to know (someone)",
+        "example": "Kjenner du naboen din?",
+        "drawing": "no/drawings/kjenne.svg"
+      },
+      {
+        "word": "skjenne",
+        "meaning": "snakke strengt til noen",
+        "en": "to scold",
+        "example": "Det hjelper ikke å skjenne på hunden.",
+        "drawing": "no/drawings/skjenne.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "kjønn",
+        "meaning": "om noen er kvinne eller mann, hunn eller hann",
+        "en": "sex, gender",
+        "example": "Skjemaet spør om kjønn.",
+        "drawing": "no/drawings/kjønn.svg"
+      },
+      {
+        "word": "skjønn",
+        "meaning": "veldig fin eller søt",
+        "en": "lovely",
+        "example": "For en skjønn kattunge!",
+        "drawing": "no/drawings/skjønn.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "kjekk",
+        "meaning": "grei, sprek eller pen",
+        "en": "nice, handsome",
+        "example": "Han er en kjekk gutt.",
+        "drawing": "no/drawings/kjekk.svg"
+      },
+      {
+        "word": "sjekk",
+        "meaning": "det å se etter at noe er i orden",
+        "en": "a check",
+        "example": "Ta en sjekk av bremsene før du sykler.",
+        "drawing": "no/drawings/sjekk.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "kinn",
+        "meaning": "siden av ansiktet",
+        "en": "cheek",
+        "example": "Hun kysset meg på kinnet.",
+        "drawing": "no/drawings/kinn.svg"
+      },
+      {
+        "word": "skinn",
+        "meaning": "hud fra dyr, eller et svakt lys",
+        "en": "leather, skin, or a glow",
+        "example": "Jakken er av skinn.",
+        "drawing": "no/drawings/skinn.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "kjerne",
+        "meaning": "det innerste i noe, eller et frø i en frukt",
+        "en": "core, pip",
+        "example": "Eplet har små kjerner.",
+        "drawing": "no/drawings/kjerne.svg"
+      },
+      {
+        "word": "tjern",
+        "meaning": "lite vann i skogen",
+        "en": "small lake",
+        "example": "Vi badet i et tjern.",
+        "tip": "*tj*ern",
+        "drawing": "no/drawings/tjern.svg"
+      },
+      {
+        "word": "stjerne",
+        "meaning": "lys prikk på nattehimmelen",
+        "en": "star",
+        "example": "Jeg så en stjerne i natt.",
+        "drawing": "drawings/stars.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "sjel",
+        "meaning": "det inni deg som tenker og føler",
+        "en": "soul",
+        "example": "Musikk er godt for sjelen.",
+        "drawing": "no/drawings/sjel.svg"
+      },
+      {
+        "word": "skjell",
+        "meaning": "hardt skall fra et dyr i sjøen",
+        "en": "shell",
+        "example": "Vi fant skjell på stranda.",
+        "nn": "skjel",
+        "drawing": "no/drawings/skjell.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "kjøre",
+        "meaning": "styre en bil eller buss",
+        "en": "to drive",
+        "example": "Kan du kjøre meg til byen?",
+        "nn": "køyre",
+        "drawing": "no/drawings/kjøre.svg"
+      },
+      {
+        "word": "skjøre",
+        "meaning": "som går lett i stykker (flere ting)",
+        "en": "fragile",
+        "example": "Vær forsiktig med de skjøre glassene.",
+        "drawing": "no/drawings/skjøre.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "kunde",
+        "meaning": "en som handler",
+        "en": "customer",
+        "example": "Butikken har en kunde.",
+        "tip": "kun*d*e: en som han*d*ler",
+        "drawing": "no/drawings/kunde.svg"
+      },
+      {
+        "word": "kunne",
+        "meaning": "vite hvordan du gjør noe, eller ha lov",
+        "en": "could, to be able",
+        "example": "Jeg vil gjerne kunne svømme.",
+        "drawing": "drawings/can.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "når",
+        "meaning": "på hvilken tid",
+        "example": "Når kommer bussen?",
+        "en": "when",
+        "drawing": "drawings/when.svg"
+      },
+      {
+        "word": "nå",
+        "meaning": "akkurat i dette øyeblikket",
+        "example": "Bussen kommer nå.",
+        "en": "now",
+        "nn": "no",
+        "drawing": "no/drawings/nå.svg"
+      }
+    ]
+  },
+  {
+    "kind": "sound",
+    "sure": true,
+    "entries": [
+      {
+        "word": "veske",
+        "meaning": "noe å bære ting i",
+        "example": "Nøklene ligger i veska.",
+        "en": "bag",
+        "drawing": "no/drawings/veske.svg"
+      },
+      {
+        "word": "væske",
+        "meaning": "noe som renner, som vann",
+        "example": "Melk er en væske.",
+        "en": "liquid",
+        "drawing": "no/drawings/væske.svg"
+      }
+    ]
+  },
+  {
+    "kind": "double",
+    "sure": true,
+    "entries": [
+      {
+        "word": "tak",
+        "meaning": "toppen på et hus",
+        "en": "roof, ceiling",
+        "example": "Snøen ligger på taket.",
+        "tip": "lang a: én k",
+        "drawing": "no/drawings/tak.svg"
+      },
+      {
+        "word": "takk",
+        "meaning": "det du sier når du får noe",
+        "en": "thanks",
+        "example": "Takk for maten!",
+        "tip": "kort a: ta*kk*",
+        "drawing": "no/drawings/takk.svg"
+      }
+    ]
+  },
+  {
+    "kind": "double",
+    "sure": true,
+    "entries": [
+      {
+        "word": "hat",
+        "meaning": "det å mislike noen veldig sterkt",
+        "en": "hate",
+        "example": "Boka handler om hat og kjærlighet.",
+        "tip": "lang a: én t",
+        "drawing": "no/drawings/hat.svg"
+      },
+      {
+        "word": "hatt",
+        "meaning": "noe du har på hodet, eller form av «ha» etter «har»",
+        "en": "hat, or had",
+        "example": "Bestefar går med hatt.",
+        "tip": "kort a: ha*tt*",
+        "drawing": "drawings/hat.svg"
+      }
+    ]
+  },
+  {
+    "kind": "double",
+    "sure": true,
+    "entries": [
+      {
+        "word": "vil",
+        "meaning": "ønsker, eller skal",
+        "en": "want to, will",
+        "example": "Jeg vil sove nå.",
+        "drawing": "no/drawings/vil.svg"
+      },
+      {
+        "word": "vill",
+        "meaning": "ikke tam",
+        "en": "wild",
+        "example": "Vi så en vill rev.",
+        "tip": "kort i: vi*ll*",
+        "drawing": "no/drawings/vill.svg"
+      }
+    ]
+  },
+  {
+    "kind": "double",
+    "sure": true,
+    "entries": [
+      {
+        "word": "pen",
+        "meaning": "fin å se på",
+        "en": "pretty",
+        "example": "For en pen kjole!",
+        "drawing": "no/drawings/pen.svg"
+      },
+      {
+        "word": "penn",
+        "meaning": "noe du skriver med",
+        "en": "pen",
+        "example": "Har du en penn?",
+        "tip": "kort e: pe*nn*",
+        "drawing": "drawings/pen.svg"
+      }
+    ]
+  },
+  {
+    "kind": "double",
+    "sure": true,
+    "entries": [
+      {
+        "word": "mat",
+        "meaning": "det du spiser",
+        "en": "food",
+        "example": "Nå er maten klar.",
+        "drawing": "no/drawings/mat.svg"
+      },
+      {
+        "word": "matt",
+        "meaning": "uten glans, eller veldig sliten",
+        "en": "dull, or weak",
+        "example": "Jeg ble helt matt i varmen.",
+        "tip": "kort a: ma*tt*",
+        "drawing": "no/drawings/matt.svg"
+      }
+    ]
+  },
+  {
+    "kind": "double",
+    "sure": true,
+    "entries": [
+      {
+        "word": "fin",
+        "meaning": "pen eller bra",
+        "en": "fine, nice",
+        "example": "Det er en fin dag.",
+        "drawing": "no/drawings/fin.svg"
+      },
+      {
+        "word": "finn",
+        "meaning": "let til du ser det",
+        "en": "find",
+        "example": "Finn boka di.",
+        "tip": "kort i: fi*nn*",
+        "drawing": "drawings/find.svg"
+      }
+    ]
+  },
+  {
+    "kind": "double",
+    "sure": true,
+    "entries": [
+      {
+        "word": "lege",
+        "meaning": "en som hjelper syke",
+        "en": "doctor",
+        "example": "Jeg skal til lege i morgen.",
+        "drawing": "no/drawings/lege.svg"
+      },
+      {
+        "word": "legge",
+        "meaning": "sette noe ned så det ligger",
+        "en": "to put, lay",
+        "example": "Du kan legge boka på bordet.",
+        "tip": "kort e: le*gg*e",
+        "nn": "leggje",
+        "drawing": "no/drawings/legge.svg"
+      }
+    ]
+  },
+  {
+    "kind": "double",
+    "sure": true,
+    "entries": [
+      {
+        "word": "sete",
+        "meaning": "noe du sitter på, som i en bil",
+        "en": "seat",
+        "example": "Setet i bussen var vått.",
+        "drawing": "drawings/seat.svg"
+      },
+      {
+        "word": "sette",
+        "meaning": "plassere noe et sted",
+        "en": "to put, set",
+        "example": "Du kan sette koppen her.",
+        "tip": "kort e: se*tt*e",
+        "nn": "setje",
+        "drawing": "no/drawings/sette.svg"
+      }
+    ]
+  },
+  {
+    "kind": "double",
+    "sure": true,
+    "entries": [
+      {
+        "word": "mase",
+        "meaning": "spørre om det samme mange ganger",
+        "en": "to nag",
+        "example": "Ikke mase, jeg kommer snart.",
+        "drawing": "no/drawings/mase.svg"
+      },
+      {
+        "word": "masse",
+        "meaning": "veldig mye",
+        "en": "lots",
+        "example": "Vi har masse tid.",
+        "drawing": "no/drawings/masse.svg"
+      }
+    ]
+  },
+  {
+    "kind": "double",
+    "sure": true,
+    "entries": [
+      {
+        "word": "gul",
+        "meaning": "fargen til en sitron",
+        "en": "yellow",
+        "example": "Hun har en gul regnjakke.",
+        "drawing": "no/drawings/gul.svg"
+      },
+      {
+        "word": "gull",
+        "meaning": "dyrt, gult metall",
+        "en": "gold",
+        "example": "Han vant gull i løpet.",
+        "tip": "kort u: gu*ll*",
+        "drawing": "no/drawings/gull.svg"
+      }
+    ]
+  },
+  {
+    "kind": "double",
+    "sure": true,
+    "entries": [
+      {
+        "word": "kul",
+        "meaning": "tøff, eller en hevelse",
+        "en": "cool, or a bump",
+        "example": "Jeg fikk en kul i hodet.",
+        "drawing": "no/drawings/kul.svg"
+      },
+      {
+        "word": "kull",
+        "meaning": "svart stoff som brenner, eller unger født sammen",
+        "en": "coal, or a litter",
+        "example": "Katten fikk et kull med fire unger.",
+        "tip": "kort u: ku*ll*",
+        "drawing": "no/drawings/kull.svg"
+      }
+    ]
+  },
+  {
+    "kind": "double",
+    "sure": true,
+    "entries": [
+      {
+        "word": "biler",
+        "meaning": "mer enn én bil",
+        "en": "cars",
+        "example": "Det står to biler i garasjen.",
+        "drawing": "no/drawings/biler.svg"
+      },
+      {
+        "word": "biller",
+        "meaning": "insekter med hardt skall",
+        "en": "beetles",
+        "example": "Det krøp svarte biller på stien.",
+        "tip": "kort i: bi*ll*er",
+        "drawing": "no/drawings/biller.svg"
+      }
+    ]
+  },
+  {
+    "kind": "double",
+    "sure": true,
+    "entries": [
+      {
+        "word": "rote",
+        "meaning": "lage uorden",
+        "en": "to make a mess",
+        "example": "Ikke la hunden rote i søpla.",
+        "drawing": "no/drawings/rote.svg"
+      },
+      {
+        "word": "rotte",
+        "meaning": "et dyr som ligner en stor mus",
+        "en": "rat",
+        "example": "En rotte løp over gata.",
+        "tip": "kort o: ro*tt*e",
+        "drawing": "no/drawings/rotte.svg"
+      }
+    ]
+  },
+  {
+    "kind": "double",
+    "sure": true,
+    "entries": [
+      {
+        "word": "spise",
+        "meaning": "få mat i seg",
+        "en": "to eat",
+        "example": "Vi skal spise nå.",
+        "tip": "lang i: én s",
+        "drawing": "drawings/ate.svg"
+      },
+      {
+        "word": "spisse",
+        "meaning": "gjøre skarp i enden",
+        "en": "to sharpen",
+        "example": "Jeg må spisse blyanten.",
+        "tip": "kort i: spi*ss*e",
+        "drawing": "no/drawings/spisse.svg"
+      }
+    ]
+  },
+  {
+    "kind": "double",
+    "sure": true,
+    "entries": [
+      {
+        "word": "flyte",
+        "meaning": "ligge på vannet uten å synke",
+        "en": "to float",
+        "example": "Båten kan flyte.",
+        "drawing": "no/drawings/flyte.svg"
+      },
+      {
+        "word": "flytte",
+        "meaning": "sette et annet sted, eller bytte bosted",
+        "en": "to move",
+        "example": "Vi skal flytte til Bergen.",
+        "tip": "kort y: fly*tt*e",
+        "drawing": "no/drawings/flytte.svg"
+      }
+    ]
+  },
+  {
+    "kind": "double",
+    "sure": true,
+    "entries": [
+      {
+        "word": "lete",
+        "meaning": "prøve å finne",
+        "en": "to search",
+        "example": "Jeg må lete etter nøklene.",
+        "nn": "leite",
+        "drawing": "drawings/seek.svg"
+      },
+      {
+        "word": "lette",
+        "meaning": "ikke tunge, eller ta av fra bakken",
+        "en": "light, or take off",
+        "example": "Flyet skal snart lette.",
+        "tip": "kort e: le*tt*e",
+        "drawing": "no/drawings/lette.svg"
+      }
+    ]
+  },
+  {
+    "kind": "double",
+    "sure": true,
+    "entries": [
+      {
+        "word": "bake",
+        "meaning": "lage brød eller kake i ovnen",
+        "en": "to bake",
+        "example": "Vi skal bake boller.",
+        "drawing": "drawings/bake.svg"
+      },
+      {
+        "word": "bakke",
+        "meaning": "en skråning, eller jorda under deg",
+        "en": "hill, ground",
+        "example": "Vi akte ned bakken.",
+        "tip": "kort a: ba*kk*e",
+        "drawing": "no/drawings/bakke.svg"
+      }
+    ]
+  },
+  {
+    "kind": "double",
+    "sure": true,
+    "entries": [
+      {
+        "word": "mann",
+        "meaning": "en gutt som har blitt voksen",
+        "en": "man",
+        "example": "En mann venter utenfor.",
+        "tip": "ma*nn*, ma*nn*en",
+        "drawing": "drawings/man.svg"
+      },
+      {
+        "word": "man",
+        "meaning": "folk flest, «en»",
+        "en": "one, people",
+        "example": "Man blir trøtt av varmen.",
+        "drawing": "no/drawings/man.svg"
+      }
+    ]
+  },
+  {
+    "kind": "double",
+    "sure": true,
+    "entries": [
+      {
+        "word": "enn",
+        "meaning": "brukt når du sammenligner",
+        "example": "Hun er eldre enn meg.",
+        "tip": "større e*nn*, mindre e*nn*",
+        "en": "than",
+        "drawing": "drawings/than.svg"
+      },
+      {
+        "word": "en",
+        "meaning": "tallet 1, eller én av noe",
+        "example": "Jeg har en bror.",
+        "en": "one, a",
+        "nn": "ein",
+        "drawing": "no/drawings/en.svg"
+      }
+    ]
+  },
+  {
+    "kind": "double",
+    "sure": true,
+    "entries": [
+      {
+        "word": "skal",
+        "meaning": "må, eller kommer til å",
+        "example": "Vi skal reise i morgen.",
+        "en": "shall, going to",
+        "drawing": "no/drawings/skal.svg"
+      },
+      {
+        "word": "skall",
+        "meaning": "det harde utenpå et egg eller en nøtt",
+        "example": "Egget har et tynt skall.",
+        "tip": "et ska*ll*, ska*ll*et",
+        "en": "shell",
+        "nn": "skal",
+        "drawing": "no/drawings/skall.svg"
+      }
+    ]
+  },
+  {
+    "kind": "double",
+    "sure": true,
+    "entries": [
+      {
+        "word": "vet",
+        "meaning": "kjenner til noe",
+        "example": "Jeg vet svaret.",
+        "en": "know (a fact)",
+        "nn": "veit",
+        "drawing": "no/drawings/vet.svg"
+      },
+      {
+        "word": "vett",
+        "meaning": "det å tenke klokt",
+        "example": "Bruk vettet før du hopper!",
+        "tip": "ve*tt*, ve*tt*et",
+        "en": "sense",
+        "nn": "vit",
+        "drawing": "no/drawings/vett.svg"
+      }
+    ]
+  },
+  {
+    "kind": "double",
+    "sure": true,
+    "entries": [
+      {
+        "word": "hele",
+        "meaning": "alt, ikke bare en del",
+        "example": "Han spiste hele kaka.",
+        "en": "whole",
+        "nn": "heile",
+        "drawing": "no/drawings/hele.svg"
+      },
+      {
+        "word": "helle",
+        "meaning": "få noe til å renne ut, som vann",
+        "example": "Kan du helle melk i glasset?",
+        "tip": "kort e: he*ll*e",
+        "en": "to pour",
+        "drawing": "drawings/pour.svg"
+      }
+    ]
+  },
+  {
+    "kind": "silent",
+    "sure": true,
+    "entries": [
+      {
+        "word": "sil",
+        "meaning": "redskap med små hull som vann renner gjennom",
+        "en": "strainer",
+        "example": "Hell saften gjennom en sil.",
+        "drawing": "no/drawings/sil.svg"
+      },
+      {
+        "word": "sild",
+        "meaning": "en liten fisk",
+        "en": "herring",
+        "example": "Til jul spiser vi sild.",
+        "tip": "sil*d*: oftest stum d",
+        "drawing": "no/drawings/sild.svg"
+      }
+    ]
+  },
+  {
+    "kind": "silent",
+    "sure": true,
+    "entries": [
+      {
+        "word": "hvite",
+        "meaning": "med samme farge som snø (flere ting)",
+        "en": "white",
+        "example": "Hun har hvite sko.",
+        "tip": "*hv*ite: stum h",
+        "nn": "kvite",
+        "drawing": "no/drawings/hvite.svg"
+      },
+      {
+        "word": "vite",
+        "meaning": "kjenne til noe",
+        "en": "to know",
+        "example": "Jeg vil gjerne vite svaret.",
+        "drawing": "no/drawings/vite.svg"
+      }
+    ]
+  },
+  {
+    "kind": "silent",
+    "sure": true,
+    "entries": [
+      {
+        "word": "hjort",
+        "meaning": "stort dyr i skogen; hannen har gevir",
+        "en": "deer",
+        "example": "En hjort sto i hagen.",
+        "drawing": "no/drawings/hjort.svg"
+      },
+      {
+        "word": "gjort",
+        "meaning": "form av «gjøre» etter «har» eller «hadde»",
+        "en": "done",
+        "example": "Har du gjort leksene?",
+        "tip": "*gj*ort, *gj*øre",
+        "drawing": "no/drawings/gjort.svg"
+      }
+    ]
+  },
+  {
+    "kind": "silent",
+    "sure": true,
+    "entries": [
+      {
+        "word": "deg",
+        "meaning": "form av «du»: jeg ser deg",
+        "en": "you (object)",
+        "example": "Jeg savner deg.",
+        "tip": "de*g*, me*g*, se*g*",
+        "drawing": "no/drawings/deg.svg"
+      },
+      {
+        "word": "deig",
+        "meaning": "bløt blanding du baker av",
+        "en": "dough",
+        "example": "Deigen skal heve en time.",
+        "drawing": "no/drawings/deig.svg"
+      }
+    ]
+  },
+  {
+    "kind": "silent",
+    "sure": true,
+    "entries": [
+      {
+        "word": "blid",
+        "meaning": "glad og vennlig",
+        "en": "cheerful",
+        "example": "Læreren er alltid blid.",
+        "tip": "bli*d*: oftest stum d",
+        "drawing": "no/drawings/blid.svg"
+      },
+      {
+        "word": "bli",
+        "meaning": "begynne å være, eller ikke dra",
+        "en": "to become, stay",
+        "example": "Jeg vil bli lege.",
+        "drawing": "no/drawings/bli.svg"
+      }
+    ]
+  },
+  {
+    "kind": "silent",
+    "sure": true,
+    "entries": [
+      {
+        "word": "bord",
+        "meaning": "møbel med flat plate og bein",
+        "en": "table",
+        "example": "Maten står på bordet.",
+        "tip": "bor*d*: oftest stum d",
+        "drawing": "no/drawings/bord.svg"
+      },
+      {
+        "word": "bor",
+        "meaning": "har hjemmet sitt, eller verktøy til å lage hull med",
+        "en": "lives, or drill",
+        "example": "Jeg bor i Bergen.",
+        "tip": "å *bo* → bo*r*",
+        "drawing": "drawings/live.svg"
+      }
+    ]
+  },
+  {
+    "kind": "silent",
+    "sure": true,
+    "entries": [
+      {
+        "word": "gård",
+        "meaning": "sted der en bonde har dyr og jord",
+        "en": "farm",
+        "example": "Onkel har en gård.",
+        "tip": "går*d*, går*d*en",
+        "drawing": "drawings/farm.svg"
+      },
+      {
+        "word": "går",
+        "meaning": "bruker beina, eller drar av sted",
+        "en": "walks, goes",
+        "example": "Vi går til skolen.",
+        "tip": "å g*å* → g*å*r",
+        "drawing": "drawings/walk.svg"
+      }
+    ]
+  },
+  {
+    "kind": "silent",
+    "sure": true,
+    "entries": [
+      {
+        "word": "fjord",
+        "meaning": "smal arm av havet inn i landet",
+        "en": "fjord",
+        "example": "Båten seiler inn fjorden.",
+        "tip": "fjor*d*: oftest stum d",
+        "drawing": "no/drawings/fjord.svg"
+      },
+      {
+        "word": "fjor",
+        "meaning": "«i fjor» betyr året før dette",
+        "en": "last year",
+        "example": "Vi var i Spania i fjor.",
+        "drawing": "no/drawings/fjor.svg"
+      }
+    ]
+  },
+  {
+    "kind": "silent",
+    "sure": true,
+    "entries": [
+      {
+        "word": "hard",
+        "meaning": "ikke myk",
+        "en": "hard",
+        "example": "Stolen er hard.",
+        "tip": "har*d*: oftest stum d",
+        "drawing": "no/drawings/hard.svg"
+      },
+      {
+        "word": "har",
+        "meaning": "eier, eller brukt i «har gjort»",
+        "en": "has, have",
+        "example": "Jeg har en katt.",
+        "tip": "å h*a* → ha*r*",
+        "drawing": "no/drawings/har.svg"
+      }
+    ]
+  },
+  {
+    "kind": "silent",
+    "sure": true,
+    "entries": [
+      {
+        "word": "sand",
+        "meaning": "bitte små korn på en strand",
+        "en": "sand",
+        "example": "Barna leker i sanden.",
+        "tip": "san*d*: oftest stum d",
+        "drawing": "no/drawings/sand.svg"
+      },
+      {
+        "word": "sann",
+        "meaning": "riktig, ikke løgn",
+        "en": "true",
+        "example": "Historien er sann.",
+        "drawing": "no/drawings/sann.svg"
+      }
+    ]
+  },
+  {
+    "kind": "silent",
+    "sure": true,
+    "entries": [
+      {
+        "word": "bønder",
+        "meaning": "folk som driver gård",
+        "en": "farmers",
+        "example": "Bøndene høster korn.",
+        "tip": "bon*d*e → bøn*d*er",
+        "drawing": "no/drawings/bønder.svg"
+      },
+      {
+        "word": "bønner",
+        "meaning": "frø du kan spise, eller ord du sier til Gud",
+        "en": "beans, prayers",
+        "example": "Vi har bønner i suppa.",
+        "tip": "bø*nn*e → bø*nn*er",
+        "drawing": "no/drawings/bønner.svg"
+      }
+    ]
+  },
+  {
+    "kind": "silent",
+    "sure": true,
+    "entries": [
+      {
+        "word": "hun",
+        "meaning": "en jente eller kvinne",
+        "example": "Hun bor i Bergen.",
+        "en": "she",
+        "nn": "ho",
+        "drawing": "drawings/woman.svg"
+      },
+      {
+        "word": "hund",
+        "meaning": "et dyr som bjeffer",
+        "example": "Vi har en liten hund.",
+        "tip": "hun*d*: oftest stum d",
+        "en": "dog",
+        "drawing": "no/drawings/hund.svg"
+      }
+    ]
+  },
+  {
+    "kind": "apart",
+    "sure": true,
+    "entries": [
+      {
+        "word": "lammelår",
+        "meaning": "kjøtt: låret av et lam",
+        "en": "leg of lamb",
+        "example": "Vi spiser lammelår i påsken.",
+        "tip": "ett ord: én ting",
+        "drawing": "no/drawings/lammelår.svg"
+      },
+      {
+        "word": "lamme lår",
+        "meaning": "lår som du ikke kan bevege",
+        "en": "paralysed thighs",
+        "example": "Etter løpeturen var det som om jeg hadde lamme lår.",
+        "tip": "to ord: *lamme* lår",
+        "drawing": "no/drawings/lamme-lår.svg"
+      }
+    ]
+  },
+  {
+    "kind": "apart",
+    "sure": true,
+    "entries": [
+      {
+        "word": "ananasringer",
+        "meaning": "runde skiver av ananas",
+        "en": "pineapple rings",
+        "example": "Vi har ananasringer til dessert.",
+        "tip": "ett ord",
+        "drawing": "no/drawings/ananasringer.svg"
+      },
+      {
+        "word": "ananas ringer",
+        "meaning": "en ananas ringer på telefonen",
+        "en": "a pineapple is calling",
+        "example": "Hør, en ananas ringer til deg!",
+        "tip": "to ord",
+        "drawing": "no/drawings/ananas-ringer.svg"
+      }
+    ]
+  },
+  {
+    "kind": "apart",
+    "sure": true,
+    "entries": [
+      {
+        "word": "tunfiskbiter",
+        "meaning": "små stykker av tunfisk",
+        "en": "tuna chunks",
+        "example": "Salaten har tunfiskbiter.",
+        "tip": "ett ord",
+        "drawing": "no/drawings/tunfiskbiter.svg"
+      },
+      {
+        "word": "tunfisk biter",
+        "meaning": "en tunfisk bruker tennene",
+        "en": "tuna bites",
+        "example": "Pass fingrene, en tunfisk biter!",
+        "tip": "to ord",
+        "drawing": "no/drawings/tunfisk-biter.svg"
+      }
+    ]
+  },
+  {
+    "kind": "apart",
+    "sure": true,
+    "entries": [
+      {
+        "word": "røykfritt",
+        "meaning": "uten røyk, der ingen får røyke",
+        "en": "smoke-free",
+        "example": "Lokalet er røykfritt.",
+        "tip": "ett ord",
+        "drawing": "no/drawings/røykfritt.svg"
+      },
+      {
+        "word": "røyk fritt",
+        "meaning": "du får røyke så mye du vil",
+        "en": "smoke freely",
+        "example": "Står det «røyk fritt», er det lov å røyke.",
+        "tip": "to ord",
+        "drawing": "no/drawings/røyk-fritt.svg"
+      }
+    ]
+  },
+  {
+    "kind": "apart",
+    "sure": true,
+    "entries": [
+      {
+        "word": "norsklærer",
+        "meaning": "en som underviser i faget norsk",
+        "en": "Norwegian-language teacher",
+        "example": "Norsklæreren min er fra Polen.",
+        "tip": "ett ord: faget",
+        "drawing": "no/drawings/norsklærer.svg"
+      },
+      {
+        "word": "norsk lærer",
+        "meaning": "en lærer fra Norge",
+        "en": "a teacher from Norway",
+        "example": "I Spania møtte vi en norsk lærer.",
+        "tip": "to ord: landet",
+        "drawing": "no/drawings/norsk-lærer.svg"
+      }
+    ]
+  },
+  {
+    "kind": "apart",
+    "sure": true,
+    "entries": [
+      {
+        "word": "smørbrød",
+        "meaning": "brødskive med pålegg",
+        "en": "open sandwich",
+        "example": "Jeg tar et smørbrød til lunsj.",
+        "tip": "ett ord",
+        "drawing": "no/drawings/smørbrød.svg"
+      },
+      {
+        "word": "smør brød",
+        "meaning": "ha smør på brød",
+        "en": "butter bread",
+        "example": "Smør brød til turen!",
+        "tip": "to ord",
+        "drawing": "no/drawings/smør-brød.svg"
+      }
+    ]
+  },
+  {
+    "kind": "apart",
+    "sure": true,
+    "entries": [
+      {
+        "word": "sykepleier",
+        "meaning": "en som har til jobb å hjelpe syke",
+        "en": "nurse",
+        "example": "Mamma er sykepleier.",
+        "tip": "ett ord",
+        "drawing": "no/drawings/sykepleier.svg"
+      },
+      {
+        "word": "syke pleier",
+        "meaning": "de som er syke, gjør det ofte",
+        "en": "sick people usually",
+        "example": "Syke pleier å sove mye.",
+        "tip": "to ord",
+        "drawing": "no/drawings/syke-pleier.svg"
+      }
+    ]
+  },
+  {
+    "kind": "apart",
+    "sure": true,
+    "entries": [
+      {
+        "word": "overalt",
+        "meaning": "på alle steder",
+        "en": "everywhere",
+        "example": "Det er snø overalt.",
+        "tip": "ett ord: alle steder",
+        "drawing": "no/drawings/overalt.svg"
+      },
+      {
+        "word": "over alt",
+        "meaning": "mer enn noe annet",
+        "en": "above all",
+        "example": "Hun elsker hunden over alt på jord.",
+        "tip": "to ord",
+        "drawing": "no/drawings/over-alt.svg"
+      }
+    ]
+  },
+  {
+    "kind": "apart",
+    "sure": true,
+    "entries": [
+      {
+        "word": "altfor",
+        "meaning": "mer enn det burde være",
+        "en": "much too",
+        "example": "Suppen er altfor varm.",
+        "tip": "ett ord: *altfor* stor",
+        "drawing": "no/drawings/altfor.svg"
+      },
+      {
+        "word": "alt for",
+        "meaning": "alt sammen til noen",
+        "en": "everything for",
+        "example": "Han gjør alt for barna sine.",
+        "tip": "to ord",
+        "drawing": "no/drawings/alt-for.svg"
+      }
+    ]
+  },
+  {
+    "kind": "apart",
+    "sure": true,
+    "entries": [
+      {
+        "word": "ifølge",
+        "meaning": "det sier noen, eller det står der",
+        "en": "according to",
+        "example": "Ifølge avisen blir det regn.",
+        "tip": "ett ord",
+        "drawing": "no/drawings/ifølge.svg"
+      },
+      {
+        "word": "i følge",
+        "meaning": "sammen med noen",
+        "en": "in company with",
+        "example": "Barnet må gå i følge med en voksen.",
+        "tip": "to ord",
+        "drawing": "no/drawings/i-følge.svg"
+      }
+    ]
+  },
+  {
+    "kind": "apart",
+    "sure": true,
+    "entries": [
+      {
+        "word": "ettersom",
+        "meaning": "fordi",
+        "en": "since, because",
+        "example": "Ettersom du er her, kan du hjelpe.",
+        "tip": "ett ord",
+        "drawing": "no/drawings/ettersom.svg"
+      },
+      {
+        "word": "etter som",
+        "meaning": "etter hvert som",
+        "en": "as, as time goes",
+        "example": "Det blir lettere etter som tiden går.",
+        "tip": "to ord",
+        "drawing": "no/drawings/etter-som.svg"
+      }
+    ]
+  },
+  {
+    "kind": "apart",
+    "sure": true,
+    "entries": [
+      {
+        "word": "engang",
+        "meaning": "brukt i «ikke engang»",
+        "en": "even (not even)",
+        "example": "Han sa ikke engang hei.",
+        "tip": "ett ord: ikke *engang*",
+        "drawing": "no/drawings/engang.svg"
+      },
+      {
+        "word": "en gang",
+        "meaning": "for lenge siden, eller ett tilfelle",
+        "en": "once",
+        "example": "Det var en gang et troll.",
+        "tip": "to ord",
+        "drawing": "no/drawings/en-gang.svg"
+      }
+    ]
+  },
+  {
+    "kind": "apart",
+    "sure": true,
+    "entries": [
+      {
+        "word": "også",
+        "meaning": "i tillegg",
+        "en": "also",
+        "example": "Jeg vil også være med.",
+        "tip": "ett ord",
+        "drawing": "drawings/too.svg"
+      },
+      {
+        "word": "og så",
+        "meaning": "og etter det",
+        "en": "and then",
+        "example": "Vi spiste, og så gikk vi.",
+        "tip": "to ord",
+        "drawing": "no/drawings/og-så.svg"
+      }
+    ]
+  },
+  {
+    "kind": "apart",
+    "sure": true,
+    "entries": [
+      {
+        "word": "i dag",
+        "meaning": "denne dagen",
+        "en": "today",
+        "example": "Jeg har fri i dag.",
+        "tip": "*to* ord",
+        "drawing": "no/drawings/i-dag.svg"
+      },
+      {
+        "word": "i går",
+        "meaning": "dagen før i dag",
+        "en": "yesterday",
+        "example": "Det regnet i går.",
+        "tip": "*to* ord",
+        "drawing": "no/drawings/i-går.svg"
+      },
+      {
+        "word": "i morgen",
+        "meaning": "dagen etter i dag",
+        "en": "tomorrow",
+        "example": "Vi ses i morgen.",
+        "tip": "*to* ord",
+        "nn": "i morgon",
+        "drawing": "no/drawings/i-morgen.svg"
+      },
+      {
+        "word": "i morges",
+        "meaning": "i dag tidlig",
+        "en": "this morning",
+        "example": "Jeg sov lenge i morges.",
+        "tip": "to ord, med -*es*",
+        "drawing": "no/drawings/i-morges.svg"
+      }
+    ]
+  },
+  {
+    "kind": "apart",
+    "sure": true,
+    "entries": [
+      {
+        "word": "sammen",
+        "meaning": "med hverandre",
+        "en": "together",
+        "example": "Vi spiser middag sammen.",
+        "nn": "saman",
+        "drawing": "no/drawings/sammen.svg"
+      },
+      {
+        "word": "til sammen",
+        "meaning": "alt lagt sammen",
+        "en": "altogether",
+        "example": "Det blir hundre kroner til sammen.",
+        "tip": "*to* ord",
+        "nn": "til saman",
+        "drawing": "no/drawings/til-sammen.svg"
+      }
+    ]
+  },
+  {
+    "kind": "apart",
+    "sure": true,
+    "entries": [
+      {
+        "word": "i stedet for",
+        "meaning": "som bytte for noe annet",
+        "en": "instead of",
+        "example": "Jeg tar te i stedet for kaffe.",
+        "tip": "med -*t*: tre ord",
+        "drawing": "no/drawings/i-stedet-for.svg"
+      },
+      {
+        "word": "istedenfor",
+        "meaning": "som bytte for noe annet, skrevet i ett ord; begge måter er riktige",
+        "en": "instead of",
+        "example": "Vi gikk istedenfor å kjøre.",
+        "tip": "med -*n*: ett ord",
+        "drawing": "no/drawings/istedenfor.svg"
+      }
+    ]
+  },
+  {
+    "kind": "apart",
+    "sure": true,
+    "entries": [
+      {
+        "word": "småkaker",
+        "meaning": "små, tørre kaker, ofte til jul",
+        "example": "Vi baker småkaker til jul.",
+        "tip": "ett ord",
+        "en": "biscuits, cookies",
+        "drawing": "no/drawings/småkaker.svg"
+      },
+      {
+        "word": "små kaker",
+        "meaning": "kaker som ikke er store",
+        "example": "Bakeren lagde tre små kaker.",
+        "tip": "to ord",
+        "en": "small cakes",
+        "drawing": "no/drawings/små-kaker.svg"
+      }
+    ]
+  },
+  {
+    "kind": "apart",
+    "sure": true,
+    "entries": [
+      {
+        "word": "til stede",
+        "meaning": "her, på plass",
+        "example": "Alle var til stede på møtet.",
+        "tip": "*to* ord",
+        "en": "present, there",
+        "nn": "til stades",
+        "drawing": "no/drawings/til-stede.svg"
+      },
+      {
+        "word": "til stedet",
+        "meaning": "bort til en plass",
+        "example": "Vi kom til stedet der de bader.",
+        "tip": "*et* sted → sted*et*",
+        "en": "to the place",
+        "drawing": "no/drawings/til-stedet.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "da",
+        "meaning": "en gang eller en periode i fortiden",
+        "en": "when (in the past)",
+        "example": "Da jeg var liten, hadde jeg en hund.",
+        "tip": "den gang *da*",
+        "nn": "då",
+        "drawing": "no/drawings/da.svg"
+      },
+      {
+        "word": "når",
+        "meaning": "i framtiden, eller hver gang",
+        "en": "when (later, or every time)",
+        "example": "Når jeg blir stor, vil jeg ha hund.",
+        "tip": "hver gang *når*",
+        "drawing": "no/drawings/når.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "sin",
+        "meaning": "den som gjør noe i setningen, eier det",
+        "en": "his/her own",
+        "example": "Per tok jakken sin.",
+        "tip": "*sin* = egen",
+        "drawing": "no/drawings/sin.svg"
+      },
+      {
+        "word": "hans",
+        "meaning": "en annen gutt eller mann eier det",
+        "en": "his (another person's)",
+        "example": "Per tok jakken hans, ikke sin egen.",
+        "tip": "*hans* = en annens",
+        "drawing": "no/drawings/hans.svg"
+      },
+      {
+        "word": "hennes",
+        "meaning": "en annen jente eller kvinne eier det",
+        "en": "her (another person's)",
+        "example": "Kari lånte boka hennes, ikke sin egen.",
+        "nn": "hennar",
+        "drawing": "no/drawings/hennes.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "begge",
+        "meaning": "de to",
+        "en": "both",
+        "example": "Begge barna sover.",
+        "tip": "*begge* = to stykker",
+        "drawing": "no/drawings/begge.svg"
+      },
+      {
+        "word": "både",
+        "meaning": "brukes sammen med «og»",
+        "en": "both ... and",
+        "example": "Jeg liker både te og kaffe.",
+        "tip": "*både* ... *og*",
+        "drawing": "no/drawings/både.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "lenger",
+        "meaning": "mer langt eller mer lenge: sier noe om å gå, vente eller bli",
+        "en": "further, longer (with a verb)",
+        "example": "Jeg orker ikke å gå lenger.",
+        "tip": "å gå leng*er*",
+        "drawing": "no/drawings/lenger.svg"
+      },
+      {
+        "word": "lengre",
+        "meaning": "mer lang, om en ting eller en tid",
+        "en": "longer (with a noun)",
+        "example": "Denne veien er lengre.",
+        "tip": "en leng*re* vei",
+        "drawing": "no/drawings/lengre.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "enda",
+        "meaning": "mer, eller selv om",
+        "en": "even (more)",
+        "example": "I dag er det enda kaldere.",
+        "tip": "*enda* større",
+        "nn": "endå",
+        "drawing": "no/drawings/enda.svg"
+      },
+      {
+        "word": "ennå",
+        "meaning": "fremdeles, til nå",
+        "en": "still, yet",
+        "example": "Er du ikke ferdig ennå?",
+        "nn": "enno",
+        "tip": "her kan du også skrive «enda»",
+        "drawing": "no/drawings/ennå.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "noen",
+        "meaning": "en eller annen person, eller flere ting",
+        "en": "someone, some (plural)",
+        "example": "Har du noen epler?",
+        "tip": "*noen* epler, *noen* egg",
+        "nn": "nokon",
+        "drawing": "drawings/some.svg"
+      },
+      {
+        "word": "noe",
+        "meaning": "en ting, eller litt av det du ikke teller",
+        "en": "something, some (amount)",
+        "example": "Vil du ha noe melk?",
+        "tip": "*noe* melk, *noe* mat",
+        "nn": "noko",
+        "drawing": "no/drawings/noe.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "hvem",
+        "meaning": "spør om en person",
+        "en": "who",
+        "example": "Hvem ringte?",
+        "nn": "kven",
+        "drawing": "drawings/who.svg"
+      },
+      {
+        "word": "hvilken",
+        "meaning": "spør om én av flere",
+        "en": "which",
+        "example": "Hvilken bok vil du ha?",
+        "drawing": "drawings/which.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "de",
+        "meaning": "flere, når de gjør noe",
+        "en": "they",
+        "example": "De spiller fotball.",
+        "tip": "vi spiller → *de* spiller",
+        "nn": "dei",
+        "drawing": "no/drawings/de.svg"
+      },
+      {
+        "word": "dem",
+        "meaning": "flere, når noe gjøres med dem",
+        "en": "them",
+        "example": "Jeg så dem i går.",
+        "tip": "så oss → så *dem*",
+        "nn": "dei",
+        "drawing": "no/drawings/dem.svg"
+      },
+      {
+        "word": "det",
+        "meaning": "brukt om et-ord: et hus, det",
+        "en": "it, that",
+        "example": "Det er mitt hus.",
+        "tip": "de*t*: oftest stum t",
+        "drawing": "no/drawings/det.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "jeg",
+        "meaning": "den som snakker eller skriver",
+        "en": "I",
+        "example": "Jeg ringer deg.",
+        "nn": "eg",
+        "drawing": "no/drawings/jeg.svg"
+      },
+      {
+        "word": "meg",
+        "meaning": "form av «jeg»: du ser meg",
+        "en": "me",
+        "example": "Du ringer meg.",
+        "drawing": "no/drawings/meg.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "hun",
+        "meaning": "en kvinne eller jente som gjør noe",
+        "en": "she",
+        "example": "Hun leser en bok.",
+        "nn": "ho",
+        "drawing": "drawings/woman.svg"
+      },
+      {
+        "word": "henne",
+        "meaning": "form av «hun»: jeg ser henne",
+        "en": "her",
+        "example": "Jeg ga boka til henne.",
+        "drawing": "no/drawings/henne.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "i",
+        "meaning": "inne i noe, og foran de fleste stedsnavn",
+        "en": "in",
+        "example": "Vi bor i Bergen.",
+        "drawing": "drawings/in.svg"
+      },
+      {
+        "word": "på",
+        "meaning": "oppå noe, og foran de fleste øyer og noen steder i Norge",
+        "en": "on, at",
+        "example": "De har hytte på Geilo.",
+        "drawing": "no/drawings/på.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "ovenfor",
+        "meaning": "høyere oppe enn",
+        "en": "above",
+        "example": "Huset ligger ovenfor veien.",
+        "tip": "*oven*for og *neden*for",
+        "nn": "ovanfor",
+        "drawing": "no/drawings/ovenfor.svg"
+      },
+      {
+        "word": "overfor",
+        "meaning": "midt imot, eller i måten du er mot noen på",
+        "en": "opposite, towards",
+        "example": "Kiosken ligger rett overfor skolen.",
+        "tip": "tvers *over* gata",
+        "drawing": "no/drawings/overfor.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "forskjell",
+        "meaning": "det som ikke er likt",
+        "en": "a difference",
+        "example": "Ser du noen forskjell?",
+        "tip": "*en* forskjell",
+        "drawing": "no/drawings/forskjell.svg"
+      },
+      {
+        "word": "forskjellig",
+        "meaning": "ikke lik",
+        "en": "different",
+        "example": "Vi har forskjellige jakker.",
+        "drawing": "no/drawings/forskjellig.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "ønske",
+        "meaning": "noe du vil ha, eller å ville ha",
+        "en": "a wish, to wish",
+        "example": "Jeg har bare ett ønske.",
+        "tip": "*å* ønske",
+        "drawing": "no/drawings/ønske.svg"
+      },
+      {
+        "word": "ønsker",
+        "meaning": "vil gjerne ha; eller flere ting du vil ha",
+        "en": "wishes, want",
+        "example": "Hun ønsker seg en sykkel.",
+        "tip": "hun ønske*r*",
+        "drawing": "drawings/want.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "lære",
+        "meaning": "få vite noe nytt, eller vise andre det",
+        "en": "to learn, teach",
+        "example": "Jeg vil lære norsk.",
+        "tip": "*å* lære",
+        "drawing": "no/drawings/lære.svg"
+      },
+      {
+        "word": "lærer",
+        "meaning": "en som underviser, eller «lære» i nåtid",
+        "en": "teacher, learns",
+        "example": "Læreren lærer oss mye.",
+        "tip": "en lære*r*",
+        "drawing": "no/drawings/lærer.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "løpende",
+        "meaning": "mens noen løper",
+        "en": "running",
+        "example": "Han kom løpende.",
+        "tip": "-*ende*: mens det skjer",
+        "drawing": "no/drawings/løpende.svg"
+      },
+      {
+        "word": "løpene",
+        "meaning": "flere løp (konkurranser)",
+        "en": "the races",
+        "example": "Løpene starter klokka ti.",
+        "tip": "-*ene*: flere ting",
+        "drawing": "no/drawings/løpene.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "ligge",
+        "meaning": "være flatt ned, som når du sover",
+        "en": "to lie",
+        "example": "Katten liker å ligge i sola.",
+        "nn": "liggje",
+        "drawing": "no/drawings/ligge.svg"
+      },
+      {
+        "word": "legge",
+        "meaning": "få noe eller noen til å ligge",
+        "en": "to lay, put",
+        "example": "Jeg må legge barna.",
+        "nn": "leggje",
+        "drawing": "no/drawings/legge.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "sitte",
+        "meaning": "hvile på en stol eller benk",
+        "en": "to sit",
+        "example": "Vil du sitte her?",
+        "nn": "sitje",
+        "drawing": "drawings/sit.svg"
+      },
+      {
+        "word": "sette",
+        "meaning": "plassere noe",
+        "en": "to put, set",
+        "example": "Vil du sette koppen der?",
+        "nn": "setje",
+        "drawing": "no/drawings/sette.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "synes",
+        "meaning": "mener, ofte etter å ha prøvd eller sett det",
+        "en": "think (opinion)",
+        "example": "Jeg synes filmen var god.",
+        "nn": "synest",
+        "drawing": "no/drawings/synes.svg"
+      },
+      {
+        "word": "tror",
+        "meaning": "regner med, uten å vite sikkert",
+        "en": "think, believe",
+        "example": "Jeg tror det blir regn.",
+        "nn": "trur",
+        "drawing": "no/drawings/tror.svg"
+      },
+      {
+        "word": "tenker",
+        "meaning": "bruker hodet på noe",
+        "en": "am thinking",
+        "example": "Jeg tenker på ferien.",
+        "drawing": "no/drawings/tenker.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "vet",
+        "meaning": "har kunnskap om noe",
+        "en": "know (a fact)",
+        "example": "Jeg vet hva hun heter.",
+        "nn": "veit",
+        "drawing": "no/drawings/vet.svg"
+      },
+      {
+        "word": "kjenner",
+        "meaning": "har møtt noen og vet hvem det er",
+        "en": "know (a person)",
+        "example": "Jeg kjenner broren din.",
+        "drawing": "no/drawings/kjenner.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "hjem",
+        "meaning": "på vei til huset sitt",
+        "en": "home (going)",
+        "example": "Vi går hjem nå.",
+        "tip": "på vei: *hjem*",
+        "nn": "heim",
+        "drawing": "no/drawings/hjem.svg"
+      },
+      {
+        "word": "hjemme",
+        "meaning": "i huset sitt",
+        "en": "at home",
+        "example": "Vi er hjemme nå.",
+        "tip": "i ro: hjemm*e*",
+        "nn": "heime",
+        "drawing": "no/drawings/hjemme.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "ut",
+        "meaning": "fra inne til ute",
+        "en": "out (moving)",
+        "example": "Vi går ut.",
+        "tip": "bevegelse: ut",
+        "drawing": "no/drawings/ut.svg"
+      },
+      {
+        "word": "ute",
+        "meaning": "ikke inne",
+        "en": "outside",
+        "example": "Barna er ute.",
+        "tip": "i ro: ut*e*",
+        "drawing": "no/drawings/ute.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "inn",
+        "meaning": "fra ute til inne",
+        "en": "in (moving)",
+        "example": "Kom inn!",
+        "tip": "bevegelse: inn",
+        "drawing": "no/drawings/inn.svg"
+      },
+      {
+        "word": "inne",
+        "meaning": "ikke ute",
+        "en": "inside",
+        "example": "Det er varmt inne.",
+        "tip": "i ro: inn*e*",
+        "drawing": "no/drawings/inne.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "mye",
+        "meaning": "en stor mengde du ikke teller",
+        "en": "much",
+        "example": "Vi har mye melk.",
+        "tip": "*mye* melk",
+        "nn": "mykje",
+        "drawing": "no/drawings/mye.svg"
+      },
+      {
+        "word": "mange",
+        "meaning": "et stort antall du kan telle",
+        "en": "many",
+        "example": "Vi har mange egg.",
+        "tip": "*mange* egg",
+        "drawing": "drawings/many.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "liten",
+        "meaning": "ikke stor, om én ting",
+        "en": "small (one)",
+        "example": "Hun har en liten hund.",
+        "tip": "*en* liten hund",
+        "drawing": "no/drawings/liten.svg"
+      },
+      {
+        "word": "lite",
+        "meaning": "ikke stor, om et-ord; eller ikke mye",
+        "en": "small, little",
+        "example": "Vi har et lite hus.",
+        "tip": "*et* lite hus",
+        "drawing": "no/drawings/lite.svg"
+      },
+      {
+        "word": "små",
+        "meaning": "ikke store, om flere ting",
+        "en": "small (more than one)",
+        "example": "De har to små hunder.",
+        "drawing": "no/drawings/små.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "fordi",
+        "meaning": "viser grunnen",
+        "en": "because",
+        "example": "Jeg blir hjemme fordi jeg er syk.",
+        "drawing": "no/drawings/fordi.svg"
+      },
+      {
+        "word": "for",
+        "meaning": "viser også grunnen, men står mellom to setninger",
+        "en": "for, because",
+        "example": "Jeg blir hjemme, for jeg er syk.",
+        "drawing": "no/drawings/for.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "bort",
+        "meaning": "fra her til et annet sted",
+        "example": "Fuglen fløy bort.",
+        "tip": "bevegelse: bort",
+        "en": "away (moving)",
+        "drawing": "no/drawings/bort.svg"
+      },
+      {
+        "word": "borte",
+        "meaning": "ikke her",
+        "example": "Nøklene er borte.",
+        "tip": "i ro: bort*e*",
+        "en": "away, gone",
+        "drawing": "drawings/lost.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "opp",
+        "meaning": "til et høyere sted",
+        "example": "Vi går opp trappa.",
+        "tip": "bevegelse: opp",
+        "en": "up (moving)",
+        "drawing": "no/drawings/opp.svg"
+      },
+      {
+        "word": "oppe",
+        "meaning": "på et høyere sted",
+        "example": "Katten sitter oppe i treet.",
+        "tip": "i ro: opp*e*",
+        "en": "up (there)",
+        "drawing": "no/drawings/oppe.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "ned",
+        "meaning": "til et lavere sted",
+        "example": "Kom ned fra treet!",
+        "tip": "bevegelse: ned",
+        "en": "down (moving)",
+        "drawing": "no/drawings/ned.svg"
+      },
+      {
+        "word": "nede",
+        "meaning": "på et lavere sted",
+        "example": "Båten ligger nede ved vannet.",
+        "tip": "i ro: ned*e*",
+        "en": "down (there)",
+        "drawing": "no/drawings/nede.svg"
+      }
+    ]
+  },
+  {
+    "kind": "grammar",
+    "sure": true,
+    "entries": [
+      {
+        "word": "mer",
+        "meaning": "større mengde, det du ikke teller",
+        "example": "Vil du ha mer melk?",
+        "tip": "mye → *mer*",
+        "en": "more (amount)",
+        "nn": "meir",
+        "drawing": "no/drawings/mer.svg"
+      },
+      {
+        "word": "flere",
+        "meaning": "større antall, det du kan telle",
+        "example": "Vi trenger flere stoler.",
+        "tip": "mange → *flere*",
+        "en": "more (number)",
+        "nn": "fleire",
+        "drawing": "no/drawings/flere.svg"
+      }
+    ]
+  }
+]
