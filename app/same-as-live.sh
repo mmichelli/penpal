@@ -4,7 +4,7 @@
 # repository: write/ (the editor), index.html (the word finder), no/index.html (the Norwegian one) and credits.html. Nothing published is touched.
 #   ./same-as-live.sh          builds, then compares
 #   ./same-as-live.sh built    compares what ./build.sh made last
-#   ./same-as-live.sh break    the twin: a changed letter in the editor's page, and one in the word finder, have to be noticed
+#   ./same-as-live.sh break    the twin: a changed letter in the editor's page, and one in the word finders, have to be noticed
 set -uo pipefail
 cd "$(dirname "$0")"
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
@@ -50,8 +50,9 @@ if [ "${1:-}" = break ]; then
     sed '0,/Words that are easy/s//Wurds that are easy/' ../template.html > "$work/template.html"
     built "$work/other" "$work/template.html" || { echo "same-as-live: ../build.py did not work"; exit 1; }
     said="$(compare "$work/other" "$work/live")"
-    grep -q "WRONG  index.html differs" <<< "$said" && grep -q ", 1 wrong$" <<< "$said" || { echo "the twin FAILED: a changed letter in the word finder went unnoticed"; exit 1; }
-    echo "the twin: one changed letter in the word finder is noticed, and nothing else is called wrong"
+    # The Norwegian page is made from the same template, and shows it too.
+    grep -q "WRONG  index.html differs" <<< "$said" && grep -q "WRONG  no/index.html differs" <<< "$said" && grep -q ", 2 wrong$" <<< "$said" || { echo "the twin FAILED: a changed letter in the word finder went unnoticed"; exit 1; }
+    echo "the twin: one changed letter in the word finder is noticed, in both languages, and nothing else is called wrong"
     exit 0
 fi
 
