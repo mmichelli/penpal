@@ -6,7 +6,7 @@
 #                            (../../penpal-editor) is used when there is one, and else it is fetched.
 set -e
 cd "$(dirname "$0")"
-rev=13d24f2ee36d36281fb02251f9ceca0cf1ba6a93
+rev=c9e67cbe87162cb42fb03cb71ca8190495a5abfa
 [ "$(cat penpal-editor/.rev 2>/dev/null)" != "$rev" ] || exit 0
 from=${PENPAL_EDITOR:-}
 [ -n "$from" ] || [ ! -d ../../penpal-editor/.git ] || from=../../penpal-editor
