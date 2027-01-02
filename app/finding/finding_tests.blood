@@ -7,3 +7,12 @@ test "the finder looks past capitals and apostrophes" {
     assert has(s.groups[1], "theyr")
     assert !has(s.groups[0], "th")
 }
+
+test "the finder finds Norwegian words, also the ones with a space" {
+    let s = Finder.open("hver\tvær\ni dag\ti går\nå\tog\n")
+    assert has(s.groups[0], plain("HVER"))
+    assert has(s.groups[0], plain("Vær"))
+    assert has(s.groups[1], plain("i dag"))
+    assert has(s.groups[2], plain("Å"))
+    assert !has(s.groups[2], plain("i dag"))
+}

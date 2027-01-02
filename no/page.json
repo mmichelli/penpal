@@ -1,0 +1,17 @@
+{
+  "<html lang=\"en\">": "<html lang=\"nb\">",
+  "Words that are easy to mix up": "Ord som lett blandes sammen",
+  "To, two or too? Drawings, short meanings and example sentences for words that look or sound alike.": "Hver eller vær? Tegninger, korte forklaringer og eksempler for ord som ser like ut eller høres like ut.",
+  "href=\"favicon.ico\"": "href=\"../favicon.ico\"",
+  "href=\"apple-touch-icon.png\"": "href=\"../apple-touch-icon.png\"",
+  "content=\"https://penpal.michelli.no/\"": "content=\"https://penpal.michelli.no/no/\"",
+  "<meta property=\"og:image\" content=\"https://penpal.michelli.no/og.png\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n": "",
+  "aria-label=\"More\"": "aria-label=\"Mer\"",
+  "<a href=\"windows.html\">Penpal for Windows</a>\n<a href=\"android.html\">Penpal for Android</a>\n<a href=\"linux.html\">Penpal for Linux</a>\n<a href=\"host.html\">Host it yourself</a>\n<a href=\"credits.html\">Credits</a>\n": "<a href=\"../\">Engelske ord som lett blandes sammen</a>\n<a href=\"../credits.html\">Hvem som har laget hva (på engelsk)</a>\n",
+  "The words and drawings on GitHub": "Ordene og tegningene på GitHub",
+  "</header>\n": "</header>\n<p class=\"new\">Denne lista er ny, og ingen norsklærer har lest ordene eller sett på tegningene ennå.</p>\n",
+  "Find a word": "Finn et ord",
+  "That word isn’t here yet.": "Det ordet er ikke her ennå.",
+  "voice.lang.startsWith('en')": "/^(nb|no)/.test(voice.lang)",
+  "=== 'en-GB'": "=== 'nb-NO'"
+}

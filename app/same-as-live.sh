@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Is the site that is built here the site that is published? Byte for byte.
 # It builds in out/ and in a folder of its own, and compares with the files as they are committed in this
-# repository: write/ (the editor), index.html (the word finder) and credits.html. Nothing published is touched.
+# repository: write/ (the editor), index.html (the word finder), no/index.html (the Norwegian one) and credits.html. Nothing published is touched.
 #   ./same-as-live.sh          builds, then compares
 #   ./same-as-live.sh built    compares what ./build.sh made last
 #   ./same-as-live.sh break    the twin: a changed letter in the editor's page, and one in the word finder, have to be noticed
@@ -11,19 +11,19 @@ work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 
 # The site as it is committed.
 mkdir "$work/live" "$work/built"
-git -C .. archive HEAD write index.html credits.html | tar x -C "$work/live"
+git -C .. archive HEAD write index.html no/index.html credits.html | tar x -C "$work/live"
 
-# The site as it is built: write/ by build.sh, and the two pages that ../build.py makes, from a copy of what it reads.
+# The site as it is built: write/ by build.sh, and the three pages that ../build.py makes, from a copy of what it reads.
 built() {
     local to="$1" template="${2:-../template.html}"
     mkdir -p "$to/site"
     cp -r out/write "$to/site/write"
     cp ../build.py ../credits.template.html ../host.html ../CREDITS.md ../words.json "$to/site/"
     cp "$template" "$to/site/template.html"
-    cp -r ../drawings ../fonts "$to/site/"
+    cp -r ../drawings ../fonts ../no "$to/site/"
     python3 "$to/site/build.py" > /dev/null || return 1
-    mkdir -p "$to/write"
-    cp "$to/site/write/"* "$to/write/"; cp "$to/site/index.html" "$to/site/credits.html" "$to/"
+    mkdir -p "$to/write" "$to/no"
+    cp "$to/site/write/"* "$to/write/"; cp "$to/site/index.html" "$to/site/credits.html" "$to/"; cp "$to/site/no/index.html" "$to/no/"
     rm -rf "$to/site"
 }
 
@@ -64,7 +64,7 @@ compare "$work/built" "$work/live" || bad=1
 for file in index.html worker.js offline.js; do
     cmp -s penpal-editor/out/write/$file out/write/$file || { echo "  WRONG  write/$file is not the one the editor makes in its own folder"; bad=1; }
 done
-others="$(git -C .. ls-files | grep -v '^app/\|^write/\|^\.github/\|^docs/\|^index.html$\|^credits.html$' | grep -c '\.html$\|\.png$\|\.ico$\|\.svg$\|\.woff2$\|\.ttf$\|^CNAME$')"
+others="$(git -C .. ls-files | grep -v '^app/\|^write/\|^\.github/\|^docs/\|^index.html$\|^no/index.html$\|^credits.html$' | grep -c '\.html$\|\.png$\|\.ico$\|\.svg$\|\.woff2$\|\.ttf$\|^CNAME$')"
 echo "$others other published files (pages, pictures, letters) are not built: they are as they are committed"
 [ $bad = 0 ] && echo "same-as-live: byte for byte" || echo "same-as-live: FAILED"
 exit $bad

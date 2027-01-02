@@ -43,6 +43,9 @@ waits for the checker; no text leaves the device.
 the engine, a real Chrome on the page as it is published in `../write`, and speed last and alone. `./test.sh quick` is
 all but the engine's own tests.
 
+The Norwegian word finder, `../no/index.html`, is made by `../build.py`: see `../no/README.md`. `norsk.py` and `norsk.mjs`
+test it, and `./test.sh` runs them.
+
 ## Whose work this is
 
 The full checker is [Erle](https://github.com/mmichelli/erle) (MIT), with [Harper](https://github.com/Automattic/harper)
